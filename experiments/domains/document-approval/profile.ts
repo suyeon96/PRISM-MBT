@@ -5,11 +5,15 @@
  *  - BUG-A1: REJECT × 3 누적 후 managerReview escalation 실패
  *  - BUG-A2: TICK 으로 publish deadline 만료 후 PUBLISH 실행 시 SUT 가 막아야 함
  */
+import { fileURLToPath } from "node:url";
+import { dirname, resolve } from "node:path";
 import { runPathOnSUT2 as baselineRunPathOnSUT } from "../../baselines/b1_human_da/adapter.ts";
 import type { DAEvent } from "../../baselines/b1_human_da/machine.ts";
 import { DEFECT_CATALOG_2 } from "../../evaluation/defect_catalog_da.ts";
 import type { DomainProfile, SUTRunResult } from "../../../prism/src/domain/types.ts";
 import { registerDomainProfile } from "../../../prism/src/domain/registry.ts";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
 
 const KNOWN_EVENTS = new Set([
   "REQUEST_REVIEW",
@@ -69,6 +73,7 @@ function hypothesizeDefect(
 
 export const documentApprovalProfile: DomainProfile = {
   feature: "document/approval",
+  specPath: resolve(HERE, "spec.md"),
   knownEvents: KNOWN_EVENTS,
   canonical: { states: STATE_ALIASES, events: EVENT_ALIASES },
   runPathOnSUT,

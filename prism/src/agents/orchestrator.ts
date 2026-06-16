@@ -14,13 +14,14 @@
  * 모든 step 의 LLM 입출력 + 검증 결과를 results/agent_run_<ts>/ 에 dump.
  */
 import "dotenv/config";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runRequirementAnalyzer } from "./parse.ts";
 import { runFSMGenerator, validateFSM } from "./refine.ts";
 import { runMBTGenerator } from "./integrate.ts";
 import { runTestExecutor } from "./simulate.ts";
 import { renderTraceability } from "./matrix.ts";
+import { getDomainProfile } from "../domain/registry.ts";
 import type { SupportedModel } from "../llm/client.ts";
 // 도메인 profile 등록 (side-effect import) — 외부 사용자는 자기 profile 을 여기서 import.
 import "../../../experiments/domains/password-reset/profile.ts";
@@ -42,14 +43,18 @@ async function main() {
   let totalCost = 0;
   let fsmAttempts = 0;
 
-  console.log("┌─ Agent 1: RequirementAnalyzer");
-  const a1 = await runRequirementAnalyzer(MODEL);
+  const profileForSpec = getDomainProfile(FEATURE);
+  const specText = readFileSync(profileForSpec.specPath, "utf-8");
+
+  console.log(`┌─ Agent 1: RequirementAnalyzer (feature=${FEATURE})`);
+  const a1 = await runRequirementAnalyzer(MODEL, { specText });
   totalCost += a1.cost_usd;
   writeFileSync(join(outDir, "1_analysis.json"), JSON.stringify(a1.analysis, null, 2));
   console.log(`│  ${a1.analysis.requirements.length} reqs, ${a1.analysis.ambiguities.length} ambs, $${a1.cost_usd.toFixed(4)}`);
 
   console.log("├─ Agent 2: FSMGenerator");
-  let attempt = await runFSMGenerator(a1.analysis, MODEL);
+  const refineOptions = { sutEventHints: profileForSpec.sutEventHints };
+  let attempt = await runFSMGenerator(a1.analysis, MODEL, undefined, refineOptions);
   fsmAttempts = 1;
   totalCost += attempt.cost_usd;
   let reasons = validateFSM(attempt.fsm);
@@ -65,7 +70,7 @@ async function main() {
     attempt = await runFSMGenerator(a1.analysis, MODEL, {
       previous: attempt.fsm,
       reasons,
-    });
+    }, refineOptions);
     fsmAttempts = 2;
     totalCost += attempt.cost_usd;
     reasons = validateFSM(attempt.fsm);

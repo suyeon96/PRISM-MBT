@@ -26,6 +26,12 @@ export interface DomainProfile {
   feature: string;
 
   /**
+   * 자연어 spec 파일의 절대 경로. parse 단계에서 LLM 에 주입된다.
+   * 외부 사용자는 자기 도메인의 spec.md 경로를 여기 박는다.
+   */
+  specPath: string;
+
+  /**
    * SUT 어휘로 정규화된 이벤트 이름 집합.
    * canonical 매핑 후 이 set 에 속하지 않는 이벤트는 SUT 실행에서 drop 된다.
    */

@@ -30,30 +30,43 @@ Hard rules:
 - "initial" ∈ states.
 - All "finals" ⊆ states.
 - Use lowerCamelCase for states, UPPER_SNAKE_CASE for events.
-- Cover negative paths: token expiry, invalid token (with retry counter + lockout), refresh-during-reset, weak password rejection.
+- Cover negative paths exhaustively — every guarded transition should have a corresponding failure/timeout/cumulative branch represented in the FSM, not just the happy path.
+- If SUT_EVENT_HINTS is provided below, your "events" set MUST be expressible in that vocabulary. Prefer the exact event names listed there over inventing synonyms — vocabulary mismatch with the SUT will make every test path drop silently.
 `.trim();
 
-function buildSystem(analysis: SpecAnalysis, retry?: { previous: FSMCandidate; reasons: string[] }): string {
+export interface RefineOptions {
+  sutEventHints?: string;
+}
+
+function buildSystem(
+  analysis: SpecAnalysis,
+  options: RefineOptions,
+  retry?: { previous: FSMCandidate; reasons: string[] },
+): string {
   const reqStr = analysis.requirements.map((r) => `${r.id}: ${r.text}`).join("\n");
   const ambStr = analysis.ambiguities
     .map((a) => `- (${a.requirement_id}) ${a.phrase} — assumption: ${
       analysis.resolved_assumptions.find((x) => x.ambiguity_id.includes(a.requirement_id))?.assumption ?? "(none)"
     }`)
     .join("\n");
+  const hintsStr = options.sutEventHints
+    ? `\n\nSUT_EVENT_HINTS (the FSM must align with this vocabulary):\n${options.sutEventHints}`
+    : "";
   const retryStr = retry
     ? `\n\nPREVIOUS ATTEMPT FAILED VALIDATION:\n${JSON.stringify(retry.previous, null, 2)}\n\nFAILURE REASONS:\n${retry.reasons.map((r) => "- " + r).join("\n")}\n\nProduce a corrected FSM that addresses every reason.`
     : "";
-  return `${SYSTEM_BASE}\n\nREQUIREMENTS:\n${reqStr}\n\nAMBIGUITY ASSUMPTIONS:\n${ambStr}${retryStr}`;
+  return `${SYSTEM_BASE}\n\nREQUIREMENTS:\n${reqStr}\n\nAMBIGUITY ASSUMPTIONS:\n${ambStr}${hintsStr}${retryStr}`;
 }
 
 export async function runFSMGenerator(
   analysis: SpecAnalysis,
   model: SupportedModel = "claude-opus-4-7",
   retry?: { previous: FSMCandidate; reasons: string[] },
+  options: RefineOptions = {},
 ): Promise<{ fsm: FSMCandidate; raw: string; cost_usd: number }> {
   const out = await callLLMForJson<unknown>({
     model,
-    system: buildSystem(analysis, retry),
+    system: buildSystem(analysis, options, retry),
     user: "Output the JSON now.",
     max_tokens: 4096,
   });

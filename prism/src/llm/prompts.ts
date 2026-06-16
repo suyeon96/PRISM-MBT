@@ -1,12 +1,18 @@
 /**
  * B2/B3 system prompt. spec 자체를 system 에 넣어 prompt caching 으로 5회 반복 호출 비용 절감.
+ *
+ * NOTE: 이 파일의 SPEC_TEXT 와 baseline{2,3}System 은 experiments/baselines/b2/b3 의
+ * 실험용 도구다 (password-reset 실험에 묶여 있음). PRISM 의 정식 entry point 는
+ * prism/src/agents/{parse,refine}.ts — 그쪽은 DomainProfile.specPath 를 통해 도메인-agnostic 하게 동작.
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-export const SPEC_TEXT = readFileSync(resolve(__dirname, "../spec/password_reset.md"), "utf-8");
+// default = password-reset (B2/B3 실험용). 다른 도메인은 AGENT_SPEC_PATH 로 override.
+const DEFAULT_SPEC_PATH = resolve(__dirname, "../../../experiments/domains/password-reset/spec.md");
+export const SPEC_TEXT = readFileSync(process.env.AGENT_SPEC_PATH ?? DEFAULT_SPEC_PATH, "utf-8");
 
 const FSM_SCHEMA = `
 {

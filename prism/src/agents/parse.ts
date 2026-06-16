@@ -9,6 +9,11 @@ import { callLLMForJson, type SupportedModel } from "../llm/client.ts";
 import { SPEC_TEXT } from "../llm/prompts.ts";
 import { SpecAnalysisZ, type SpecAnalysis } from "./types.ts";
 
+export interface ParseOptions {
+  /** spec 본문 텍스트. 미지정 시 prompts.SPEC_TEXT (env 또는 default = password-reset) 로 fallback. */
+  specText?: string;
+}
+
 const SYSTEM = `
 You are a senior software requirements engineer.
 
@@ -29,10 +34,12 @@ Rules:
 
 export async function runRequirementAnalyzer(
   model: SupportedModel = "claude-opus-4-7",
+  options: ParseOptions = {},
 ): Promise<{ analysis: SpecAnalysis; raw: string; cost_usd: number }> {
+  const specText = options.specText ?? SPEC_TEXT;
   const out = await callLLMForJson<unknown>({
     model,
-    system: SYSTEM + '\n\nREQUIREMENTS DOCUMENT:\n"""\n' + SPEC_TEXT + '\n"""',
+    system: SYSTEM + '\n\nREQUIREMENTS DOCUMENT:\n"""\n' + specText + '\n"""',
     user: "Output the JSON now.",
     max_tokens: 4096,
   });

@@ -4,6 +4,8 @@
  * 기존 baseline1_human/adapter.ts 의 runPathOnSUT 와 evaluation/defect_catalog_pr.ts
  * 의 BUG-1/2/3 카탈로그를 한 곳으로 모아 PRISM 코어에 등록한다.
  */
+import { fileURLToPath } from "node:url";
+import { dirname, resolve } from "node:path";
 import {
   runPathOnSUT as baselineRunPathOnSUT,
   type AdapterClock,
@@ -12,6 +14,8 @@ import type { PREvent } from "../../baselines/b1_human/machine.ts";
 import { DEFECT_CATALOG } from "../../evaluation/defect_catalog_pr.ts";
 import type { DomainProfile, SUTRunResult } from "../../../prism/src/domain/types.ts";
 import { registerDomainProfile } from "../../../prism/src/domain/registry.ts";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
 
 const KNOWN_EVENTS = new Set([
   "REQUEST_RESET",
@@ -74,6 +78,7 @@ function hypothesizeDefect(
 
 export const passwordResetProfile: DomainProfile = {
   feature: "password/reset",
+  specPath: resolve(HERE, "spec.md"),
   knownEvents: KNOWN_EVENTS,
   canonical: { states: STATE_ALIASES, events: EVENT_ALIASES },
   runPathOnSUT,
