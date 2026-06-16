@@ -6,16 +6,15 @@
   "description": "LLM-assisted MBT for Requirement-Code Trust (SE 3.0 research)",
   "scripts": {
     "test": "vitest run",
-    "test:b1": "vitest run baseline1_human",
-    "experiments": "tsx evaluation/run_experiments.ts",
-    "experiments:5way": "tsx evaluation/run_5way.ts",
+    "test:b1": "vitest run experiments/baselines/b1_human",
+    "experiments": "tsx experiments/evaluation/run_experiments.ts",
+    "experiments:5way": "tsx experiments/evaluation/run_5way.ts",
     "mutation": "stryker run",
-    "agent:demo": "tsx agents/orchestrator.ts",
-    "pipeline": "tsx pipeline/run.ts",
-    "analyze:b1": "tsx evaluation/defect_analysis.ts",
-    "analyze:s2": "tsx evaluation/defect_analysis_2.ts",
-    "agent:replay": "tsx agents/replay.ts",
-    "build:pptx": "tsx scripts/build_pptx.ts"
+    "agent:demo": "tsx prism/src/agents/orchestrator.ts",
+    "agent:replay": "tsx prism/src/agents/replay.ts",
+    "analyze:pr": "tsx experiments/evaluation/defect_analysis_pr.ts",
+    "analyze:da": "tsx experiments/evaluation/defect_analysis_da.ts",
+    "build:pptx": "tsx experiments/scripts/build_pptx.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.40.0",

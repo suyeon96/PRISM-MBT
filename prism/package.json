@@ -1,0 +1,36 @@
+{
+  "name": "prism-mbt",
+  "version": "0.1.0",
+  "description": "PRISM — 5-stage paradigm (Parse / Refine / Integrate / Simulate / Matrix) for grounding natural-language requirements in measurable evidence via FSM + Model-Based Testing.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./src/agents/orchestrator.ts",
+  "exports": {
+    ".": "./src/agents/orchestrator.ts",
+    "./domain": "./src/domain/types.ts",
+    "./domain/registry": "./src/domain/registry.ts",
+    "./canonical": "./src/canonical/base.ts",
+    "./agents/parse": "./src/agents/parse.ts",
+    "./agents/refine": "./src/agents/refine.ts",
+    "./agents/integrate": "./src/agents/integrate.ts",
+    "./agents/simulate": "./src/agents/simulate.ts",
+    "./agents/matrix": "./src/agents/matrix.ts",
+    "./pipeline/cli": "./src/pipeline/cli.ts"
+  },
+  "peerDependencies": {
+    "@anthropic-ai/sdk": "^0.40.0",
+    "@xstate/graph": "^3.0.0",
+    "xstate": "^5.18.0",
+    "zod": "^3.23.0"
+  },
+  "keywords": [
+    "model-based-testing",
+    "mbt",
+    "llm",
+    "fsm",
+    "traceability",
+    "requirements-engineering",
+    "claude",
+    "anthropic"
+  ]
+}
