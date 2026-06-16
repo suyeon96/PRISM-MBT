@@ -1,0 +1,566 @@
+{
+  "models": [
+    "claude-opus-4-7",
+    "claude-sonnet-4-6"
+  ],
+  "n_runs": 5,
+  "timestamp": "2026-05-31T17-00-49-358Z",
+  "all": [
+    {
+      "run": 1,
+      "model": "claude-opus-4-7",
+      "baseline": "B2",
+      "completeness": 1,
+      "transition_omission": 0.5,
+      "ambiguity_detection": 1,
+      "ambiguity_matched": [
+        "AMB-1",
+        "AMB-2",
+        "AMB-3",
+        "AMB-4",
+        "AMB-5",
+        "AMB-6"
+      ],
+      "ambiguity_missed": [],
+      "test_coverage": null,
+      "defect_detection": null,
+      "defects_found": [],
+      "human_correction_effort": 0.33111480865224624,
+      "input_tokens": 1210,
+      "output_tokens": 2207,
+      "cache_read": 0,
+      "cost_usd": 0.183675,
+      "ok": true
+    },
+    {
+      "run": 2,
+      "model": "claude-opus-4-7",
+      "baseline": "B2",
+      "completeness": 1,
+      "transition_omission": 0,
+      "ambiguity_detection": 0.8333333333333334,
+      "ambiguity_matched": [
+        "AMB-1",
+        "AMB-2",
+        "AMB-3",
+        "AMB-4",
+        "AMB-6"
+      ],
+      "ambiguity_missed": [
+        "AMB-5"
+      ],
+      "test_coverage": null,
+      "defect_detection": null,
+      "defects_found": [],
+      "human_correction_effort": 0.3678474114441417,
+      "input_tokens": 1210,
+      "output_tokens": 2620,
+      "cache_read": 0,
+      "cost_usd": 0.21465,
+      "ok": true
+    },
+    {
+      "run": 3,
+      "model": "claude-opus-4-7",
+      "baseline": "B2",
+      "completeness": 1,
+      "transition_omission": 0,
+      "ambiguity_detection": 1,
+      "ambiguity_matched": [
+        "AMB-1",
+        "AMB-2",
+        "AMB-3",
+        "AMB-4",
+        "AMB-5",
+        "AMB-6"
+      ],
+      "ambiguity_missed": [],
+      "test_coverage": null,
+      "defect_detection": null,
+      "defects_found": [],
+      "human_correction_effort": 0.3669849931787176,
+      "input_tokens": 1210,
+      "output_tokens": 2731,
+      "cache_read": 0,
+      "cost_usd": 0.222975,
+      "ok": true
+    },
+    {
+      "run": 4,
+      "model": "claude-opus-4-7",
+      "baseline": "B2",
+      "completeness": 1,
+      "transition_omission": 0.5,
+      "ambiguity_detection": 0.8333333333333334,
+      "ambiguity_matched": [
+        "AMB-1",
+        "AMB-2",
+        "AMB-3",
+        "AMB-4",
+        "AMB-6"
+      ],
+      "ambiguity_missed": [
+        "AMB-5"
+      ],
+      "test_coverage": null,
+      "defect_detection": null,
+      "defects_found": [],
+      "human_correction_effort": 0.40969162995594716,
+      "input_tokens": 1210,
+      "output_tokens": 2244,
+      "cache_read": 0,
+      "cost_usd": 0.18645,
+      "ok": true
+    },
+    {
+      "run": 5,
+      "model": "claude-opus-4-7",
+      "baseline": "B2",
+      "completeness": 1,
+      "transition_omission": 0.5,
+      "ambiguity_detection": 0.8333333333333334,
+      "ambiguity_matched": [
+        "AMB-1",
+        "AMB-2",
+        "AMB-3",
+        "AMB-4",
+        "AMB-6"
+      ],
+      "ambiguity_missed": [
+        "AMB-5"
+      ],
+      "test_coverage": null,
+      "defect_detection": null,
+      "defects_found": [],
+      "human_correction_effort": 0.33111480865224624,
+      "input_tokens": 1210,
+      "output_tokens": 2102,
+      "cache_read": 0,
+      "cost_usd": 0.1758,
+      "ok": true
+    },
+    {
+      "run": 1,
+      "model": "claude-opus-4-7",
+      "baseline": "B3",
+      "completeness": 1,
+      "transition_omission": 0.19999999999999996,
+      "ambiguity_detection": 0.8333333333333334,
+      "ambiguity_matched": [
+        "AMB-1",
+        "AMB-2",
+        "AMB-3",
+        "AMB-4",
+        "AMB-6"
+      ],
+      "ambiguity_missed": [
+        "AMB-5"
+      ],
+      "test_coverage": 0.7,
+      "defect_detection": 0.3333333333333333,
+      "defects_found": [
+        "BUG-1"
+      ],
+      "human_correction_effort": 0.17025862068965517,
+      "input_tokens": 1314,
+      "output_tokens": 2391,
+      "cache_read": 0,
+      "cost_usd": 0.199035,
+      "ok": true
+    },
+    {
+      "run": 2,
+      "model": "claude-opus-4-7",
+      "baseline": "B3",
+      "completeness": 1,
+      "transition_omission": 0.30000000000000004,
+      "ambiguity_detection": 0.8333333333333334,
+      "ambiguity_matched": [
+        "AMB-1",
+        "AMB-2",
+        "AMB-3",
+        "AMB-4",
+        "AMB-6"
+      ],
+      "ambiguity_missed": [
+        "AMB-5"
+      ],
+      "test_coverage": 0.7,
+      "defect_detection": 0.3333333333333333,
+      "defects_found": [
+        "BUG-1"
+      ],
+      "human_correction_effort": 0.1788793103448276,
+      "input_tokens": 1314,
+      "output_tokens": 2189,
+      "cache_read": 0,
+      "cost_usd": 0.183885,
+      "ok": true
+    },
+    {
+      "run": 3,
+      "model": "claude-opus-4-7",
+      "baseline": "B3",
+      "completeness": 1,
+      "transition_omission": 0.19999999999999996,
+      "ambiguity_detection": 0.8333333333333334,
+      "ambiguity_matched": [
+        "AMB-1",
+        "AMB-2",
+        "AMB-3",
+        "AMB-4",
+        "AMB-6"
+      ],
+      "ambiguity_missed": [
+        "AMB-5"
+      ],
+      "test_coverage": 0.7,
+      "defect_detection": 0.3333333333333333,
+      "defects_found": [
+        "BUG-1"
+      ],
+      "human_correction_effort": 0.16163793103448276,
+      "input_tokens": 1314,
+      "output_tokens": 2185,
+      "cache_read": 0,
+      "cost_usd": 0.183585,
+      "ok": true
+    },
+    {
+      "run": 4,
+      "model": "claude-opus-4-7",
+      "baseline": "B3",
+      "completeness": 1,
+      "transition_omission": 0.19999999999999996,
+      "ambiguity_detection": 1,
+      "ambiguity_matched": [
+        "AMB-1",
+        "AMB-2",
+        "AMB-3",
+        "AMB-4",
+        "AMB-5",
+        "AMB-6"
+      ],
+      "ambiguity_missed": [],
+      "test_coverage": 0.7,
+      "defect_detection": 0.3333333333333333,
+      "defects_found": [
+        "BUG-1"
+      ],
+      "human_correction_effort": 0.2297029702970297,
+      "input_tokens": 1314,
+      "output_tokens": 2156,
+      "cache_read": 0,
+      "cost_usd": 0.18141,
+      "ok": true
+    },
+    {
+      "run": 5,
+      "model": "claude-opus-4-7",
+      "baseline": "B3",
+      "completeness": 1,
+      "transition_omission": 0.19999999999999996,
+      "ambiguity_detection": 1,
+      "ambiguity_matched": [
+        "AMB-1",
+        "AMB-2",
+        "AMB-3",
+        "AMB-4",
+        "AMB-5",
+        "AMB-6"
+      ],
+      "ambiguity_missed": [],
+      "test_coverage": 0.7,
+      "defect_detection": 0.3333333333333333,
+      "defects_found": [
+        "BUG-1"
+      ],
+      "human_correction_effort": 0.1724137931034483,
+      "input_tokens": 1314,
+      "output_tokens": 2068,
+      "cache_read": 0,
+      "cost_usd": 0.17481,
+      "ok": true
+    },
+    {
+      "run": 1,
+      "model": "claude-sonnet-4-6",
+      "baseline": "B2",
+      "completeness": 1,
+      "transition_omission": 0.5,
+      "ambiguity_detection": 0.8333333333333334,
+      "ambiguity_matched": [
+        "AMB-1",
+        "AMB-2",
+        "AMB-3",
+        "AMB-4",
+        "AMB-6"
+      ],
+      "ambiguity_missed": [
+        "AMB-5"
+      ],
+      "test_coverage": null,
+      "defect_detection": null,
+      "defects_found": [],
+      "human_correction_effort": 0.5217932752179327,
+      "input_tokens": 1029,
+      "output_tokens": 1472,
+      "cache_read": 0,
+      "cost_usd": 0.025167,
+      "ok": true
+    },
+    {
+      "run": 2,
+      "model": "claude-sonnet-4-6",
+      "baseline": "B2",
+      "completeness": 0.6,
+      "transition_omission": 0.5,
+      "ambiguity_detection": 0.8333333333333334,
+      "ambiguity_matched": [
+        "AMB-1",
+        "AMB-2",
+        "AMB-3",
+        "AMB-4",
+        "AMB-6"
+      ],
+      "ambiguity_missed": [
+        "AMB-5"
+      ],
+      "test_coverage": null,
+      "defect_detection": null,
+      "defects_found": [],
+      "human_correction_effort": 0.4772079772079772,
+      "input_tokens": 1029,
+      "output_tokens": 1477,
+      "cache_read": 0,
+      "cost_usd": 0.025242,
+      "ok": true
+    },
+    {
+      "run": 3,
+      "model": "claude-sonnet-4-6",
+      "baseline": "B2",
+      "completeness": 1,
+      "transition_omission": 0.6,
+      "ambiguity_detection": 0.8333333333333334,
+      "ambiguity_matched": [
+        "AMB-1",
+        "AMB-2",
+        "AMB-3",
+        "AMB-4",
+        "AMB-6"
+      ],
+      "ambiguity_missed": [
+        "AMB-5"
+      ],
+      "test_coverage": null,
+      "defect_detection": null,
+      "defects_found": [],
+      "human_correction_effort": 0.5154130702836005,
+      "input_tokens": 1029,
+      "output_tokens": 1731,
+      "cache_read": 0,
+      "cost_usd": 0.029052,
+      "ok": true
+    },
+    {
+      "run": 4,
+      "model": "claude-sonnet-4-6",
+      "baseline": "B2",
+      "completeness": 1,
+      "transition_omission": 0.6,
+      "ambiguity_detection": 0.8333333333333334,
+      "ambiguity_matched": [
+        "AMB-1",
+        "AMB-2",
+        "AMB-3",
+        "AMB-4",
+        "AMB-6"
+      ],
+      "ambiguity_missed": [
+        "AMB-5"
+      ],
+      "test_coverage": null,
+      "defect_detection": null,
+      "defects_found": [],
+      "human_correction_effort": 0.5487661574618097,
+      "input_tokens": 1029,
+      "output_tokens": 1686,
+      "cache_read": 0,
+      "cost_usd": 0.028377,
+      "ok": true
+    },
+    {
+      "run": 5,
+      "model": "claude-sonnet-4-6",
+      "baseline": "B2",
+      "completeness": 1,
+      "transition_omission": 0.5,
+      "ambiguity_detection": 0.8333333333333334,
+      "ambiguity_matched": [
+        "AMB-1",
+        "AMB-2",
+        "AMB-3",
+        "AMB-4",
+        "AMB-6"
+      ],
+      "ambiguity_missed": [
+        "AMB-5"
+      ],
+      "test_coverage": null,
+      "defect_detection": null,
+      "defects_found": [],
+      "human_correction_effort": 0.5303210463733651,
+      "input_tokens": 1029,
+      "output_tokens": 1724,
+      "cache_read": 0,
+      "cost_usd": 0.028947,
+      "ok": true
+    },
+    {
+      "run": 1,
+      "model": "claude-sonnet-4-6",
+      "baseline": "B3",
+      "completeness": 0.8,
+      "transition_omission": 0.4,
+      "ambiguity_detection": 0.8333333333333334,
+      "ambiguity_matched": [
+        "AMB-1",
+        "AMB-2",
+        "AMB-3",
+        "AMB-4",
+        "AMB-6"
+      ],
+      "ambiguity_missed": [
+        "AMB-5"
+      ],
+      "test_coverage": 0.5,
+      "defect_detection": 0.3333333333333333,
+      "defects_found": [
+        "BUG-1"
+      ],
+      "human_correction_effort": 0.3017241379310345,
+      "input_tokens": 11,
+      "output_tokens": 1707,
+      "cache_read": 0,
+      "cost_usd": 0.025638,
+      "ok": true
+    },
+    {
+      "run": 2,
+      "model": "claude-sonnet-4-6",
+      "baseline": "B3",
+      "completeness": 0.8,
+      "transition_omission": 0.4,
+      "ambiguity_detection": 0.8333333333333334,
+      "ambiguity_matched": [
+        "AMB-1",
+        "AMB-2",
+        "AMB-3",
+        "AMB-4",
+        "AMB-6"
+      ],
+      "ambiguity_missed": [
+        "AMB-5"
+      ],
+      "test_coverage": 0.5,
+      "defect_detection": 0.3333333333333333,
+      "defects_found": [
+        "BUG-1"
+      ],
+      "human_correction_effort": 0.3142857142857143,
+      "input_tokens": 11,
+      "output_tokens": 1548,
+      "cache_read": 1125,
+      "cost_usd": 0.0202155,
+      "ok": true
+    },
+    {
+      "run": 3,
+      "model": "claude-sonnet-4-6",
+      "baseline": "B3",
+      "completeness": 0.8,
+      "transition_omission": 0.5,
+      "ambiguity_detection": 0.8333333333333334,
+      "ambiguity_matched": [
+        "AMB-1",
+        "AMB-2",
+        "AMB-3",
+        "AMB-4",
+        "AMB-6"
+      ],
+      "ambiguity_missed": [
+        "AMB-5"
+      ],
+      "test_coverage": 0.6,
+      "defect_detection": 0.3333333333333333,
+      "defects_found": [
+        "BUG-1"
+      ],
+      "human_correction_effort": 0.39410681399631675,
+      "input_tokens": 11,
+      "output_tokens": 1709,
+      "cache_read": 1125,
+      "cost_usd": 0.0226305,
+      "ok": true
+    },
+    {
+      "run": 4,
+      "model": "claude-sonnet-4-6",
+      "baseline": "B3",
+      "completeness": 0.8,
+      "transition_omission": 0.4,
+      "ambiguity_detection": 0.8333333333333334,
+      "ambiguity_matched": [
+        "AMB-1",
+        "AMB-2",
+        "AMB-3",
+        "AMB-4",
+        "AMB-6"
+      ],
+      "ambiguity_missed": [
+        "AMB-5"
+      ],
+      "test_coverage": 0.5,
+      "defect_detection": 0.3333333333333333,
+      "defects_found": [
+        "BUG-1"
+      ],
+      "human_correction_effort": 0.3142857142857143,
+      "input_tokens": 11,
+      "output_tokens": 1751,
+      "cache_read": 1125,
+      "cost_usd": 0.0232605,
+      "ok": true
+    },
+    {
+      "run": 5,
+      "model": "claude-sonnet-4-6",
+      "baseline": "B3",
+      "completeness": 0.8,
+      "transition_omission": 0.5,
+      "ambiguity_detection": 0.8333333333333334,
+      "ambiguity_matched": [
+        "AMB-1",
+        "AMB-2",
+        "AMB-3",
+        "AMB-4",
+        "AMB-6"
+      ],
+      "ambiguity_missed": [
+        "AMB-5"
+      ],
+      "test_coverage": 0.6,
+      "defect_detection": 0.3333333333333333,
+      "defects_found": [
+        "BUG-1"
+      ],
+      "human_correction_effort": 0.37291280148423006,
+      "input_tokens": 11,
+      "output_tokens": 1923,
+      "cache_read": 1125,
+      "cost_usd": 0.0258405,
+      "ok": true
+    }
+  ]
+}

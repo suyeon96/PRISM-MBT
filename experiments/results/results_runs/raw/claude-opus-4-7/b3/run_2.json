@@ -1,0 +1,342 @@
+{
+  "derived_from_b2_run": 2,
+  "fsm_initial_inferred": "idle",
+  "plan": {
+    "paths": [
+      {
+        "id": "T1",
+        "events": [
+          "REQUEST_RESET"
+        ],
+        "expected_final_state": "tokenIssued",
+        "rationale": "xstate-graph (shortest/simple)"
+      },
+      {
+        "id": "T2",
+        "events": [
+          "REQUEST_RESET",
+          "SUBMIT_TOKEN"
+        ],
+        "expected_final_state": "awaitingNewPassword",
+        "rationale": "xstate-graph (shortest/simple)"
+      },
+      {
+        "id": "T3",
+        "events": [
+          "REQUEST_RESET",
+          "SUBMIT_TOKEN",
+          "SUBMIT_PASSWORD"
+        ],
+        "expected_final_state": "completed",
+        "rationale": "xstate-graph (shortest/simple)"
+      },
+      {
+        "id": "T4",
+        "events": [
+          "REQUEST_RESET",
+          "REQUEST_RESET"
+        ],
+        "expected_final_state": "tokenIssued",
+        "rationale": "supplementary (covers missing tokenIssued -- REQUEST_RESET --> tokenIssued)"
+      },
+      {
+        "id": "T5",
+        "events": [
+          "REQUEST_RESET",
+          "TOKEN_EXPIRED"
+        ],
+        "expected_final_state": "idle",
+        "rationale": "supplementary (covers missing tokenIssued -- TOKEN_EXPIRED --> idle)"
+      },
+      {
+        "id": "T6",
+        "events": [
+          "REQUEST_RESET",
+          "SUBMIT_TOKEN",
+          "TOKEN_EXPIRED"
+        ],
+        "expected_final_state": "idle",
+        "rationale": "supplementary (covers missing awaitingNewPassword -- TOKEN_EXPIRED --> idle)"
+      },
+      {
+        "id": "T7",
+        "events": [
+          "REQUEST_RESET",
+          "SUBMIT_TOKEN",
+          "REQUEST_RESET"
+        ],
+        "expected_final_state": "tokenIssued",
+        "rationale": "supplementary (covers missing awaitingNewPassword -- REQUEST_RESET --> tokenIssued)"
+      },
+      {
+        "id": "T8",
+        "events": [
+          "REQUEST_RESET",
+          "SUBMIT_TOKEN",
+          "LOCK_TIMEOUT_ELAPSED"
+        ],
+        "expected_final_state": "idle",
+        "rationale": "supplementary (covers missing locked -- LOCK_TIMEOUT_ELAPSED --> idle)"
+      },
+      {
+        "id": "T9",
+        "events": [
+          "REQUEST_RESET",
+          "SUBMIT_TOKEN",
+          "REQUEST_RESET"
+        ],
+        "expected_final_state": "locked",
+        "rationale": "supplementary (covers missing locked -- REQUEST_RESET --> locked)"
+      },
+      {
+        "id": "T10",
+        "events": [
+          "REQUEST_RESET",
+          "SUBMIT_TOKEN",
+          "SUBMIT_PASSWORD",
+          "REQUEST_RESET"
+        ],
+        "expected_final_state": "tokenIssued",
+        "rationale": "supplementary (covers missing completed -- REQUEST_RESET --> tokenIssued)"
+      },
+      {
+        "id": "T11",
+        "events": [
+          "REQUEST_RESET",
+          "SUBMIT_TOKEN",
+          "SUBMIT_PASSWORD",
+          "SUBMIT_TOKEN"
+        ],
+        "expected_final_state": "completed",
+        "rationale": "supplementary (covers missing completed -- SUBMIT_TOKEN --> completed)"
+      }
+    ],
+    "coverage_summary": {
+      "states_covered": [
+        "idle",
+        "tokenIssued",
+        "awaitingNewPassword",
+        "completed",
+        "locked"
+      ],
+      "transitions_covered": [
+        "idle -- REQUEST_RESET --> tokenIssued",
+        "tokenIssued -- SUBMIT_TOKEN --> awaitingNewPassword",
+        "tokenIssued -- SUBMIT_TOKEN --> tokenIssued",
+        "tokenIssued -- SUBMIT_TOKEN --> locked",
+        "awaitingNewPassword -- SUBMIT_PASSWORD --> completed",
+        "awaitingNewPassword -- SUBMIT_PASSWORD --> awaitingNewPassword",
+        "tokenIssued -- REQUEST_RESET --> tokenIssued",
+        "tokenIssued -- TOKEN_EXPIRED --> idle",
+        "awaitingNewPassword -- TOKEN_EXPIRED --> idle",
+        "awaitingNewPassword -- REQUEST_RESET --> tokenIssued",
+        "locked -- LOCK_TIMEOUT_ELAPSED --> idle",
+        "locked -- REQUEST_RESET --> locked",
+        "completed -- REQUEST_RESET --> tokenIssued",
+        "completed -- SUBMIT_TOKEN --> completed"
+      ],
+      "transitions_total": 14,
+      "coverage_ratio": 1
+    }
+  },
+  "exec": {
+    "results": [
+      {
+        "path_id": "T1",
+        "events": [
+          "REQUEST_RESET"
+        ],
+        "expected_final_state": "requested",
+        "actual_final_state": "requested",
+        "match": true,
+        "trace": [
+          "idle",
+          "requested"
+        ],
+        "hypothesized_defect": null
+      },
+      {
+        "path_id": "T2",
+        "events": [
+          "REQUEST_RESET",
+          "SUBMIT_TOKEN_VALID"
+        ],
+        "expected_final_state": "resetting",
+        "actual_final_state": "resetting",
+        "match": true,
+        "trace": [
+          "idle",
+          "requested",
+          "resetting"
+        ],
+        "hypothesized_defect": null
+      },
+      {
+        "path_id": "T3",
+        "events": [
+          "REQUEST_RESET",
+          "SUBMIT_TOKEN_VALID",
+          "SUBMIT_PASSWORD_VALID"
+        ],
+        "expected_final_state": "done",
+        "actual_final_state": "done",
+        "match": true,
+        "trace": [
+          "idle",
+          "requested",
+          "resetting",
+          "done"
+        ],
+        "hypothesized_defect": null
+      },
+      {
+        "path_id": "T4",
+        "events": [
+          "REQUEST_RESET",
+          "REQUEST_RESET"
+        ],
+        "expected_final_state": "requested",
+        "actual_final_state": "requested",
+        "match": true,
+        "trace": [
+          "idle",
+          "requested",
+          "requested"
+        ],
+        "hypothesized_defect": null
+      },
+      {
+        "path_id": "T5",
+        "events": [
+          "REQUEST_RESET",
+          "SUBMIT_TOKEN_EXPIRED"
+        ],
+        "expected_final_state": "idle",
+        "actual_final_state": "resetting",
+        "match": false,
+        "trace": [
+          "idle",
+          "requested",
+          "resetting"
+        ],
+        "hypothesized_defect": "BUG-1"
+      },
+      {
+        "path_id": "T6",
+        "events": [
+          "REQUEST_RESET",
+          "SUBMIT_TOKEN_VALID",
+          "SUBMIT_TOKEN_EXPIRED"
+        ],
+        "expected_final_state": "idle",
+        "actual_final_state": "resetting",
+        "match": false,
+        "trace": [
+          "idle",
+          "requested",
+          "resetting",
+          "resetting"
+        ],
+        "hypothesized_defect": "BUG-1"
+      },
+      {
+        "path_id": "T7",
+        "events": [
+          "REQUEST_RESET",
+          "SUBMIT_TOKEN_VALID",
+          "REQUEST_RESET"
+        ],
+        "expected_final_state": "requested",
+        "actual_final_state": "requested",
+        "match": true,
+        "trace": [
+          "idle",
+          "requested",
+          "resetting",
+          "requested"
+        ],
+        "hypothesized_defect": null
+      },
+      {
+        "path_id": "T8",
+        "events": [
+          "REQUEST_RESET",
+          "SUBMIT_TOKEN_VALID",
+          "LOCK_TIMEOUT"
+        ],
+        "expected_final_state": "idle",
+        "actual_final_state": "resetting",
+        "match": false,
+        "trace": [
+          "idle",
+          "requested",
+          "resetting",
+          "resetting"
+        ],
+        "hypothesized_defect": null
+      },
+      {
+        "path_id": "T9",
+        "events": [
+          "REQUEST_RESET",
+          "SUBMIT_TOKEN_VALID",
+          "REQUEST_RESET"
+        ],
+        "expected_final_state": "locked",
+        "actual_final_state": "requested",
+        "match": false,
+        "trace": [
+          "idle",
+          "requested",
+          "resetting",
+          "requested"
+        ],
+        "hypothesized_defect": null
+      },
+      {
+        "path_id": "T10",
+        "events": [
+          "REQUEST_RESET",
+          "SUBMIT_TOKEN_VALID",
+          "SUBMIT_PASSWORD_VALID",
+          "REQUEST_RESET"
+        ],
+        "expected_final_state": "requested",
+        "actual_final_state": "requested",
+        "match": true,
+        "trace": [
+          "idle",
+          "requested",
+          "resetting",
+          "done",
+          "requested"
+        ],
+        "hypothesized_defect": null
+      },
+      {
+        "path_id": "T11",
+        "events": [
+          "REQUEST_RESET",
+          "SUBMIT_TOKEN_VALID",
+          "SUBMIT_PASSWORD_VALID",
+          "SUBMIT_TOKEN_VALID"
+        ],
+        "expected_final_state": "done",
+        "actual_final_state": "done",
+        "match": true,
+        "trace": [
+          "idle",
+          "requested",
+          "resetting",
+          "done",
+          "done"
+        ],
+        "hypothesized_defect": null
+      }
+    ],
+    "defects_detected": [
+      "BUG-1"
+    ],
+    "pass_rate": 0.6363636363636364
+  }
+}

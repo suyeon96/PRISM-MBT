@@ -1,0 +1,154 @@
+{
+  "usage": {
+    "input_tokens": 1210,
+    "output_tokens": 1995,
+    "cache_read_input_tokens": 0
+  },
+  "cost": 0.167775,
+  "output": {
+    "states": [
+      "idle",
+      "tokenIssued",
+      "awaitingNewPassword",
+      "locked",
+      "completed"
+    ],
+    "events": [
+      "REQUEST_RESET",
+      "TOKEN_EXPIRED",
+      "SUBMIT_TOKEN",
+      "SUBMIT_PASSWORD",
+      "LOCK_TIMEOUT_ELAPSED"
+    ],
+    "transitions": [
+      {
+        "from": "idle",
+        "event": "REQUEST_RESET",
+        "to": "tokenIssued",
+        "guard": "System generates a one-time token and emails it to the user"
+      },
+      {
+        "from": "tokenIssued",
+        "event": "REQUEST_RESET",
+        "to": "tokenIssued",
+        "guard": "New reset request received; previous token is invalidated and a new one is issued (R8)"
+      },
+      {
+        "from": "tokenIssued",
+        "event": "SUBMIT_TOKEN",
+        "to": "awaitingNewPassword",
+        "guard": "Submitted token matches the active token and has not expired"
+      },
+      {
+        "from": "tokenIssued",
+        "event": "SUBMIT_TOKEN",
+        "to": "tokenIssued",
+        "guard": "Token is incorrect and failure count has not yet reached the unspecified threshold"
+      },
+      {
+        "from": "tokenIssued",
+        "event": "SUBMIT_TOKEN",
+        "to": "locked",
+        "guard": "Token is incorrect and failure count reaches the unspecified threshold (R4)"
+      },
+      {
+        "from": "tokenIssued",
+        "event": "TOKEN_EXPIRED",
+        "to": "idle",
+        "guard": "Token TTL elapsed; token is no longer usable (R2)"
+      },
+      {
+        "from": "awaitingNewPassword",
+        "event": "SUBMIT_PASSWORD",
+        "to": "completed",
+        "guard": "New password satisfies the (unspecified) password policy; password is saved and token is consumed (R7)"
+      },
+      {
+        "from": "awaitingNewPassword",
+        "event": "SUBMIT_PASSWORD",
+        "to": "awaitingNewPassword",
+        "guard": "New password fails the password policy and is rejected (R6)"
+      },
+      {
+        "from": "awaitingNewPassword",
+        "event": "TOKEN_EXPIRED",
+        "to": "idle",
+        "guard": "Token TTL elapsed mid-flow; user must request a new reset"
+      },
+      {
+        "from": "awaitingNewPassword",
+        "event": "REQUEST_RESET",
+        "to": "tokenIssued",
+        "guard": "New reset request invalidates the previous token and aborts the in-progress flow (R8)"
+      },
+      {
+        "from": "locked",
+        "event": "LOCK_TIMEOUT_ELAPSED",
+        "to": "idle",
+        "guard": "Lock duration elapsed; account is unlocked and may retry (R5)"
+      },
+      {
+        "from": "locked",
+        "event": "REQUEST_RESET",
+        "to": "locked",
+        "guard": "Account is locked; new reset requests are not honored until unlock (behavior unspecified)"
+      },
+      {
+        "from": "completed",
+        "event": "REQUEST_RESET",
+        "to": "tokenIssued",
+        "guard": "User initiates another reset cycle after completion"
+      },
+      {
+        "from": "completed",
+        "event": "SUBMIT_TOKEN",
+        "to": "completed",
+        "guard": "Previously used token cannot be reused (R7)"
+      }
+    ],
+    "ambiguities": [
+      {
+        "requirement_id": "R2",
+        "phrase": "일정 시간이 지나면 만료된다",
+        "kind": "missing_quantification",
+        "question": "What is the exact TTL of a reset token (e.g., 10 minutes, 1 hour, 24 hours)?"
+      },
+      {
+        "requirement_id": "R4",
+        "phrase": "여러 번 잘못 입력하면",
+        "kind": "missing_quantification",
+        "question": "How many consecutive incorrect token submissions trigger the account lock? Is the counter reset on success, on a new request, or on lock expiry?"
+      },
+      {
+        "requirement_id": "R5",
+        "phrase": "얼마 후 다시 시도할 수 있다",
+        "kind": "missing_quantification",
+        "question": "What is the exact lock duration before the account is automatically unlocked? Is manual unlock (e.g., by support) also allowed?"
+      },
+      {
+        "requirement_id": "R5",
+        "phrase": "다시 시도할 수 있다",
+        "kind": "missing_case",
+        "question": "While the account is locked, should incoming REQUEST_RESET attempts be silently ignored, rejected with an error, or queued?"
+      },
+      {
+        "requirement_id": "R6",
+        "phrase": "충분히 안전해야",
+        "kind": "underspecified_criteria",
+        "question": "What are the exact password policy rules (minimum length, character classes, disallowed values, history/reuse restrictions)?"
+      },
+      {
+        "requirement_id": "R6",
+        "phrase": "정책에 맞지 않으면 거부한다",
+        "kind": "missing_case",
+        "question": "Do repeated password policy failures count toward any lockout, or are they unlimited within the token's TTL?"
+      },
+      {
+        "requirement_id": "R8",
+        "phrase": "이전 토큰은 무효화된다",
+        "kind": "missing_case",
+        "question": "If a new reset request arrives while the user is in awaitingNewPassword, is the in-progress flow aborted entirely and a fresh token issued, or is the user notified first?"
+      }
+    ]
+  }
+}

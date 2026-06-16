@@ -10,8 +10,8 @@
  */
 import { readFileSync, readdirSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { initial, reduce, POLICY, type SUTEvent, type SUTState } from "../sut/passwordReset_clean.ts";
-import { canonEvent, canonState } from "../evaluation/canonical.ts";
+import { initial, reduce, POLICY, type SUTEvent, type SUTState } from "../experiments/domains/password-reset/sut_clean.ts";
+import { canonEvent, canonState } from "../experiments/evaluation/canonical.ts";
 
 interface CanonicalPath { id: string; events: string[]; expected: string }
 
@@ -100,8 +100,8 @@ function generateTestFile(baseline: string, model: string, runIdx: number, paths
  * Source: ${baseline} ${model} run ${runIdx} (${paths.length} passing paths).
  */
 import { describe, it, expect } from "vitest";
-import { initial, reduce, POLICY, type SUTEvent, type SUTState } from "../sut/passwordReset_clean.ts";
-import { canonEvent, canonState } from "../evaluation/canonical.ts";
+import { initial, reduce, POLICY, type SUTEvent, type SUTState } from "../experiments/domains/password-reset/sut_clean.ts";
+import { canonEvent, canonState } from "../experiments/evaluation/canonical.ts";
 
 function adapt(state: SUTState, evType: string, now: number): { sutEvent: SUTEvent; advanceMs: number } | null {
   switch (canonEvent(evType)) {

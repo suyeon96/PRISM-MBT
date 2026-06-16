@@ -48,7 +48,7 @@ import {
   modelCompleteness,
   testCoverage,
   transitionOmission,
-} from "../../evaluation/metrics.ts";
+} from "../../experiments/evaluation/metrics.ts";
 import type { B3Output } from "../../llm/schema.ts";
 
 const STAGE_SCHEMA: Record<Exclude<StageName, "5_evidence">, z.ZodTypeAny> = {

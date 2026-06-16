@@ -1,0 +1,174 @@
+{
+  "usage": {
+    "input_tokens": 1210,
+    "output_tokens": 1939,
+    "cache_read_input_tokens": 0
+  },
+  "cost": 0.163575,
+  "output": {
+    "states": [
+      "idle",
+      "tokenIssued",
+      "awaitingNewPassword",
+      "locked",
+      "completed"
+    ],
+    "events": [
+      "RESET_REQUESTED",
+      "TOKEN_SUBMITTED_VALID",
+      "TOKEN_SUBMITTED_INVALID",
+      "TOKEN_EXPIRED",
+      "NEW_PASSWORD_SUBMITTED_VALID",
+      "NEW_PASSWORD_SUBMITTED_INVALID",
+      "LOCK_TIMEOUT_ELAPSED"
+    ],
+    "transitions": [
+      {
+        "from": "idle",
+        "event": "RESET_REQUESTED",
+        "to": "tokenIssued",
+        "guard": "system generates one-time token and emails it (R1)"
+      },
+      {
+        "from": "tokenIssued",
+        "event": "RESET_REQUESTED",
+        "to": "tokenIssued",
+        "guard": "new request invalidates previous token and issues a new one (R8)"
+      },
+      {
+        "from": "tokenIssued",
+        "event": "TOKEN_SUBMITTED_VALID",
+        "to": "awaitingNewPassword",
+        "guard": "submitted token matches and is not expired (R3)"
+      },
+      {
+        "from": "tokenIssued",
+        "event": "TOKEN_SUBMITTED_INVALID",
+        "to": "tokenIssued",
+        "guard": "invalid attempts below unspecified threshold (R4)"
+      },
+      {
+        "from": "tokenIssued",
+        "event": "TOKEN_SUBMITTED_INVALID",
+        "to": "locked",
+        "guard": "invalid attempts reach unspecified threshold (R4)"
+      },
+      {
+        "from": "tokenIssued",
+        "event": "TOKEN_EXPIRED",
+        "to": "idle",
+        "guard": "token TTL elapsed (R2)"
+      },
+      {
+        "from": "awaitingNewPassword",
+        "event": "NEW_PASSWORD_SUBMITTED_VALID",
+        "to": "completed",
+        "guard": "password satisfies policy; token consumed and cannot be reused (R6, R7)"
+      },
+      {
+        "from": "awaitingNewPassword",
+        "event": "NEW_PASSWORD_SUBMITTED_INVALID",
+        "to": "awaitingNewPassword",
+        "guard": "password violates policy; reject and allow retry (R6)"
+      },
+      {
+        "from": "awaitingNewPassword",
+        "event": "TOKEN_EXPIRED",
+        "to": "idle",
+        "guard": "token TTL elapsed during password entry (R2)"
+      },
+      {
+        "from": "awaitingNewPassword",
+        "event": "RESET_REQUESTED",
+        "to": "tokenIssued",
+        "guard": "new request invalidates in-progress token (R8)"
+      },
+      {
+        "from": "locked",
+        "event": "LOCK_TIMEOUT_ELAPSED",
+        "to": "idle",
+        "guard": "unspecified lock duration elapsed (R5)"
+      },
+      {
+        "from": "locked",
+        "event": "RESET_REQUESTED",
+        "to": "locked",
+        "guard": "ambiguous: spec does not say whether new requests during lockout are honored"
+      },
+      {
+        "from": "locked",
+        "event": "TOKEN_SUBMITTED_VALID",
+        "to": "locked",
+        "guard": "rejected while locked"
+      },
+      {
+        "from": "locked",
+        "event": "TOKEN_SUBMITTED_INVALID",
+        "to": "locked",
+        "guard": "rejected while locked"
+      },
+      {
+        "from": "completed",
+        "event": "RESET_REQUESTED",
+        "to": "tokenIssued",
+        "guard": "user may initiate a new reset flow"
+      },
+      {
+        "from": "completed",
+        "event": "TOKEN_SUBMITTED_VALID",
+        "to": "completed",
+        "guard": "old token cannot be reused (R7)"
+      },
+      {
+        "from": "completed",
+        "event": "TOKEN_SUBMITTED_INVALID",
+        "to": "completed",
+        "guard": "old token cannot be reused (R7)"
+      }
+    ],
+    "ambiguities": [
+      {
+        "requirement_id": "R2",
+        "phrase": "일정 시간이 지나면 만료된다",
+        "kind": "missing_quantification",
+        "question": "What is the exact TTL of a reset token (e.g., 10 minutes, 1 hour, 24 hours)?"
+      },
+      {
+        "requirement_id": "R4",
+        "phrase": "여러 번 잘못 입력하면",
+        "kind": "missing_quantification",
+        "question": "How many consecutive invalid token attempts trigger account lock? Is the counter per-token, per-session, or per-account, and does it reset on success or after a time window?"
+      },
+      {
+        "requirement_id": "R5",
+        "phrase": "얼마 후 다시 시도할 수 있다",
+        "kind": "missing_quantification",
+        "question": "What is the lock duration before retry is allowed? Is unlock automatic (time-based) or does it also require admin intervention?"
+      },
+      {
+        "requirement_id": "R6",
+        "phrase": "충분히 안전해야 한다",
+        "kind": "underspecified_criteria",
+        "question": "What is the exact password policy (minimum length, character classes, disallowed patterns, history/reuse check)?"
+      },
+      {
+        "requirement_id": "R8",
+        "phrase": "이전 토큰은 무효화된다",
+        "kind": "missing_case",
+        "question": "If a new reset is requested while the account is locked, should the request be honored (issuing a new token and possibly unlocking) or rejected?"
+      },
+      {
+        "requirement_id": "R4",
+        "phrase": "계정을 잠근다",
+        "kind": "missing_case",
+        "question": "When locked, should the existing reset token also be invalidated immediately, or remain until its TTL expires?"
+      },
+      {
+        "requirement_id": "R7",
+        "phrase": "같은 토큰은 재사용할 수 없다",
+        "kind": "missing_case",
+        "question": "After successful completion, should any in-flight sessions or other issued tokens for the same account also be invalidated?"
+      }
+    ]
+  }
+}

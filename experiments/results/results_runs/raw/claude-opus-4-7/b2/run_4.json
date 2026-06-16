@@ -1,0 +1,150 @@
+{
+  "usage": {
+    "input_tokens": 1210,
+    "output_tokens": 2003,
+    "cache_read_input_tokens": 0
+  },
+  "cost": 0.168375,
+  "output": {
+    "states": [
+      "idle",
+      "tokenIssued",
+      "awaitingNewPassword",
+      "locked",
+      "completed"
+    ],
+    "events": [
+      "RESET_REQUESTED",
+      "TOKEN_SUBMITTED_VALID",
+      "TOKEN_SUBMITTED_INVALID",
+      "TOKEN_EXPIRED",
+      "NEW_PASSWORD_SUBMITTED_VALID",
+      "NEW_PASSWORD_SUBMITTED_INVALID",
+      "LOCK_TIMEOUT_ELAPSED"
+    ],
+    "transitions": [
+      {
+        "from": "idle",
+        "event": "RESET_REQUESTED",
+        "to": "tokenIssued",
+        "guard": "system generates a one-time reset token and emails it to the user"
+      },
+      {
+        "from": "tokenIssued",
+        "event": "RESET_REQUESTED",
+        "to": "tokenIssued",
+        "guard": "new request arrives; previous token is invalidated and a new token is issued (R8)"
+      },
+      {
+        "from": "tokenIssued",
+        "event": "TOKEN_SUBMITTED_VALID",
+        "to": "awaitingNewPassword",
+        "guard": "submitted token matches the active, non-expired token"
+      },
+      {
+        "from": "tokenIssued",
+        "event": "TOKEN_SUBMITTED_INVALID",
+        "to": "tokenIssued",
+        "guard": "failure count below the unspecified threshold (see ambiguity R4)"
+      },
+      {
+        "from": "tokenIssued",
+        "event": "TOKEN_SUBMITTED_INVALID",
+        "to": "locked",
+        "guard": "failure count reaches the unspecified threshold; account is locked (R4)"
+      },
+      {
+        "from": "tokenIssued",
+        "event": "TOKEN_EXPIRED",
+        "to": "idle",
+        "guard": "token TTL elapsed; token can no longer be used (R2)"
+      },
+      {
+        "from": "awaitingNewPassword",
+        "event": "NEW_PASSWORD_SUBMITTED_VALID",
+        "to": "completed",
+        "guard": "new password satisfies the (unspecified) password policy; password is stored and token is consumed (R7)"
+      },
+      {
+        "from": "awaitingNewPassword",
+        "event": "NEW_PASSWORD_SUBMITTED_INVALID",
+        "to": "awaitingNewPassword",
+        "guard": "new password fails the policy; rejected and user can retry (R6)"
+      },
+      {
+        "from": "awaitingNewPassword",
+        "event": "TOKEN_EXPIRED",
+        "to": "idle",
+        "guard": "token TTL elapses while user is choosing a new password (R2)"
+      },
+      {
+        "from": "awaitingNewPassword",
+        "event": "RESET_REQUESTED",
+        "to": "tokenIssued",
+        "guard": "new reset request arrives mid-flow; previous token is invalidated (R8)"
+      },
+      {
+        "from": "locked",
+        "event": "LOCK_TIMEOUT_ELAPSED",
+        "to": "idle",
+        "guard": "lockout period elapses; user may retry (R5)"
+      },
+      {
+        "from": "locked",
+        "event": "RESET_REQUESTED",
+        "to": "locked",
+        "guard": "reset requests are ignored while account is locked (behavior not explicit in spec)"
+      },
+      {
+        "from": "completed",
+        "event": "RESET_REQUESTED",
+        "to": "tokenIssued",
+        "guard": "user initiates a new password reset after completion"
+      }
+    ],
+    "ambiguities": [
+      {
+        "requirement_id": "R2",
+        "phrase": "일정 시간이 지나면 만료된다",
+        "kind": "missing_quantification",
+        "question": "What is the exact TTL (time-to-live) of a reset token? (e.g. 10 minutes, 1 hour, 24 hours?)"
+      },
+      {
+        "requirement_id": "R4",
+        "phrase": "여러 번 잘못 입력하면",
+        "kind": "missing_quantification",
+        "question": "After how many consecutive invalid token submissions should the account be locked? Is the counter per-token, per-session, or per-account, and over what time window?"
+      },
+      {
+        "requirement_id": "R5",
+        "phrase": "얼마 후 다시 시도할 수 있다",
+        "kind": "missing_quantification",
+        "question": "What is the lockout duration before the account is automatically unlocked? Is manual unlock (e.g. via admin or email link) also supported?"
+      },
+      {
+        "requirement_id": "R6",
+        "phrase": "충분히 안전해야",
+        "kind": "underspecified_criteria",
+        "question": "What is the exact password policy? (minimum length, required character classes, dictionary/breach checks, disallow reuse of previous passwords?)"
+      },
+      {
+        "requirement_id": "R4",
+        "phrase": "계정을 잠근다",
+        "kind": "missing_case",
+        "question": "While the account is locked, should new RESET_REQUESTED events be silently ignored, rejected with an error, or still send a (no-op) notification email?"
+      },
+      {
+        "requirement_id": "R8",
+        "phrase": "이전 토큰은 무효화된다",
+        "kind": "missing_case",
+        "question": "When a new reset request arrives during the awaitingNewPassword stage, should the invalid-token failure counter from R4 be reset as well, or carried over?"
+      },
+      {
+        "requirement_id": "R7",
+        "phrase": "같은 토큰은 재사용할 수 없다",
+        "kind": "missing_case",
+        "question": "After successful completion, should existing active sessions be invalidated and/or should the user be force-logged-out from other devices?"
+      }
+    ]
+  }
+}

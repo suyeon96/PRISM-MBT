@@ -8,7 +8,7 @@
  *      → TestPath        (어떤 transition 을 cover 하는지)
  *      → SUT 결함        (mismatch 가 어떤 BUG 와 연결되는지)
  */
-import { DEFECT_CATALOG } from "../evaluation/defect_catalog.ts";
+import { DEFECT_CATALOG } from "../experiments/evaluation/defect_catalog_pr.ts";
 import type {
   ExecutionReport,
   FSMCandidate,

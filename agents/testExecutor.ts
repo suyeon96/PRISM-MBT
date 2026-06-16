@@ -5,10 +5,10 @@
  * adapter 는 baseline1 의 것을 재사용 — canonical 매핑은 이미 거쳤다고 가정.
  * 알 수 없는 event 가 오면 path 를 short-circuit 하고 mismatch 처리.
  */
-import { runPathOnSUT } from "../baseline1_human/adapter.ts";
-import { canonEvent, canonState } from "../evaluation/canonical.ts";
-import { DEFECT_CATALOG } from "../evaluation/defect_catalog.ts";
-import type { PREvent } from "../baseline1_human/machine.ts";
+import { runPathOnSUT } from "../experiments/baselines/b1_human/adapter.ts";
+import { canonEvent, canonState } from "../experiments/evaluation/canonical.ts";
+import { DEFECT_CATALOG } from "../experiments/evaluation/defect_catalog_pr.ts";
+import type { PREvent } from "../experiments/baselines/b1_human/machine.ts";
 import type { ExecutionReport, ExecutionResult, TestPlan } from "./types.ts";
 
 const KNOWN_PREVENTS = new Set([
