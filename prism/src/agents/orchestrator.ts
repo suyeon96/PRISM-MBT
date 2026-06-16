@@ -16,11 +16,11 @@
 import "dotenv/config";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { runRequirementAnalyzer } from "./requirementAnalyzer.ts";
-import { runFSMGenerator, validateFSM } from "./fsmGenerator.ts";
-import { runMBTGenerator } from "./mbtGenerator.ts";
-import { runTestExecutor } from "./testExecutor.ts";
-import { renderTraceability } from "./evidenceCollector.ts";
+import { runRequirementAnalyzer } from "./parse.ts";
+import { runFSMGenerator, validateFSM } from "./refine.ts";
+import { runMBTGenerator } from "./integrate.ts";
+import { runTestExecutor } from "./simulate.ts";
+import { renderTraceability } from "./matrix.ts";
 import type { SupportedModel } from "../llm/client.ts";
 
 const MODEL: SupportedModel =

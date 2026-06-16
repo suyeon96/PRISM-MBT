@@ -32,11 +32,11 @@ import {
   transitionOmission,
 } from "./metrics.ts";
 import { DEFECT_CATALOG } from "./defect_catalog_pr.ts";
-import { runMBTGenerator } from "../../agents/mbtGenerator.ts";
-import { runTestExecutor } from "../../agents/testExecutor.ts";
-import type { SupportedModel } from "../../llm/client.ts";
-import type { B2Output } from "../../llm/schema.ts";
-import type { FSMCandidate } from "../../agents/types.ts";
+import { runMBTGenerator } from "../prism/src/agents/integrate.ts";
+import { runTestExecutor } from "../prism/src/agents/simulate.ts";
+import type { SupportedModel } from "../prism/src/llm/client.ts";
+import type { B2Output } from "../prism/src/llm/schema.ts";
+import type { FSMCandidate } from "../prism/src/agents/types.ts";
 
 const N_RUNS = Number(process.env.N_RUNS ?? "5");
 const MODELS: SupportedModel[] = (

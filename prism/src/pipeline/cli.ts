@@ -38,8 +38,8 @@ import {
   featureDir,
   sha12,
 } from "./emit.ts";
-import { renderTraceability, type PipelineArtifacts } from "../../agents/evidenceCollector.ts";
-import type { ExecutionReport } from "../../agents/types.ts";
+import { renderTraceability, type PipelineArtifacts } from "../agents/matrix.ts";
+import type { ExecutionReport } from "../agents/types.ts";
 import {
   ambiguityDetection,
   defectDetection,
@@ -48,8 +48,8 @@ import {
   modelCompleteness,
   testCoverage,
   transitionOmission,
-} from "../../experiments/evaluation/metrics.ts";
-import type { B3Output } from "../../llm/schema.ts";
+} from "../../../experiments/evaluation/metrics.ts";
+import type { B3Output } from "../llm/schema.ts";
 
 const STAGE_SCHEMA: Record<Exclude<StageName, "5_evidence">, z.ZodTypeAny> = {
   "1_analysis": SpecAnalysisZ,

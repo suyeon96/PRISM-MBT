@@ -9,7 +9,7 @@ import { runPathOnSUT } from "../baselines/b1_human/adapter.ts";
 import type { PREvent } from "../baselines/b1_human/machine.ts";
 import { canonEvent, canonState } from "./canonical.ts";
 import { DEFECT_CATALOG } from "./defect_catalog_pr.ts";
-import type { B2Output, B3Output } from "../../llm/schema.ts";
+import type { B2Output, B3Output } from "../prism/src/llm/schema.ts";
 import keysJson from "../domains/password-reset/ambiguity_keys.json" with { type: "json" };
 
 const AMB_KEYS = keysJson.ambiguities;

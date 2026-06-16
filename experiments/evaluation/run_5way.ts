@@ -32,7 +32,7 @@ import { canonEvent, canonState } from "./canonical.ts";
 import { pairwiseJaccardGeneric } from "./consistency.ts";
 import { generatePaths } from "../baselines/b1_human/paths.ts";
 import { runPathOnSUT } from "../baselines/b1_human/adapter.ts";
-import type { SupportedModel } from "../../llm/client.ts";
+import type { SupportedModel } from "../prism/src/llm/client.ts";
 import type { PREvent } from "../baselines/b1_human/machine.ts";
 
 const N_RUNS = Number(process.env.N_RUNS ?? "5");

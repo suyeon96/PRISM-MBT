@@ -24,7 +24,7 @@ import {
   FSMCandidateZ,
   TestPlanZ,
   ExecutionReportZ,
-} from "../../agents/types.ts";
+} from "../agents/types.ts";
 
 export const SCHEMA_VERSION = "1" as const;
 

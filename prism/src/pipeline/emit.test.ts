@@ -16,7 +16,7 @@ import {
   type Manifest,
 } from "./schema.ts";
 import { emitStage, emitFsmAttempt, emitFsmMeta, emitEvidence, sha12 } from "./emit.ts";
-import type { FSMCandidate, SpecAnalysis, TestPlan, ExecutionReport } from "../../agents/types.ts";
+import type { FSMCandidate, SpecAnalysis, TestPlan, ExecutionReport } from "../agents/types.ts";
 
 let tmpRoot: string;
 const FEATURE = "trial/subject/enroll";

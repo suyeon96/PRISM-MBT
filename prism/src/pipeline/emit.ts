@@ -26,7 +26,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { z } from "zod";
-import type { FSMCandidate } from "../../agents/types.ts";
+import type { FSMCandidate } from "../agents/types.ts";
 import {
   ManifestZ,
   SCHEMA_VERSION,

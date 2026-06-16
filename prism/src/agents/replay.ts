@@ -7,9 +7,9 @@
  */
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { runMBTGenerator } from "./mbtGenerator.ts";
-import { runTestExecutor } from "./testExecutor.ts";
-import { renderTraceability } from "./evidenceCollector.ts";
+import { runMBTGenerator } from "./integrate.ts";
+import { runTestExecutor } from "./simulate.ts";
+import { renderTraceability } from "./matrix.ts";
 import { SpecAnalysisZ, FSMCandidateZ } from "./types.ts";
 
 function pickLatestRun(): string {

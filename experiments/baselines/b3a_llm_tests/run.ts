@@ -3,8 +3,8 @@
  * "중간 표현 없이 NL → Test 직접 변환" 의 reliability baseline.
  */
 import { z } from "zod";
-import { callLLMForJson, type SupportedModel } from "../../../llm/client.ts";
-import { SPEC_TEXT } from "../../../llm/prompts.ts";
+import { callLLMForJson, type SupportedModel } from "../../prism/src/llm/client.ts";
+import { SPEC_TEXT } from "../../prism/src/llm/prompts.ts";
 
 export const B3aOutputZ = z.object({
   test_paths: z.array(
