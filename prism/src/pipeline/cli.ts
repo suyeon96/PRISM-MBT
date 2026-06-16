@@ -40,9 +40,13 @@ import {
 } from "./emit.ts";
 import { renderTraceability, type PipelineArtifacts } from "../agents/matrix.ts";
 import type { ExecutionReport } from "../agents/types.ts";
-// 도메인 profile 자동 등록 (side-effect imports)
+// 도메인 profile 자동 등록 (side-effect imports). 외부 사용자는 이 줄을
+// 자기 도메인 profile 로 교체하면 된다 — 코어는 그대로.
 import "../../../experiments/domains/password-reset/profile.ts";
 import "../../../experiments/domains/document-approval/profile.ts";
+// NOTE: `metrics` 명령어는 본질적으로 도메인 종속 (B1 reference machine 과 비교).
+// 현재 password-reset 만 비교 가능 — 다른 도메인에선 metrics 명령어를 사용하지 말 것.
+// 향후 OSS 분리 시 이 부분을 experiments/scripts/ 로 옮길 예정.
 import {
   ambiguityDetection,
   defectDetection,
