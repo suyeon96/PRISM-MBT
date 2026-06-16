@@ -1,54 +1,46 @@
 /**
- * Agent 4 — Test Executor.
- * TestPlan + SUT → ExecutionReport.
+ * Agent 4 — Simulate (S of PRISM).
  *
- * adapter 는 baseline1 의 것을 재사용 — canonical 매핑은 이미 거쳤다고 가정.
- * 알 수 없는 event 가 오면 path 를 short-circuit 하고 mismatch 처리.
+ * TestPlan + DomainProfile → ExecutionReport.
+ *
+ * 도메인 종속 로직 (어댑터, canonical alias, defect signature, catalog) 은
+ * 전부 DomainProfile 한 곳에 격리되어 있다 — 이 파일은 도메인-agnostic.
+ *
+ * 알 수 없는 event 는 silent drop 대신 명시적으로 ExecutionResult.dropped_events
+ * 에 기록한다 — vocabulary mismatch 와 defect signal 을 구분하기 위해.
  */
-import { runPathOnSUT } from "../../../experiments/baselines/b1_human/adapter.ts";
-import { canonEvent, canonState } from "../../../experiments/evaluation/canonical.ts";
-import { DEFECT_CATALOG } from "../../../experiments/evaluation/defect_catalog_pr.ts";
-import type { PREvent } from "../../../experiments/baselines/b1_human/machine.ts";
+import { canonize } from "../canonical/base.ts";
+import { getDomainProfile } from "../domain/registry.ts";
 import type { ExecutionReport, ExecutionResult, TestPlan } from "./types.ts";
 
-const KNOWN_PREVENTS = new Set([
-  "REQUEST_RESET",
-  "SUBMIT_TOKEN_VALID",
-  "SUBMIT_TOKEN_INVALID",
-  "SUBMIT_TOKEN_EXPIRED",
-  "SUBMIT_PASSWORD_VALID",
-  "SUBMIT_PASSWORD_INVALID",
-  "LOCK_TIMEOUT",
-]);
-
-function hypothesizeDefect(events: string[], expected: string, actual: string): string | null {
-  if (events.includes("SUBMIT_TOKEN_EXPIRED") && expected === "idle" && actual !== "idle")
-    return "BUG-1";
-  if (events.includes("SUBMIT_TOKEN_INVALID")) {
-    // LLM 이 만든 FSM 은 종종 (state, INVALID) → locked 를 가드 없이 표현 →
-    // expected=locked 이지만 실제로는 requested. 이는 lock 카운터 결함 (BUG-2) 의 직접 신호.
-    if (expected === "locked" && actual !== "locked") return "BUG-2";
-    if (events.includes("LOCK_TIMEOUT") && expected === "idle" && actual !== "idle") return "BUG-2";
-  }
-  if (events.includes("SUBMIT_PASSWORD_INVALID") && expected === "resetting" && actual === "done")
-    return "BUG-3";
-  return null;
+export interface RunTestExecutorOptions {
+  feature: string;
 }
 
-export function runTestExecutor(plan: TestPlan): ExecutionReport {
+export function runTestExecutor(
+  plan: TestPlan,
+  options: RunTestExecutorOptions,
+): ExecutionReport {
+  const profile = getDomainProfile(options.feature);
   const results: ExecutionResult[] = [];
   const detected = new Set<string>();
   let passed = 0;
+
   for (const p of plan.paths) {
-    const canonEvents = p.events.map(canonEvent);
-    const knownEvents = canonEvents.filter((e) => KNOWN_PREVENTS.has(e)) as PREvent["type"][];
-    const prEvents: PREvent[] = knownEvents.map((t) => ({ type: t } as PREvent));
-    const { final, trace } = runPathOnSUT(prEvents);
-    const expectedCanon = canonState(p.expected_final_state);
+    const canonEvents = p.events.map((e) => canonize(e, profile.canonical.events));
+    const knownEvents = canonEvents.filter((e) => profile.knownEvents.has(e));
+    const droppedEvents = canonEvents.filter((e) => !profile.knownEvents.has(e));
+
+    const { final, trace } = profile.runPathOnSUT(knownEvents);
+    const expectedCanon = canonize(p.expected_final_state, profile.canonical.states);
     const match = final.status === expectedCanon;
     if (match) passed++;
-    const hyp = match ? null : hypothesizeDefect(canonEvents, expectedCanon, final.status);
+
+    const hyp = match
+      ? null
+      : profile.hypothesizeDefect(canonEvents, expectedCanon, final.status);
     if (hyp) detected.add(hyp);
+
     results.push({
       path_id: p.id,
       events: canonEvents,
@@ -57,13 +49,13 @@ export function runTestExecutor(plan: TestPlan): ExecutionReport {
       match,
       trace,
       hypothesized_defect: hyp,
+      dropped_events: droppedEvents.length > 0 ? droppedEvents : undefined,
     });
   }
+
   return {
     results,
     defects_detected: [...detected],
-    pass_rate: passed / plan.paths.length,
+    pass_rate: plan.paths.length === 0 ? 0 : passed / plan.paths.length,
   };
 }
-
-export const TOTAL_DEFECTS = DEFECT_CATALOG.length;

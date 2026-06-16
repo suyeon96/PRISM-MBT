@@ -32,11 +32,12 @@ import {
   transitionOmission,
 } from "./metrics.ts";
 import { DEFECT_CATALOG } from "./defect_catalog_pr.ts";
-import { runMBTGenerator } from "../prism/src/agents/integrate.ts";
-import { runTestExecutor } from "../prism/src/agents/simulate.ts";
-import type { SupportedModel } from "../prism/src/llm/client.ts";
-import type { B2Output } from "../prism/src/llm/schema.ts";
-import type { FSMCandidate } from "../prism/src/agents/types.ts";
+import { runMBTGenerator } from "../../prism/src/agents/integrate.ts";
+import { runTestExecutor } from "../../prism/src/agents/simulate.ts";
+import type { SupportedModel } from "../../prism/src/llm/client.ts";
+import type { B2Output } from "../../prism/src/llm/schema.ts";
+import type { FSMCandidate } from "../../prism/src/agents/types.ts";
+import "../domains/password-reset/profile.ts";
 
 const N_RUNS = Number(process.env.N_RUNS ?? "5");
 const MODELS: SupportedModel[] = (
@@ -156,7 +157,7 @@ async function runPair(
     // B3 = B2 FSM → algorithmic MBT → SUT execute
     const fsm = b2ToFSMCandidate(r.parsed);
     const plan = runMBTGenerator(fsm);
-    const exec = runTestExecutor(plan);
+    const exec = runTestExecutor(plan, { feature: "password/reset" });
     writeFileSync(
       join(dirB3, `run_${run}.json`),
       JSON.stringify(

@@ -1,0 +1,87 @@
+/**
+ * DomainProfile — password-reset (scenario 1).
+ *
+ * 기존 baseline1_human/adapter.ts 의 runPathOnSUT 와 evaluation/defect_catalog_pr.ts
+ * 의 BUG-1/2/3 카탈로그를 한 곳으로 모아 PRISM 코어에 등록한다.
+ */
+import {
+  runPathOnSUT as baselineRunPathOnSUT,
+  type AdapterClock,
+} from "../../baselines/b1_human/adapter.ts";
+import type { PREvent } from "../../baselines/b1_human/machine.ts";
+import { DEFECT_CATALOG } from "../../evaluation/defect_catalog_pr.ts";
+import type { DomainProfile, SUTRunResult } from "../../../prism/src/domain/types.ts";
+import { registerDomainProfile } from "../../../prism/src/domain/registry.ts";
+
+const KNOWN_EVENTS = new Set([
+  "REQUEST_RESET",
+  "SUBMIT_TOKEN_VALID",
+  "SUBMIT_TOKEN_INVALID",
+  "SUBMIT_TOKEN_EXPIRED",
+  "SUBMIT_PASSWORD_VALID",
+  "SUBMIT_PASSWORD_INVALID",
+  "LOCK_TIMEOUT",
+]);
+
+const STATE_ALIASES = {
+  idle: ["idle", "initial", "start", "ready", "none", "init"],
+  requested: [
+    "requested", "tokenissued", "tokensent", "awaitingtoken", "awaittoken", "pending",
+    "emailsent", "tokenpending", "tokensubmission", "tokenstage", "tokeninput",
+  ],
+  resetting: [
+    "resetting", "resettingpassword", "newpassword", "newpasswordentry", "passwordreset",
+    "settingpassword", "enterpassword", "passwordinput", "passwordstage", "verified",
+    "tokenverified", "verifyingtoken", "awaitingnewpassword",
+  ],
+  locked: ["locked", "blocked", "lockout", "accountlocked", "lockedout"],
+  done: ["done", "completed", "success", "finished", "resetcomplete", "complete", "passwordaccepted"],
+} as const;
+
+const EVENT_ALIASES = {
+  REQUEST_RESET: ["REQUEST_RESET", "REQUEST", "REQUESTRESET", "RESETREQUEST", "REQUEST_PASSWORD_RESET", "START_RESET", "INITIATE_RESET"],
+  SUBMIT_TOKEN_VALID: ["SUBMIT_TOKEN_VALID", "TOKEN_VALID", "VALID_TOKEN", "TOKENOK", "TOKEN_OK", "SUBMITVALIDTOKEN"],
+  SUBMIT_TOKEN_INVALID: ["SUBMIT_TOKEN_INVALID", "TOKEN_INVALID", "INVALID_TOKEN", "WRONG_TOKEN", "BAD_TOKEN", "SUBMITINVALIDTOKEN"],
+  SUBMIT_TOKEN_EXPIRED: ["SUBMIT_TOKEN_EXPIRED", "TOKEN_EXPIRED", "EXPIRED_TOKEN", "TOKEN_TIMEOUT", "EXPIRE", "TOKEN_EXPIRY"],
+  SUBMIT_PASSWORD_VALID: ["SUBMIT_PASSWORD_VALID", "PASSWORD_VALID", "VALID_PASSWORD", "PASSWORDOK", "SUBMITVALIDPASSWORD", "SUBMIT_PASSWORD_STRONG", "PASSWORD_STRONG", "STRONG_PASSWORD", "NEW_PASSWORD_STRONG", "ACCEPT_PASSWORD"],
+  SUBMIT_PASSWORD_INVALID: ["SUBMIT_PASSWORD_INVALID", "PASSWORD_INVALID", "INVALID_PASSWORD", "WEAK_PASSWORD", "POLICY_VIOLATION", "SUBMITINVALIDPASSWORD", "SUBMIT_PASSWORD_WEAK", "PASSWORD_WEAK", "REJECT_PASSWORD"],
+  LOCK_TIMEOUT: ["LOCK_TIMEOUT", "UNLOCK", "LOCK_EXPIRED", "TIMEOUT_UNLOCK", "AUTO_UNLOCK", "LOCKOUT_TIMEOUT", "LOCKOUT_EXPIRED", "UNLOCK_TIMEOUT"],
+} as const;
+
+function runPathOnSUT(events: readonly string[]): SUTRunResult {
+  const prEvents: PREvent[] = events.map((t) => ({ type: t } as PREvent));
+  const { trace, final } = baselineRunPathOnSUT(prEvents);
+  return { trace, final: { status: final.status } };
+}
+
+function hypothesizeDefect(
+  events: readonly string[],
+  expected: string,
+  actual: string,
+): string | null {
+  if (events.includes("SUBMIT_TOKEN_EXPIRED") && expected === "idle" && actual !== "idle") {
+    return "BUG-1";
+  }
+  if (events.includes("SUBMIT_TOKEN_INVALID")) {
+    if (expected === "locked" && actual !== "locked") return "BUG-2";
+    if (events.includes("LOCK_TIMEOUT") && expected === "idle" && actual !== "idle") return "BUG-2";
+  }
+  if (events.includes("SUBMIT_PASSWORD_INVALID") && expected === "resetting" && actual === "done") {
+    return "BUG-3";
+  }
+  return null;
+}
+
+export const passwordResetProfile: DomainProfile = {
+  feature: "password/reset",
+  knownEvents: KNOWN_EVENTS,
+  canonical: { states: STATE_ALIASES, events: EVENT_ALIASES },
+  runPathOnSUT,
+  defectCatalog: DEFECT_CATALOG,
+  hypothesizeDefect,
+  sutEventHints:
+    "SUT events: REQUEST_RESET, SUBMIT_TOKEN(valid/invalid/expired), SUBMIT_PASSWORD(strong/weak), TICK. " +
+    "Lockout fires after MAX_FAIL failed tokens; token TTL applies to SUBMIT_TOKEN_EXPIRED.",
+};
+
+registerDomainProfile(passwordResetProfile);

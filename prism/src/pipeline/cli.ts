@@ -40,6 +40,9 @@ import {
 } from "./emit.ts";
 import { renderTraceability, type PipelineArtifacts } from "../agents/matrix.ts";
 import type { ExecutionReport } from "../agents/types.ts";
+// 도메인 profile 자동 등록 (side-effect imports)
+import "../../../experiments/domains/password-reset/profile.ts";
+import "../../../experiments/domains/document-approval/profile.ts";
 import {
   ambiguityDetection,
   defectDetection,
@@ -170,6 +173,7 @@ function handleTraceability(): void {
   const fsmAttempts = manifest.stages["2_fsm"]?.attempts ?? 1;
 
   const artifacts: PipelineArtifacts = {
+    feature,
     analysis,
     fsm,
     fsmAttempts,

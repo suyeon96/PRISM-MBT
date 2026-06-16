@@ -9,8 +9,8 @@
  *   3. expected vs actual mismatch = vibe 코드의 spec 미준수률
  */
 import { z } from "zod";
-import { callLLMForJson, type SupportedModel } from "../../prism/src/llm/client.ts";
-import { SPEC_TEXT } from "../../prism/src/llm/prompts.ts";
+import { callLLMForJson, type SupportedModel } from "../../../prism/src/llm/client.ts";
+import { SPEC_TEXT } from "../../../prism/src/llm/prompts.ts";
 
 export const B3bOutputZ = z.object({
   reasoning: z.string().optional(),

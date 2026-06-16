@@ -22,9 +22,14 @@ import { runMBTGenerator } from "./integrate.ts";
 import { runTestExecutor } from "./simulate.ts";
 import { renderTraceability } from "./matrix.ts";
 import type { SupportedModel } from "../llm/client.ts";
+// 도메인 profile 등록 (side-effect import) — 외부 사용자는 자기 profile 을 여기서 import.
+import "../../../experiments/domains/password-reset/profile.ts";
+import "../../../experiments/domains/document-approval/profile.ts";
 
 const MODEL: SupportedModel =
   (process.env.AGENT_MODEL as SupportedModel) ?? "claude-opus-4-7";
+
+const FEATURE = process.env.AGENT_FEATURE ?? "password/reset";
 
 async function main() {
   if (!process.env.ANTHROPIC_API_KEY) {
@@ -79,13 +84,14 @@ async function main() {
   console.log(`│  ${plan.paths.length} paths, transition coverage ${(plan.coverage_summary.coverage_ratio * 100).toFixed(0)}%`);
 
   console.log("├─ Agent 4: TestExecutor");
-  const exec = runTestExecutor(plan);
+  const exec = runTestExecutor(plan, { feature: FEATURE });
   writeFileSync(join(outDir, "4_execution_report.json"), JSON.stringify(exec, null, 2));
   const fails = exec.results.filter((r) => !r.match);
   console.log(`│  pass=${exec.results.length - fails.length}/${exec.results.length}, defects detected=${exec.defects_detected.join(",") || "(none)"}`);
 
   console.log("└─ Agent 5: EvidenceCollector");
   const md = renderTraceability({
+    feature: FEATURE,
     analysis: a1.analysis,
     fsm,
     fsmAttempts,
@@ -103,7 +109,7 @@ async function main() {
 
   console.log("\n══════════════════════════════════════════════════════════════");
   console.log(`Agent pipeline complete — model=${MODEL}, attempts=${fsmAttempts}, cost=$${totalCost.toFixed(4)}`);
-  console.log(`Defect detection: ${exec.defects_detected.length}/3`);
+  console.log(`Defect detection: ${exec.defects_detected.length} caught (catalog size depends on domain)`);
   console.log(`Artifacts in ${outDir}`);
 }
 

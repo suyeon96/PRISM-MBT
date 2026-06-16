@@ -72,6 +72,9 @@ export const ExecutionResultZ = z.object({
   match: z.boolean(),
   trace: z.array(z.string()),
   hypothesized_defect: z.string().nullable(),
+  // canonical 매핑 후 도메인 SUT 어휘에 속하지 않아 drop 된 이벤트.
+  // 비어 있으면 vocabulary mismatch 없음 — 실패가 진짜 defect signal.
+  dropped_events: z.array(z.string()).optional(),
 });
 
 export const ExecutionReportZ = z.object({

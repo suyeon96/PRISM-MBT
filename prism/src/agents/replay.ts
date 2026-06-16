@@ -11,6 +11,10 @@ import { runMBTGenerator } from "./integrate.ts";
 import { runTestExecutor } from "./simulate.ts";
 import { renderTraceability } from "./matrix.ts";
 import { SpecAnalysisZ, FSMCandidateZ } from "./types.ts";
+import "../../../experiments/domains/password-reset/profile.ts";
+import "../../../experiments/domains/document-approval/profile.ts";
+
+const FEATURE = process.env.AGENT_FEATURE ?? "password/reset";
 
 function pickLatestRun(): string {
   const root = "results";
@@ -30,9 +34,10 @@ function main() {
   const fsm = FSMCandidateZ.parse(JSON.parse(readFileSync(join(dir, fsmFile), "utf-8")).fsm);
   const plan = runMBTGenerator(fsm);
   console.log(`MBT: ${plan.paths.length} paths, transition coverage ${(plan.coverage_summary.coverage_ratio * 100).toFixed(0)}%`);
-  const exec = runTestExecutor(plan);
+  const exec = runTestExecutor(plan, { feature: FEATURE });
   console.log(`Executor: pass=${exec.results.filter((r) => r.match).length}/${exec.results.length}, defects=${exec.defects_detected.join(",") || "(none)"}`);
   const md = renderTraceability({
+    feature: FEATURE,
     analysis,
     fsm,
     fsmAttempts: existsSync(join(dir, "2b_fsm_attempt2.json")) ? 2 : 1,

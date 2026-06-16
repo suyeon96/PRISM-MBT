@@ -8,7 +8,7 @@
  *      → TestPath        (어떤 transition 을 cover 하는지)
  *      → SUT 결함        (mismatch 가 어떤 BUG 와 연결되는지)
  */
-import { DEFECT_CATALOG } from "../../../experiments/evaluation/defect_catalog_pr.ts";
+import { getDomainProfile } from "../domain/registry.ts";
 import type {
   ExecutionReport,
   FSMCandidate,
@@ -17,6 +17,7 @@ import type {
 } from "./types.ts";
 
 export interface PipelineArtifacts {
+  feature: string;
   analysis: SpecAnalysis;
   fsm: FSMCandidate;
   fsmAttempts: number; // 1 = no compensation, 2 = one retry
@@ -92,16 +93,24 @@ export function renderTraceability(a: PipelineArtifacts): string {
   }
   lines.push("");
 
+  const profile = getDomainProfile(a.feature);
+  const catalog = profile.defectCatalog;
+
   lines.push("## 5. Defect detection\n");
+  lines.push(`> Domain: \`${a.feature}\` — catalog: ${catalog.length} injected defect(s).`);
+  lines.push("");
   lines.push("| BUG | Description | Detected by Agent pipeline |");
   lines.push("|---|---|---|");
-  for (const d of DEFECT_CATALOG) {
+  for (const d of catalog) {
     const hit = a.exec.defects_detected.includes(d.id);
     lines.push(`| ${d.id} | ${d.description} | ${hit ? "✅" : "❌"} |`);
   }
   lines.push("");
-  lines.push(`**Defect detection rate**: ${a.exec.defects_detected.length}/${DEFECT_CATALOG.length} = ${((a.exec.defects_detected.length / DEFECT_CATALOG.length) * 100).toFixed(0)}%`);
-  lines.push(`**Path pass rate**: ${(a.exec.pass_rate * 100).toFixed(0)}%  (mismatches = potential defect signals)`);
+  const detectionRate = catalog.length === 0
+    ? "n/a"
+    : `${((a.exec.defects_detected.length / catalog.length) * 100).toFixed(0)}%`;
+  lines.push(`**Defect detection rate**: ${a.exec.defects_detected.length}/${catalog.length} = ${detectionRate}`);
+  lines.push(`**Path pass rate**: ${(a.exec.pass_rate * 100).toFixed(0)}%  (mismatches = potential defect signals or vocabulary mismatch)`);
   lines.push("");
 
   lines.push("## 6. Failing paths (defect evidence)\n");
@@ -109,12 +118,20 @@ export function renderTraceability(a: PipelineArtifacts): string {
   if (fails.length === 0) {
     lines.push("(none — SUT matches model on all generated paths)");
   } else {
-    lines.push("| path | events | expected | actual | hypothesized BUG |");
-    lines.push("|---|---|---|---|---|");
+    lines.push("| path | events | expected | actual | hypothesized BUG | dropped events |");
+    lines.push("|---|---|---|---|---|---|");
     for (const f of fails) {
+      const dropped = f.dropped_events && f.dropped_events.length > 0
+        ? f.dropped_events.join(", ")
+        : "—";
       lines.push(
-        `| ${f.path_id} | \`${f.events.join(" → ")}\` | \`${f.expected_final_state}\` | \`${f.actual_final_state}\` | ${f.hypothesized_defect ?? "(unknown)"} |`,
+        `| ${f.path_id} | \`${f.events.join(" → ")}\` | \`${f.expected_final_state}\` | \`${f.actual_final_state}\` | ${f.hypothesized_defect ?? "(unknown)"} | ${dropped} |`,
       );
+    }
+    const vocabIssues = fails.filter((f) => f.dropped_events && f.dropped_events.length > 0).length;
+    if (vocabIssues > 0) {
+      lines.push("");
+      lines.push(`> ⚠ ${vocabIssues}/${fails.length} failing path(s) include events outside the SUT vocabulary. These are FSM↔SUT mismatches, not necessarily defect signals.`);
     }
   }
   lines.push("");

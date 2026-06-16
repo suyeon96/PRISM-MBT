@@ -1,9 +1,9 @@
 /**
  * Baseline2 — LLM 이 spec 으로부터 FSM 만 생성. (no test paths, no code)
  */
-import { callLLMForJson, type SupportedModel } from "../../prism/src/llm/client.ts";
-import { B2_USER, baseline2System } from "../../prism/src/llm/prompts.ts";
-import { B2OutputZ, type B2Output } from "../../prism/src/llm/schema.ts";
+import { callLLMForJson, type SupportedModel } from "../../../prism/src/llm/client.ts";
+import { B2_USER, baseline2System } from "../../../prism/src/llm/prompts.ts";
+import { B2OutputZ, type B2Output } from "../../../prism/src/llm/schema.ts";
 
 export async function runBaseline2(model: SupportedModel) {
   const result = await callLLMForJson<unknown>({
