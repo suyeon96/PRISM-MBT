@@ -1,0 +1,185 @@
+{
+  "fsm": {
+    "states": [
+      "draft",
+      "underReview",
+      "pendingPublish",
+      "published",
+      "archived",
+      "managerReview"
+    ],
+    "events": [
+      "CREATE",
+      "EDIT",
+      "REQUEST_REVIEW",
+      "APPROVE",
+      "REJECT",
+      "PUBLISH",
+      "TICK",
+      "MANAGER_APPROVE",
+      "MANAGER_REJECT"
+    ],
+    "initial": "draft",
+    "finals": [
+      "archived"
+    ],
+    "transitions": [
+      {
+        "from": "draft",
+        "event": "CREATE",
+        "to": "draft",
+        "guard": null,
+        "satisfies_requirements": [
+          "R1"
+        ]
+      },
+      {
+        "from": "draft",
+        "event": "EDIT",
+        "to": "draft",
+        "guard": null,
+        "satisfies_requirements": [
+          "R6a"
+        ]
+      },
+      {
+        "from": "draft",
+        "event": "REQUEST_REVIEW",
+        "to": "underReview",
+        "guard": null,
+        "satisfies_requirements": [
+          "R2"
+        ]
+      },
+      {
+        "from": "underReview",
+        "event": "APPROVE",
+        "to": "pendingPublish",
+        "guard": null,
+        "satisfies_requirements": [
+          "R3a"
+        ]
+      },
+      {
+        "from": "underReview",
+        "event": "REJECT",
+        "to": "draft",
+        "guard": "rejectCount < 2",
+        "satisfies_requirements": [
+          "R3b"
+        ]
+      },
+      {
+        "from": "underReview",
+        "event": "REJECT",
+        "to": "managerReview",
+        "guard": "rejectCount >= 2",
+        "satisfies_requirements": [
+          "R4"
+        ]
+      },
+      {
+        "from": "managerReview",
+        "event": "MANAGER_APPROVE",
+        "to": "pendingPublish",
+        "guard": null,
+        "satisfies_requirements": [
+          "R4",
+          "R3a"
+        ]
+      },
+      {
+        "from": "managerReview",
+        "event": "MANAGER_REJECT",
+        "to": "draft",
+        "guard": null,
+        "satisfies_requirements": [
+          "R4",
+          "R3b"
+        ]
+      },
+      {
+        "from": "pendingPublish",
+        "event": "PUBLISH",
+        "to": "published",
+        "guard": "ticks <= publishDeadline",
+        "satisfies_requirements": [
+          "R5a"
+        ]
+      },
+      {
+        "from": "pendingPublish",
+        "event": "PUBLISH",
+        "to": "draft",
+        "guard": "ticks > publishDeadline",
+        "satisfies_requirements": [
+          "R7"
+        ]
+      },
+      {
+        "from": "pendingPublish",
+        "event": "TICK",
+        "to": "pendingPublish",
+        "guard": "ticks < publishDeadline",
+        "satisfies_requirements": [
+          "R7"
+        ]
+      },
+      {
+        "from": "pendingPublish",
+        "event": "TICK",
+        "to": "draft",
+        "guard": "ticks >= publishDeadline",
+        "satisfies_requirements": [
+          "R7"
+        ]
+      },
+      {
+        "from": "pendingPublish",
+        "event": "EDIT",
+        "to": "pendingPublish",
+        "guard": null,
+        "satisfies_requirements": [
+          "R6b"
+        ]
+      },
+      {
+        "from": "published",
+        "event": "TICK",
+        "to": "published",
+        "guard": "ticks < archiveDeadline",
+        "satisfies_requirements": [
+          "R5b"
+        ]
+      },
+      {
+        "from": "published",
+        "event": "TICK",
+        "to": "archived",
+        "guard": "ticks >= archiveDeadline",
+        "satisfies_requirements": [
+          "R5b"
+        ]
+      },
+      {
+        "from": "published",
+        "event": "EDIT",
+        "to": "published",
+        "guard": null,
+        "satisfies_requirements": [
+          "R6b"
+        ]
+      },
+      {
+        "from": "archived",
+        "event": "EDIT",
+        "to": "archived",
+        "guard": null,
+        "satisfies_requirements": [
+          "R6b"
+        ]
+      }
+    ]
+  },
+  "reasons": []
+}

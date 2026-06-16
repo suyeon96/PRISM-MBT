@@ -38,7 +38,8 @@ async function main() {
     process.exit(1);
   }
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-  const outDir = join("results", `agent_run_${stamp}`);
+  const resultsRoot = process.env.AGENT_RESULTS_DIR ?? "experiments/results";
+  const outDir = join(resultsRoot, `agent_run_${stamp}`);
   mkdirSync(outDir, { recursive: true });
   let totalCost = 0;
   let fsmAttempts = 0;
@@ -105,7 +106,7 @@ async function main() {
     totalCostUsd: totalCost,
   });
   const tracePath = join(
-    "results",
+    resultsRoot,
     process.env.AGENT_SIMULATE_BAD_FSM === "1" ? "traceability_saga.md" : "traceability.md",
   );
   writeFileSync(tracePath, md);
