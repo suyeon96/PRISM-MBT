@@ -1,0 +1,101 @@
+{
+  "stats": [
+    {
+      "baseline": "B2-A",
+      "model": "claude-opus-4-7",
+      "runs": 5,
+      "ok_runs": 5,
+      "defect_detection_mean": 0.8666666666666666,
+      "defect_detection_per_bug": {
+        "BUG-1": 5,
+        "BUG-2": 4,
+        "BUG-3": 4
+      },
+      "ambiguity_recall_mean": 0.9,
+      "test_jaccard": 0.25218164188752423,
+      "paths_mean": 14,
+      "cost_usd_total": 0.8547
+    },
+    {
+      "baseline": "B2-A",
+      "model": "claude-sonnet-4-6",
+      "runs": 5,
+      "ok_runs": 5,
+      "defect_detection_mean": 0.3333333333333333,
+      "defect_detection_per_bug": {
+        "BUG-1": 5,
+        "BUG-2": 0,
+        "BUG-3": 0
+      },
+      "ambiguity_recall_mean": 0.8333333333333334,
+      "test_jaccard": 0.1622222222222222,
+      "paths_mean": 16.2,
+      "cost_usd_total": 0.13241999999999998
+    },
+    {
+      "baseline": "B3a",
+      "model": "claude-opus-4-7",
+      "runs": 5,
+      "ok_runs": 3,
+      "defect_detection_mean": 0.5555555555555555,
+      "defect_detection_per_bug": {
+        "BUG-1": 0,
+        "BUG-2": 3,
+        "BUG-3": 2
+      },
+      "ambiguity_recall_mean": 1,
+      "test_jaccard": 0.00980392156862745,
+      "paths_mean": 17,
+      "cost_usd_total": 0.942675
+    },
+    {
+      "baseline": "B3a",
+      "model": "claude-sonnet-4-6",
+      "runs": 5,
+      "ok_runs": 3,
+      "defect_detection_mean": 0.4444444444444444,
+      "defect_detection_per_bug": {
+        "BUG-1": 0,
+        "BUG-2": 3,
+        "BUG-3": 1
+      },
+      "ambiguity_recall_mean": 1,
+      "test_jaccard": 0.006802721088435374,
+      "paths_mean": 25,
+      "cost_usd_total": 0.185166
+    },
+    {
+      "baseline": "B3b",
+      "model": "claude-opus-4-7",
+      "runs": 5,
+      "ok_runs": 0,
+      "defect_detection_mean": 0,
+      "defect_detection_per_bug": {
+        "BUG-1": 0,
+        "BUG-2": 0,
+        "BUG-3": 0
+      },
+      "ambiguity_recall_mean": 0,
+      "test_jaccard": 1,
+      "paths_mean": 0,
+      "cost_usd_total": 0
+    },
+    {
+      "baseline": "B3b",
+      "model": "claude-sonnet-4-6",
+      "runs": 5,
+      "ok_runs": 0,
+      "defect_detection_mean": 0,
+      "defect_detection_per_bug": {
+        "BUG-1": 0,
+        "BUG-2": 0,
+        "BUG-3": 0
+      },
+      "ambiguity_recall_mean": 0,
+      "test_jaccard": 1,
+      "paths_mean": 0,
+      "cost_usd_total": 0
+    }
+  ],
+  "timestamp": "2026-05-31T18-56-21-188Z"
+}

@@ -1,0 +1,169 @@
+{
+  "results": [
+    {
+      "path_id": "path-01",
+      "events": [
+        "SUBMIT",
+        "APPROVE",
+        "PUBLISH"
+      ],
+      "expected_final_state": "published",
+      "actual_final_state": "published",
+      "match": true,
+      "trace": [
+        "draft",
+        "inReview",
+        "pendingPublish",
+        "published"
+      ],
+      "hypothesized_defect": null
+    },
+    {
+      "path_id": "path-02",
+      "events": [
+        "SUBMIT",
+        "APPROVE",
+        "MANAGER_APPROVE",
+        "PUBLISH"
+      ],
+      "expected_final_state": "published",
+      "actual_final_state": "published",
+      "match": true,
+      "trace": [
+        "draft",
+        "inReview",
+        "managerReview",
+        "pendingPublish",
+        "published"
+      ],
+      "hypothesized_defect": null
+    },
+    {
+      "path_id": "path-03",
+      "events": [
+        "SUBMIT",
+        "APPROVE",
+        "PUBLISH",
+        "ARCHIVE"
+      ],
+      "expected_final_state": "archived",
+      "actual_final_state": "published",
+      "match": false,
+      "trace": [
+        "draft",
+        "inReview",
+        "pendingPublish",
+        "published",
+        "published"
+      ],
+      "hypothesized_defect": "BUG-2"
+    },
+    {
+      "path_id": "path-04",
+      "events": [
+        "SUBMIT",
+        "APPROVE",
+        "PUBLISH",
+        "ARCHIVE",
+        "RESTORE"
+      ],
+      "expected_final_state": "draft",
+      "actual_final_state": "published",
+      "match": false,
+      "trace": [
+        "draft",
+        "inReview",
+        "pendingPublish",
+        "published",
+        "published",
+        "published"
+      ],
+      "hypothesized_defect": "BUG-2"
+    },
+    {
+      "path_id": "path-05",
+      "events": [
+        "SUBMIT",
+        "REQUEST_CHANGES",
+        "SUBMIT",
+        "APPROVE",
+        "PUBLISH"
+      ],
+      "expected_final_state": "published",
+      "actual_final_state": "published",
+      "match": true,
+      "trace": [
+        "draft",
+        "inReview",
+        "draft",
+        "inReview",
+        "pendingPublish",
+        "published"
+      ],
+      "hypothesized_defect": null
+    },
+    {
+      "path_id": "path-06",
+      "events": [
+        "SUBMIT",
+        "APPROVE",
+        "MANAGER_REJECT",
+        "SUBMIT",
+        "APPROVE",
+        "PUBLISH"
+      ],
+      "expected_final_state": "published",
+      "actual_final_state": "published",
+      "match": true,
+      "trace": [
+        "draft",
+        "inReview",
+        "managerReview",
+        "draft",
+        "inReview",
+        "pendingPublish",
+        "published"
+      ],
+      "hypothesized_defect": null
+    },
+    {
+      "path_id": "path-07",
+      "events": [
+        "SUBMIT",
+        "AUTO_REJECT"
+      ],
+      "expected_final_state": "draft",
+      "actual_final_state": "draft",
+      "match": true,
+      "trace": [
+        "draft",
+        "inReview",
+        "draft"
+      ],
+      "hypothesized_defect": null
+    },
+    {
+      "path_id": "path-08",
+      "events": [
+        "SUBMIT",
+        "APPROVE",
+        "AUTO_REJECT"
+      ],
+      "expected_final_state": "draft",
+      "actual_final_state": "managerReview",
+      "match": false,
+      "trace": [
+        "draft",
+        "inReview",
+        "managerReview",
+        "managerReview"
+      ],
+      "hypothesized_defect": "BUG-1"
+    }
+  ],
+  "defects_detected": [
+    "BUG-1",
+    "BUG-2"
+  ],
+  "pass_rate": 0.625
+}

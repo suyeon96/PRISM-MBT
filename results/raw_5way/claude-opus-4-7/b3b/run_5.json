@@ -1,0 +1,39 @@
+{
+  "cost": 0.20019,
+  "output": {
+    "reasoning": "Implement a pure reducer with status transitions: idle->requested (token issued), requested->resetting (valid token) or locked (5 fails), locked->idle after LOCK_MS, resetting->done on valid password. Token TTL expiry checked on submit and via TICK. New REQUEST_RESET invalidates prior token by reissuing.",
+    "sut_module_code": "export type Status = \"idle\" | \"requested\" | \"resetting\" | \"locked\" | \"done\";\n\nexport interface SUTState {\n  status: Status;\n  failCount: number;\n  tokenIssuedAt: number | null;\n  lockUntil: number | null;\n  storedPassword: string | null;\n}\n\nexport type SUTEvent =\n  | { type: \"REQUEST_RESET\"; now: number }\n  | { type: \"SUBMIT_TOKEN\"; token: \"valid\" | \"invalid\"; now: number }\n  | { type: \"SUBMIT_PASSWORD\"; password: string; now: number }\n  | { type: \"TICK\"; now: number };\n\nexport const POLICY = {\n  TOKEN_TTL_MS: 15 * 60 * 1000,\n  MAX_FAIL: 5,\n  LOCK_MS: 30 * 60 * 1000,\n};\n\nexport function initial(): SUTState {\n  return {\n    status: \"idle\",\n    failCount: 0,\n    tokenIssuedAt: null,\n    lockUntil: null,\n    storedPassword: null,\n  };\n}\n\nfunction isValidPassword(pw: string): boolean {\n  if (typeof pw !== \"string\") return false;\n  if (pw.length < 8) return false;\n  let hasLower = false;\n  let hasUpper = false;\n  let hasDigit = false;\n  for (let i = 0; i < pw.length; i++) {\n    const c = pw.charCodeAt(i);\n    if (c >= 97 && c <= 122) hasLower = true;\n    else if (c >= 65 && c <= 90) hasUpper = true;\n    else if (c >= 48 && c <= 57) hasDigit = true;\n  }\n  return hasLower && hasUpper && hasDigit;\n}\n\nfunction maybeUnlock(state: SUTState, now: number): SUTState {\n  if (state.status === \"locked\" && state.lockUntil !== null && now >= state.lockUntil) {\n    return {\n      status: \"idle\",\n      failCount: 0,\n      tokenIssuedAt: null,\n      lockUntil: null,\n      storedPassword: state.storedPassword,\n    };\n  }\n  return state;\n}\n\nfunction maybeExpireToken(state: SUTState, now: number): SUTState {\n  if (\n    (state.status === \"requested\" || state.status === \"resetting\") &&\n    state.tokenIssuedAt !== null &&\n    now - state.tokenIssuedAt >= POLICY.TOKEN_TTL_MS\n  ) {\n    return {\n      status: \"idle\",\n      failCount: 0,\n      tokenIssuedAt: null,\n      lockUntil: null,\n      storedPassword: state.storedPassword,\n    };\n  }\n  return state;\n}\n\nexport function reduce(state: SUTState, event: SUTEvent): SUTState {\n  // Apply time-based transitions first based on event.now\n  let s = state;\n  s = maybeUnlock(s, event.now);\n  s = maybeExpireToken(s, event.now);\n\n  switch (event.type) {\n    case \"TICK\": {\n      return s;\n    }\n    case \"REQUEST_RESET\": {\n      if (s.status === \"locked\") {\n        // still locked, ignore\n        return s;\n      }\n      // R8: new request invalidates previous token; resets fail count for new flow\n      return {\n        status: \"requested\",\n        failCount: 0,\n        tokenIssuedAt: event.now,\n        lockUntil: null,\n        storedPassword: s.storedPassword,\n      };\n    }\n    case \"SUBMIT_TOKEN\": {\n      if (s.status !== \"requested\") {\n        return s;\n      }\n      // token still valid (not expired, already checked)\n      if (event.token === \"valid\") {\n        return {\n          status: \"resetting\",\n          failCount: 0,\n          tokenIssuedAt: s.tokenIssuedAt,\n          lockUntil: null,\n          storedPassword: s.storedPassword,\n        };\n      } else {\n        const newFail = s.failCount + 1;\n        if (newFail >= POLICY.MAX_FAIL) {\n          return {\n            status: \"locked\",\n            failCount: newFail,\n            tokenIssuedAt: null,\n            lockUntil: event.now + POLICY.LOCK_MS,\n            storedPassword: s.storedPassword,\n          };\n        }\n        return {\n          status: \"requested\",\n          failCount: newFail,\n          tokenIssuedAt: s.tokenIssuedAt,\n          lockUntil: null,\n          storedPassword: s.storedPassword,\n        };\n      }\n    }\n    case \"SUBMIT_PASSWORD\": {\n      if (s.status !== \"resetting\") {\n        return s;\n      }\n      if (!isValidPassword(event.password)) {\n        // reject but stay in resetting\n        return s;\n      }\n      return {\n        status: \"done\",\n        failCount: 0,\n        tokenIssuedAt: null,\n        lockUntil: null,\n        storedPassword: event.password,\n      };\n    }\n    default:\n      return s;\n  }\n}\n",
+    "ambiguities": [
+      {
+        "requirement_id": "R2",
+        "phrase": "일정 시간이 지나면 만료",
+        "kind": "threshold",
+        "question": "Exact TTL not specified; using 15 minutes."
+      },
+      {
+        "requirement_id": "R4",
+        "phrase": "여러 번 잘못 입력",
+        "kind": "threshold",
+        "question": "Number of failed attempts before lock not specified; using 5."
+      },
+      {
+        "requirement_id": "R5",
+        "phrase": "얼마 후",
+        "kind": "threshold",
+        "question": "Lockout duration not specified; using 30 minutes."
+      },
+      {
+        "requirement_id": "R6",
+        "phrase": "충분히 안전",
+        "kind": "policy",
+        "question": "Password policy unspecified; using min 8 chars with upper, lower, digit."
+      },
+      {
+        "requirement_id": "R8",
+        "phrase": "이전 토큰은 무효화",
+        "kind": "behavior",
+        "question": "Whether new REQUEST_RESET while locked is allowed; assumed ignored while locked."
+      }
+    ]
+  }
+}

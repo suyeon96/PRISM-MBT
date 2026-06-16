@@ -1,0 +1,16 @@
+{
+  "name": "mbt-presentation",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "slidev --open",
+    "build": "slidev build",
+    "export": "slidev export --format pptx",
+    "export:pdf": "slidev export --format pdf"
+  },
+  "devDependencies": {
+    "@slidev/cli": "^52.16.0",
+    "@slidev/theme-default": "^0.25.0",
+    "playwright-chromium": "^1.60.0"
+  }
+}

@@ -1,0 +1,7 @@
+node_modules/
+.env
+.env.local
+results/raw/
+pipeline/run_*/
+*.log
+.DS_Store

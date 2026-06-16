@@ -1,0 +1,145 @@
+{
+  "paths": [
+    {
+      "id": "T1",
+      "events": [
+        "REQUEST_RESET"
+      ],
+      "expected_final_state": "tokenIssued",
+      "rationale": "covers transition (idle -- REQUEST_RESET --> tokenIssued)"
+    },
+    {
+      "id": "T2",
+      "events": [
+        "REQUEST_RESET",
+        "REQUEST_RESET"
+      ],
+      "expected_final_state": "tokenIssued",
+      "rationale": "covers transition (tokenIssued -- REQUEST_RESET --> tokenIssued)"
+    },
+    {
+      "id": "T3",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_EXPIRES"
+      ],
+      "expected_final_state": "idle",
+      "rationale": "covers transition (tokenIssued -- TOKEN_EXPIRES --> idle)"
+    },
+    {
+      "id": "T4",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN"
+      ],
+      "expected_final_state": "tokenVerified",
+      "rationale": "covers transition (tokenIssued -- SUBMIT_TOKEN --> tokenVerified)"
+    },
+    {
+      "id": "T5",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN"
+      ],
+      "expected_final_state": "tokenIssued",
+      "rationale": "covers transition (tokenIssued -- SUBMIT_TOKEN --> tokenIssued)"
+    },
+    {
+      "id": "T6",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN"
+      ],
+      "expected_final_state": "accountLocked",
+      "rationale": "covers transition (tokenIssued -- SUBMIT_TOKEN --> accountLocked)"
+    },
+    {
+      "id": "T7",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN"
+      ],
+      "expected_final_state": "idle",
+      "rationale": "covers transition (tokenIssued -- SUBMIT_TOKEN --> idle)"
+    },
+    {
+      "id": "T8",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN",
+        "REQUEST_RESET"
+      ],
+      "expected_final_state": "tokenIssued",
+      "rationale": "covers transition (tokenVerified -- REQUEST_RESET --> tokenIssued)"
+    },
+    {
+      "id": "T9",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN",
+        "TOKEN_EXPIRES"
+      ],
+      "expected_final_state": "idle",
+      "rationale": "covers transition (tokenVerified -- TOKEN_EXPIRES --> idle)"
+    },
+    {
+      "id": "T10",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN",
+        "SUBMIT_PASSWORD"
+      ],
+      "expected_final_state": "passwordUpdated",
+      "rationale": "covers transition (tokenVerified -- SUBMIT_PASSWORD --> passwordUpdated)"
+    },
+    {
+      "id": "T11",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN",
+        "SUBMIT_PASSWORD"
+      ],
+      "expected_final_state": "tokenVerified",
+      "rationale": "covers transition (tokenVerified -- SUBMIT_PASSWORD --> tokenVerified)"
+    },
+    {
+      "id": "T12",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN",
+        "LOCKOUT_TIMEOUT"
+      ],
+      "expected_final_state": "idle",
+      "rationale": "covers transition (accountLocked -- LOCKOUT_TIMEOUT --> idle)"
+    },
+    {
+      "id": "T13",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN",
+        "REQUEST_RESET"
+      ],
+      "expected_final_state": "accountLocked",
+      "rationale": "covers transition (accountLocked -- REQUEST_RESET --> accountLocked)"
+    }
+  ],
+  "coverage_summary": {
+    "states_covered": [
+      "idle",
+      "tokenIssued",
+      "tokenVerified",
+      "passwordUpdated"
+    ],
+    "transitions_covered": [
+      "idle -- REQUEST_RESET --> tokenIssued",
+      "tokenIssued -- REQUEST_RESET --> tokenIssued",
+      "tokenIssued -- TOKEN_EXPIRES --> idle",
+      "tokenIssued -- SUBMIT_TOKEN --> tokenVerified",
+      "tokenVerified -- REQUEST_RESET --> tokenIssued",
+      "tokenVerified -- TOKEN_EXPIRES --> idle",
+      "tokenVerified -- SUBMIT_PASSWORD --> passwordUpdated"
+    ],
+    "transitions_total": 13,
+    "coverage_ratio": 0.5384615384615384
+  }
+}

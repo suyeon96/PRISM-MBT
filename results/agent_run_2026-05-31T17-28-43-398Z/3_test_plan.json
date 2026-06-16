@@ -1,0 +1,117 @@
+{
+  "paths": [
+    {
+      "id": "T1",
+      "events": [
+        "REQUEST_RESET"
+      ],
+      "expected_final_state": "tokenIssued",
+      "rationale": "covers transition (idle -- REQUEST_RESET --> tokenIssued)"
+    },
+    {
+      "id": "T2",
+      "events": [
+        "REQUEST_RESET",
+        "REQUEST_RESET"
+      ],
+      "expected_final_state": "tokenIssued",
+      "rationale": "covers transition (tokenIssued -- REQUEST_RESET --> tokenIssued)"
+    },
+    {
+      "id": "T3",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_VALID",
+        "REQUEST_RESET"
+      ],
+      "expected_final_state": "tokenIssued",
+      "rationale": "covers transition (tokenVerified -- REQUEST_RESET --> tokenIssued)"
+    },
+    {
+      "id": "T4",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_VALID"
+      ],
+      "expected_final_state": "tokenVerified",
+      "rationale": "covers transition (tokenIssued -- SUBMIT_TOKEN_VALID --> tokenVerified)"
+    },
+    {
+      "id": "T5",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_EXPIRED"
+      ],
+      "expected_final_state": "idle",
+      "rationale": "covers transition (tokenIssued -- SUBMIT_TOKEN_EXPIRED --> idle)"
+    },
+    {
+      "id": "T6",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID"
+      ],
+      "expected_final_state": "tokenIssued",
+      "rationale": "covers transition (tokenIssued -- SUBMIT_TOKEN_INVALID --> tokenIssued)"
+    },
+    {
+      "id": "T7",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID"
+      ],
+      "expected_final_state": "locked",
+      "rationale": "covers transition (tokenIssued -- SUBMIT_TOKEN_INVALID --> locked)"
+    },
+    {
+      "id": "T8",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID",
+        "LOCKOUT_TIMEOUT"
+      ],
+      "expected_final_state": "idle",
+      "rationale": "covers transition (locked -- LOCKOUT_TIMEOUT --> idle)"
+    },
+    {
+      "id": "T9",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_VALID",
+        "SUBMIT_PASSWORD_WEAK"
+      ],
+      "expected_final_state": "tokenVerified",
+      "rationale": "covers transition (tokenVerified -- SUBMIT_PASSWORD_WEAK --> tokenVerified)"
+    },
+    {
+      "id": "T10",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_VALID",
+        "SUBMIT_PASSWORD_STRONG"
+      ],
+      "expected_final_state": "completed",
+      "rationale": "covers transition (tokenVerified -- SUBMIT_PASSWORD_STRONG --> completed)"
+    }
+  ],
+  "coverage_summary": {
+    "states_covered": [
+      "idle",
+      "tokenIssued",
+      "tokenVerified",
+      "completed"
+    ],
+    "transitions_covered": [
+      "idle -- REQUEST_RESET --> tokenIssued",
+      "tokenIssued -- REQUEST_RESET --> tokenIssued",
+      "tokenIssued -- SUBMIT_TOKEN_VALID --> tokenVerified",
+      "tokenVerified -- REQUEST_RESET --> tokenIssued",
+      "tokenIssued -- SUBMIT_TOKEN_EXPIRED --> idle",
+      "tokenIssued -- SUBMIT_TOKEN_INVALID --> tokenIssued",
+      "tokenVerified -- SUBMIT_PASSWORD_WEAK --> tokenVerified",
+      "tokenVerified -- SUBMIT_PASSWORD_STRONG --> completed"
+    ],
+    "transitions_total": 10,
+    "coverage_ratio": 0.8
+  }
+}

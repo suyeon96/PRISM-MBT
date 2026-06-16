@@ -1,0 +1,105 @@
+{
+  "fsm": {
+    "states": [
+      "draft",
+      "inReview",
+      "managerReview",
+      "pendingPublish",
+      "published",
+      "archived"
+    ],
+    "events": [
+      "SUBMIT",
+      "REQUEST_CHANGES",
+      "APPROVE",
+      "MANAGER_APPROVE",
+      "MANAGER_REJECT",
+      "PUBLISH",
+      "ARCHIVE",
+      "RESTORE"
+    ],
+    "initial": "draft",
+    "finals": [],
+    "transitions": [
+      {
+        "from": "draft",
+        "event": "SUBMIT",
+        "to": "inReview",
+        "satisfies_requirements": [
+          "R2"
+        ]
+      },
+      {
+        "from": "inReview",
+        "event": "REQUEST_CHANGES",
+        "to": "draft",
+        "satisfies_requirements": [
+          "R3"
+        ]
+      },
+      {
+        "from": "inReview",
+        "event": "APPROVE",
+        "to": "pendingPublish",
+        "guard": "!isHighImpact",
+        "satisfies_requirements": [
+          "R3"
+        ]
+      },
+      {
+        "from": "inReview",
+        "event": "APPROVE",
+        "to": "managerReview",
+        "guard": "isHighImpact",
+        "satisfies_requirements": [
+          "R4"
+        ]
+      },
+      {
+        "from": "managerReview",
+        "event": "MANAGER_APPROVE",
+        "to": "pendingPublish",
+        "satisfies_requirements": [
+          "R4"
+        ]
+      },
+      {
+        "from": "managerReview",
+        "event": "MANAGER_REJECT",
+        "to": "draft",
+        "satisfies_requirements": [
+          "R4"
+        ]
+      },
+      {
+        "from": "pendingPublish",
+        "event": "PUBLISH",
+        "to": "published",
+        "satisfies_requirements": [
+          "R6"
+        ]
+      },
+      {
+        "from": "published",
+        "event": "ARCHIVE",
+        "to": "archived",
+        "satisfies_requirements": [
+          "R7"
+        ]
+      },
+      {
+        "from": "archived",
+        "event": "RESTORE",
+        "to": "draft",
+        "guard": "canRestore",
+        "satisfies_requirements": [
+          "R8"
+        ]
+      }
+    ]
+  },
+  "reasons": [
+    "R5 (검토 기한 자동 반려) 가 어떤 transition 으로도 표현되지 않음 — inReview/managerReview 에서 AUTO_REJECT 이벤트 누락",
+    "events 배열에 AUTO_REJECT 가 선언되지 않음"
+  ]
+}

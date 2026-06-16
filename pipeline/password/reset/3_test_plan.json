@@ -1,0 +1,186 @@
+{
+  "paths": [
+    {
+      "id": "T1",
+      "events": [
+        "REQUEST_RESET"
+      ],
+      "expected_final_state": "tokenSent",
+      "rationale": "covers transition (idle -- REQUEST_RESET --> tokenSent)"
+    },
+    {
+      "id": "T2",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SENT_SUCCESS"
+      ],
+      "expected_final_state": "tokenValidation",
+      "rationale": "covers transition (tokenSent -- TOKEN_SENT_SUCCESS --> tokenValidation)"
+    },
+    {
+      "id": "T3",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SENT_SUCCESS",
+        "SUBMIT_TOKEN"
+      ],
+      "expected_final_state": "tokenValidation",
+      "rationale": "covers transition (tokenValidation -- SUBMIT_TOKEN --> tokenValidation)"
+    },
+    {
+      "id": "T4",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SENT_SUCCESS",
+        "TOKEN_INVALID"
+      ],
+      "expected_final_state": "tokenValidation",
+      "rationale": "covers transition (tokenValidation -- TOKEN_INVALID --> tokenValidation)"
+    },
+    {
+      "id": "T5",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SENT_SUCCESS",
+        "TOKEN_EXPIRED"
+      ],
+      "expected_final_state": "failed",
+      "rationale": "covers transition (tokenValidation -- TOKEN_EXPIRED --> failed)"
+    },
+    {
+      "id": "T6",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SENT_SUCCESS",
+        "TOKEN_VALID"
+      ],
+      "expected_final_state": "passwordEntry",
+      "rationale": "covers transition (tokenValidation -- TOKEN_VALID --> passwordEntry)"
+    },
+    {
+      "id": "T7",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SENT_SUCCESS",
+        "MAX_ATTEMPTS_REACHED"
+      ],
+      "expected_final_state": "accountLocked",
+      "rationale": "covers transition (tokenValidation -- MAX_ATTEMPTS_REACHED --> accountLocked)"
+    },
+    {
+      "id": "T8",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SENT_SUCCESS",
+        "MAX_ATTEMPTS_REACHED",
+        "LOCKOUT_EXPIRED"
+      ],
+      "expected_final_state": "tokenValidation",
+      "rationale": "covers transition (accountLocked -- LOCKOUT_EXPIRED --> tokenValidation)"
+    },
+    {
+      "id": "T9",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SENT_SUCCESS",
+        "MAX_ATTEMPTS_REACHED",
+        "NEW_RESET_REQUEST"
+      ],
+      "expected_final_state": "tokenSent",
+      "rationale": "covers transition (accountLocked -- NEW_RESET_REQUEST --> tokenSent)"
+    },
+    {
+      "id": "T10",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SENT_SUCCESS",
+        "TOKEN_VALID",
+        "SUBMIT_PASSWORD"
+      ],
+      "expected_final_state": "passwordEntry",
+      "rationale": "covers transition (passwordEntry -- SUBMIT_PASSWORD --> passwordEntry)"
+    },
+    {
+      "id": "T11",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SENT_SUCCESS",
+        "TOKEN_VALID",
+        "PASSWORD_REJECTED"
+      ],
+      "expected_final_state": "passwordEntry",
+      "rationale": "covers transition (passwordEntry -- PASSWORD_REJECTED --> passwordEntry)"
+    },
+    {
+      "id": "T12",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SENT_SUCCESS",
+        "TOKEN_VALID",
+        "PASSWORD_ACCEPTED"
+      ],
+      "expected_final_state": "completed",
+      "rationale": "covers transition (passwordEntry -- PASSWORD_ACCEPTED --> completed)"
+    },
+    {
+      "id": "T13",
+      "events": [
+        "REQUEST_RESET",
+        "NEW_RESET_REQUEST"
+      ],
+      "expected_final_state": "tokenSent",
+      "rationale": "covers transition (tokenSent -- NEW_RESET_REQUEST --> tokenSent)"
+    },
+    {
+      "id": "T14",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SENT_SUCCESS",
+        "NEW_RESET_REQUEST"
+      ],
+      "expected_final_state": "tokenSent",
+      "rationale": "covers transition (tokenValidation -- NEW_RESET_REQUEST --> tokenSent)"
+    },
+    {
+      "id": "T15",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SENT_SUCCESS",
+        "TOKEN_VALID",
+        "NEW_RESET_REQUEST"
+      ],
+      "expected_final_state": "tokenSent",
+      "rationale": "covers transition (passwordEntry -- NEW_RESET_REQUEST --> tokenSent)"
+    }
+  ],
+  "coverage_summary": {
+    "states_covered": [
+      "idle",
+      "tokenSent",
+      "tokenValidation",
+      "failed",
+      "passwordEntry",
+      "accountLocked",
+      "completed"
+    ],
+    "transitions_covered": [
+      "idle -- REQUEST_RESET --> tokenSent",
+      "tokenSent -- TOKEN_SENT_SUCCESS --> tokenValidation",
+      "tokenValidation -- SUBMIT_TOKEN --> tokenValidation",
+      "tokenValidation -- TOKEN_INVALID --> tokenValidation",
+      "tokenValidation -- TOKEN_EXPIRED --> failed",
+      "tokenValidation -- TOKEN_VALID --> passwordEntry",
+      "tokenValidation -- MAX_ATTEMPTS_REACHED --> accountLocked",
+      "accountLocked -- LOCKOUT_EXPIRED --> tokenValidation",
+      "accountLocked -- NEW_RESET_REQUEST --> tokenSent",
+      "passwordEntry -- SUBMIT_PASSWORD --> passwordEntry",
+      "passwordEntry -- PASSWORD_REJECTED --> passwordEntry",
+      "passwordEntry -- PASSWORD_ACCEPTED --> completed",
+      "tokenSent -- NEW_RESET_REQUEST --> tokenSent",
+      "tokenValidation -- NEW_RESET_REQUEST --> tokenSent",
+      "passwordEntry -- NEW_RESET_REQUEST --> tokenSent"
+    ],
+    "transitions_total": 15,
+    "coverage_ratio": 1
+  }
+}

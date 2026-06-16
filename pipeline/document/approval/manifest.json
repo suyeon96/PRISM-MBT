@@ -1,0 +1,55 @@
+{
+  "schema_version": "1",
+  "feature": "document/approval",
+  "fsm_source": "spec/documentApproval.md",
+  "fsm_source_hash": "d0c4a99f0a01",
+  "mode": "BE-only",
+  "stages": {
+    "1_analysis": {
+      "ts": "2026-06-03T19:04:02.619Z",
+      "command": "/fdd:plan:spec",
+      "model": "claude-opus-4-7",
+      "temperature": 0.3,
+      "attempts": 1,
+      "cost_usd": 0.0128,
+      "system_prompt_hash": "0c3a2973d107"
+    },
+    "2_fsm": {
+      "ts": "2026-06-03T19:05:07.401Z",
+      "command": "/fdd:plan:spec",
+      "model": "claude-opus-4-7",
+      "temperature": 0,
+      "attempts": 2,
+      "cost_usd": 0.0341,
+      "system_prompt_hash": "d8a9d82e5fff"
+    },
+    "3_test_plan": {
+      "ts": "2026-06-03T19:05:27.698Z",
+      "command": "/fdd:gen:scenario",
+      "model": null,
+      "temperature": null,
+      "attempts": 1,
+      "cost_usd": 0,
+      "system_prompt_hash": null
+    },
+    "4a_be_execution": {
+      "ts": "2026-06-03T19:05:57.479Z",
+      "command": "/fdd:gen:be",
+      "model": null,
+      "temperature": null,
+      "attempts": 1,
+      "cost_usd": 0,
+      "system_prompt_hash": null
+    },
+    "5_evidence": {
+      "ts": "2026-06-03T19:06:17.685Z",
+      "command": "/fdd:eval:traceability",
+      "model": null,
+      "temperature": null,
+      "attempts": 1,
+      "cost_usd": 0,
+      "system_prompt_hash": null
+    }
+  },
+  "total_cost_usd": 0.0469
+}

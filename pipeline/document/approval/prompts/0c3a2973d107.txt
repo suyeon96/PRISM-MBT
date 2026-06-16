@@ -1,0 +1,1 @@
+PRISM-P · RequirementAnalyzer: 문서 승인 spec 에서 Requirement 와 Ambiguity 를 분해한다. ambiguity 는 missing_quantification/underspecified_criteria/missing_case 로 분류.

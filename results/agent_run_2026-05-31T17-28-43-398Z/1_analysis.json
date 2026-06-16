@@ -1,0 +1,140 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "사용자가 자신의 이메일로 비밀번호 재설정을 요청하면, 시스템은 1회용 재설정 토큰을 생성하여 이메일로 전달한다."
+    },
+    {
+      "id": "R2",
+      "text": "재설정 토큰은 일정 시간이 지나면 만료된다. 만료된 토큰은 사용할 수 없다."
+    },
+    {
+      "id": "R3",
+      "text": "사용자는 전달받은 토큰을 입력하여 본인 확인을 한다. 토큰이 올바르면 새 비밀번호를 입력하는 단계로 진행한다."
+    },
+    {
+      "id": "R4",
+      "text": "토큰을 여러 번 잘못 입력하면 계정을 잠근다."
+    },
+    {
+      "id": "R5",
+      "text": "잠긴 계정은 얼마 후 다시 시도할 수 있다."
+    },
+    {
+      "id": "R6",
+      "text": "새 비밀번호는 충분히 안전해야 한다. 정책에 맞지 않으면 거부한다."
+    },
+    {
+      "id": "R7",
+      "text": "새 비밀번호가 정책을 통과하면 저장하고, 사용자에게 완료를 알린다. 이후 같은 토큰은 재사용할 수 없다."
+    },
+    {
+      "id": "R8",
+      "text": "사용자가 재설정을 진행 중일 때 새로운 재설정 요청이 들어오면, 이전 토큰은 무효화된다."
+    }
+  ],
+  "ambiguities": [
+    {
+      "requirement_id": "R1",
+      "phrase": "자신의 이메일로 비밀번호 재설정을 요청하면",
+      "kind": "missing_case",
+      "question": "요청된 이메일이 시스템에 존재하지 않는 계정일 때 어떻게 동작하는가? (조용히 무시 vs 오류 응답 vs 동일 응답으로 enumeration 방지)"
+    },
+    {
+      "requirement_id": "R1",
+      "phrase": "1회용 재설정 토큰을 생성하여 이메일로 전달",
+      "kind": "missing_case",
+      "question": "이메일 전송이 실패할 경우(예: SMTP 오류)의 동작은? 재시도 정책이 있는가?"
+    },
+    {
+      "requirement_id": "R2",
+      "phrase": "일정 시간이 지나면 만료된다",
+      "kind": "missing_quantification",
+      "question": "토큰의 TTL(유효시간)은 몇 분/시간인가?"
+    },
+    {
+      "requirement_id": "R3",
+      "phrase": "토큰을 입력하여 본인 확인",
+      "kind": "missing_case",
+      "question": "이미 만료된 토큰, 무효화된 토큰, 이미 사용된 토큰 입력 시 각각의 응답/상태 전이는 무엇인가?"
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "여러 번 잘못 입력하면",
+      "kind": "missing_quantification",
+      "question": "허용 실패 횟수는 몇 회이며, 카운트는 토큰 단위인가 계정 단위인가? 카운트 리셋 조건은?"
+    },
+    {
+      "requirement_id": "R5",
+      "phrase": "얼마 후",
+      "kind": "missing_quantification",
+      "question": "잠금 지속 시간은 얼마인가? 자동 해제인가, 관리자/사용자 액션이 필요한가?"
+    },
+    {
+      "requirement_id": "R5",
+      "phrase": "다시 시도할 수 있다",
+      "kind": "underspecified_criteria",
+      "question": "잠금 해제 후 기존 토큰이 여전히 유효한가, 새 토큰을 재요청해야 하는가?"
+    },
+    {
+      "requirement_id": "R6",
+      "phrase": "충분히 안전해야",
+      "kind": "underspecified_criteria",
+      "question": "비밀번호 정책의 구체적 조건(최소 길이, 문자 종류, 과거 비밀번호 재사용 금지 등)은 무엇인가?"
+    },
+    {
+      "requirement_id": "R7",
+      "phrase": "사용자에게 완료를 알린다",
+      "kind": "underspecified_criteria",
+      "question": "완료 알림 채널은 무엇인가(화면, 이메일 둘 다)? 기존 세션은 로그아웃되는가?"
+    },
+    {
+      "requirement_id": "R8",
+      "phrase": "재설정을 진행 중일 때",
+      "kind": "underspecified_criteria",
+      "question": "'진행 중'의 범위는 토큰 발급 시점부터 만료/사용 전까지 전 구간인가? 새 토큰 발급 시 실패 횟수 카운터도 리셋되는가?"
+    }
+  ],
+  "resolved_assumptions": [
+    {
+      "ambiguity_id": "AMB-1",
+      "assumption": "존재하지 않는 이메일에 대한 요청도 동일한 성공 응답을 반환한다(계정 열거 공격 방지). 실제 메일은 발송하지 않는다."
+    },
+    {
+      "ambiguity_id": "AMB-2",
+      "assumption": "이메일 전송 실패 시 토큰 상태는 'issued'로 유지하되, 비동기 재시도 정책은 본 FSM 범위 밖으로 간주한다."
+    },
+    {
+      "ambiguity_id": "AMB-3",
+      "assumption": "토큰 TTL = 15분."
+    },
+    {
+      "ambiguity_id": "AMB-4",
+      "assumption": "만료/무효화/사용된 토큰 입력 시 모두 'invalid token' 응답을 반환하고 실패 카운트에는 포함하지 않는다."
+    },
+    {
+      "ambiguity_id": "AMB-5",
+      "assumption": "허용 실패 횟수 = 5회, 카운트는 계정 단위, 성공 또는 새 토큰 발급 시 리셋."
+    },
+    {
+      "ambiguity_id": "AMB-6",
+      "assumption": "계정 잠금 지속 시간 = 30분, 시간 경과 시 자동 해제."
+    },
+    {
+      "ambiguity_id": "AMB-7",
+      "assumption": "잠금 해제 후 사용자는 새 토큰을 재요청해야 한다(이전 토큰은 무효)."
+    },
+    {
+      "ambiguity_id": "AMB-8",
+      "assumption": "비밀번호 정책: 최소 8자, 영문 대소문자/숫자/특수문자 중 3종 이상 포함, 직전 비밀번호와 동일 불가."
+    },
+    {
+      "ambiguity_id": "AMB-9",
+      "assumption": "완료 알림은 화면 표시 + 확인 이메일 발송, 기존 세션은 모두 무효화(로그아웃)."
+    },
+    {
+      "ambiguity_id": "AMB-10",
+      "assumption": "'진행 중' = 토큰이 issued 상태이며 아직 만료/사용/무효화되지 않은 구간. 새 토큰 발급 시 이전 토큰은 invalidated 처리하고 실패 카운터는 리셋한다."
+    }
+  ]
+}

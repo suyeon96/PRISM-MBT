@@ -1,0 +1,262 @@
+{
+  "results": [
+    {
+      "path_id": "T1",
+      "events": [
+        "REQUEST_RESET"
+      ],
+      "expected_final_state": "requested",
+      "actual_final_state": "requested",
+      "match": true,
+      "trace": [
+        "idle",
+        "requested"
+      ],
+      "hypothesized_defect": null
+    },
+    {
+      "path_id": "T2",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SENT_SUCCESS"
+      ],
+      "expected_final_state": "tokenValidation",
+      "actual_final_state": "requested",
+      "match": false,
+      "trace": [
+        "idle",
+        "requested"
+      ],
+      "hypothesized_defect": null
+    },
+    {
+      "path_id": "T3",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SENT_SUCCESS",
+        "SUBMIT_TOKEN_VALID"
+      ],
+      "expected_final_state": "tokenValidation",
+      "actual_final_state": "resetting",
+      "match": false,
+      "trace": [
+        "idle",
+        "requested",
+        "resetting"
+      ],
+      "hypothesized_defect": null
+    },
+    {
+      "path_id": "T4",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SENT_SUCCESS",
+        "SUBMIT_TOKEN_INVALID"
+      ],
+      "expected_final_state": "tokenValidation",
+      "actual_final_state": "requested",
+      "match": false,
+      "trace": [
+        "idle",
+        "requested",
+        "requested"
+      ],
+      "hypothesized_defect": null
+    },
+    {
+      "path_id": "T5",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SENT_SUCCESS",
+        "SUBMIT_TOKEN_EXPIRED"
+      ],
+      "expected_final_state": "failed",
+      "actual_final_state": "resetting",
+      "match": false,
+      "trace": [
+        "idle",
+        "requested",
+        "resetting"
+      ],
+      "hypothesized_defect": null
+    },
+    {
+      "path_id": "T6",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SENT_SUCCESS",
+        "SUBMIT_TOKEN_VALID"
+      ],
+      "expected_final_state": "resetting",
+      "actual_final_state": "resetting",
+      "match": true,
+      "trace": [
+        "idle",
+        "requested",
+        "resetting"
+      ],
+      "hypothesized_defect": null
+    },
+    {
+      "path_id": "T7",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SENT_SUCCESS",
+        "MAX_ATTEMPTS_REACHED"
+      ],
+      "expected_final_state": "locked",
+      "actual_final_state": "requested",
+      "match": false,
+      "trace": [
+        "idle",
+        "requested"
+      ],
+      "hypothesized_defect": null
+    },
+    {
+      "path_id": "T8",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SENT_SUCCESS",
+        "MAX_ATTEMPTS_REACHED",
+        "LOCK_TIMEOUT"
+      ],
+      "expected_final_state": "tokenValidation",
+      "actual_final_state": "requested",
+      "match": false,
+      "trace": [
+        "idle",
+        "requested",
+        "requested"
+      ],
+      "hypothesized_defect": null
+    },
+    {
+      "path_id": "T9",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SENT_SUCCESS",
+        "MAX_ATTEMPTS_REACHED",
+        "REQUEST_RESET"
+      ],
+      "expected_final_state": "requested",
+      "actual_final_state": "requested",
+      "match": true,
+      "trace": [
+        "idle",
+        "requested",
+        "requested"
+      ],
+      "hypothesized_defect": null
+    },
+    {
+      "path_id": "T10",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SENT_SUCCESS",
+        "SUBMIT_TOKEN_VALID",
+        "SUBMIT_PASSWORD_VALID"
+      ],
+      "expected_final_state": "resetting",
+      "actual_final_state": "done",
+      "match": false,
+      "trace": [
+        "idle",
+        "requested",
+        "resetting",
+        "done"
+      ],
+      "hypothesized_defect": null
+    },
+    {
+      "path_id": "T11",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SENT_SUCCESS",
+        "SUBMIT_TOKEN_VALID",
+        "PASSWORD_REJECTED"
+      ],
+      "expected_final_state": "resetting",
+      "actual_final_state": "resetting",
+      "match": true,
+      "trace": [
+        "idle",
+        "requested",
+        "resetting"
+      ],
+      "hypothesized_defect": null
+    },
+    {
+      "path_id": "T12",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SENT_SUCCESS",
+        "SUBMIT_TOKEN_VALID",
+        "PASSWORD_ACCEPTED"
+      ],
+      "expected_final_state": "done",
+      "actual_final_state": "resetting",
+      "match": false,
+      "trace": [
+        "idle",
+        "requested",
+        "resetting"
+      ],
+      "hypothesized_defect": null
+    },
+    {
+      "path_id": "T13",
+      "events": [
+        "REQUEST_RESET",
+        "REQUEST_RESET"
+      ],
+      "expected_final_state": "requested",
+      "actual_final_state": "requested",
+      "match": true,
+      "trace": [
+        "idle",
+        "requested",
+        "requested"
+      ],
+      "hypothesized_defect": null
+    },
+    {
+      "path_id": "T14",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SENT_SUCCESS",
+        "REQUEST_RESET"
+      ],
+      "expected_final_state": "requested",
+      "actual_final_state": "requested",
+      "match": true,
+      "trace": [
+        "idle",
+        "requested",
+        "requested"
+      ],
+      "hypothesized_defect": null
+    },
+    {
+      "path_id": "T15",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SENT_SUCCESS",
+        "SUBMIT_TOKEN_VALID",
+        "REQUEST_RESET"
+      ],
+      "expected_final_state": "requested",
+      "actual_final_state": "requested",
+      "match": true,
+      "trace": [
+        "idle",
+        "requested",
+        "resetting",
+        "requested"
+      ],
+      "hypothesized_defect": null
+    }
+  ],
+  "defects_detected": [],
+  "pass_rate": 0.4666666666666667
+}

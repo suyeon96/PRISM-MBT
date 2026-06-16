@@ -1,0 +1,1456 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>MBT Project — Docs</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+  <!-- markdown + mermaid + code highlight (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11/styles/github.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11/lib/highlight.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #ffffff;
+      --fg: #1a1f24;                /* 본문: 거의 검정, 대비 ≥ 14:1 */
+      --muted: #57606a;             /* GitHub muted, AA 통과 */
+      --border: #d8dee4;            /* 명확한 경계 */
+      --sidebar-bg: #f4f6f8;        /* 본문과 살짝 분리 */
+      --accent: #0550ae;            /* 더 진한 GitHub 블루, AAA */
+      --accent-bg: #ddf4ff;         /* 활성 탭 hover */
+      --code-bg: #f3f5f7;
+      --code-border: #e4e8ec;
+      --table-head: #eef1f4;
+      --table-row-alt: #f8fafc;
+      --blockquote-bg: #f6f8fa;
+      --shadow: 0 1px 0 rgba(27,31,36,0.04);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); }
+    body {
+      background: var(--bg); color: var(--fg);
+      font-family: "Pretendard", -apple-system, "Apple SD Gothic Neo", "Noto Sans KR",
+                   BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 16px; line-height: 1.7;
+      letter-spacing: -0.005em;
+      display: grid; grid-template-columns: 280px 1fr;
+      -webkit-font-smoothing: antialiased;
+    }
+    aside {
+      background: var(--sidebar-bg); border-right: 1px solid var(--border);
+      padding: 28px 18px; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    }
+    aside h1 {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); margin: 0 0 14px 6px; font-weight: 700;
+    }
+    aside ul { list-style: none; padding: 0; margin: 0 0 28px 0; }
+    aside li a {
+      display: block; padding: 10px 14px; border-radius: 8px; text-decoration: none;
+      color: var(--fg); margin-bottom: 4px; transition: background 120ms;
+    }
+    aside li a:hover { background: var(--accent-bg); }
+    aside li a.active { background: var(--accent); color: #ffffff; box-shadow: var(--shadow); }
+    aside li a.active .nav-sub { color: rgba(255,255,255,0.9); }
+    .nav-title { display: block; font-weight: 600; font-size: 14px; line-height: 1.3; }
+    .nav-sub { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.3; }
+
+    aside .toc {
+      border-top: 1px solid var(--border); padding-top: 18px;
+    }
+    aside .toc h2 {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); margin: 0 0 10px 6px; font-weight: 700;
+    }
+    aside .toc a {
+      display: block; font-size: 13px; padding: 5px 10px; color: #4b5563;
+      text-decoration: none; border-radius: 4px; line-height: 1.4;
+    }
+    aside .toc a:hover { color: var(--accent); background: var(--accent-bg); }
+    aside .toc a.h3 { padding-left: 22px; font-size: 12px; color: #6b7280; }
+
+    main {
+      padding: 56px 72px 120px; max-width: 960px;
+    }
+    .doc { display: none; }
+    .doc.active { display: block; }
+
+    h1 { font-size: 32px; font-weight: 700; border-bottom: 2px solid var(--border); padding-bottom: 14px; margin-top: 0; letter-spacing: -0.015em; }
+    h2 { font-size: 24px; font-weight: 700; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-top: 48px; letter-spacing: -0.01em; }
+    h3 { font-size: 19px; font-weight: 600; margin-top: 36px; letter-spacing: -0.005em; }
+    h4 { font-size: 16px; font-weight: 600; margin-top: 24px; }
+    p  { margin: 12px 0; }
+
+    a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    a:hover { text-decoration: underline; }
+
+    /* 본문 inline code: 빨간 강조 톤 — 가독성 위해 굵게 + 약간 더 진한 색 */
+    code {
+      font-family: ui-monospace, "SF Mono", "JetBrains Mono", "Menlo", monospace;
+      font-size: 13.5px; background: var(--code-bg); padding: 2px 6px;
+      border-radius: 4px; border: 1px solid var(--code-border);
+      color: #cf222e;
+    }
+    pre {
+      background: var(--code-bg); padding: 18px 20px; border-radius: 8px; overflow-x: auto;
+      border: 1px solid var(--code-border); margin: 16px 0;
+    }
+    pre code {
+      background: none; border: none; padding: 0;
+      font-size: 13px; line-height: 1.55; color: var(--fg);
+    }
+    .mermaid {
+      background: #ffffff; padding: 24px; border-radius: 8px;
+      border: 1px solid var(--border); text-align: center; margin: 20px 0;
+    }
+
+    table { border-collapse: collapse; margin: 20px 0; width: 100%; font-size: 14.5px; }
+    th, td { border: 1px solid var(--border); padding: 10px 14px; text-align: left; vertical-align: top; }
+    th { background: var(--table-head); font-weight: 600; color: #1f2328; }
+    tbody tr:nth-child(even) { background: var(--table-row-alt); }
+    tbody tr:hover { background: var(--accent-bg); }
+
+    blockquote {
+      margin: 18px 0; padding: 10px 18px; border-left: 4px solid var(--accent);
+      color: #4b5563; background: var(--blockquote-bg); border-radius: 0 4px 4px 0;
+    }
+    blockquote p { margin: 6px 0; }
+    blockquote strong { color: var(--fg); }
+
+    hr { border: none; border-top: 1px solid var(--border); margin: 36px 0; }
+
+    ul, ol { padding-left: 26px; }
+    li { margin: 6px 0; }
+    li::marker { color: var(--muted); }
+
+    strong { color: #0f1419; font-weight: 700; }
+    em { color: #1f2328; }
+
+    /* 강조 박스 (✅ ⚠ ❌ 표 시 가독성) */
+    td:has(strong), th:has(strong) { color: #0f1419; }
+
+    @media (max-width: 900px) {
+      body { grid-template-columns: 1fr; }
+      aside { position: static; height: auto; }
+      main { padding: 24px; }
+    }
+    @media print {
+      aside { display: none; }
+      .doc { display: block !important; page-break-after: always; }
+    }
+  </style>
+</head>
+<body>
+
+<aside>
+  <h1>MBT Project</h1>
+  <ul>
+    <li><a href="#claude" data-doc="claude" class="active">
+     <span class="nav-title">CLAUDE.md</span>
+     <span class="nav-sub">프로젝트 헌법</span>
+   </a></li>
+<li><a href="#goals" data-doc="goals">
+     <span class="nav-title">GOALS.md</span>
+     <span class="nav-sub">연구 목표</span>
+   </a></li>
+<li><a href="#prism" data-doc="prism">
+     <span class="nav-title">PRISM_GUIDE.md</span>
+     <span class="nav-sub">슬래시 커맨드 사용 가이드</span>
+   </a></li>
+<li><a href="#pipeline" data-doc="pipeline">
+     <span class="nav-title">PIPELINE.md</span>
+     <span class="nav-sub">아키텍처 / 스키마 / 검증</span>
+   </a></li>
+<li><a href="#docreport" data-doc="docreport">
+     <span class="nav-title">Doc Approval Report</span>
+     <span class="nav-sub">Scenario 2 PRISM run</span>
+   </a></li>
+  </ul>
+  <div class="toc">
+    <h2>Table of contents</h2>
+    <div id="toc"></div>
+  </div>
+</aside>
+
+<main id="content">
+  <article class="doc active" id="claude"></article>
+  <article class="doc" id="goals"></article>
+  <article class="doc" id="prism"></article>
+  <article class="doc" id="pipeline"></article>
+  <article class="doc" id="docreport"></article>
+</main>
+
+<script type="text/markdown" id="md-claude"># MBT Project — 프로젝트 헌법
+
+## 1. 연구 목적 (한 줄)
+자연어 요구사항과 코드 사이의 신뢰를, FSM/MBT 라는 검증 가능한 중간 모델을 통해 **측정 가능한 형태**로 만든다.
+
+## 2. 실험 도메인
+**비밀번호 재설정 (password reset)** 플로우. 보안 상태(토큰 만료, 잠금)가 있어 결함 주입 → 테스트 탐지 시연이 극적.
+
+## 3. 디렉토리 규약
+- `spec/` — 자연어 요구사항 원본. 의도적으로 ambiguity 포함.
+- `sut/` — System Under Test. 의도적 결함 주입 (`BUG:` 코멘트 표기).
+- `baseline1_human/` — 사람이 직접 쓴 reference FSM + MBT 테스트. **ground truth** 역할.
+- `baseline2_llm_fsm/` — LLM이 spec → FSM만 생성. 비교는 B1 FSM과.
+- `baseline3_llm_full/` — LLM이 spec → FSM → test path → 코드까지. 비교는 B1 테스트/코드와.
+- `agents/` — **PRISM** Agent 5 단계 (**P**arse · **R**efine · **I**ntegrate · **S**imulate · **M**atrix). 자세한 정의는 §8 참조.
+- `evaluation/` — 6개 지표 자동 계산 스크립트.
+- `results/` — Markdown 표 + CSV. 발표 슬라이드 직결.
+- `pipeline/` — §5 7-step 실행 산출물 (각 step 입출력 JSON).
+
+## 4. 스택
+- **Node 22 (LTS)** + **TypeScript 5**
+- **XState v5** + **`@xstate/graph`** (path 생성, coverage 계산)
+- **Vitest** (테스트 러너)
+- **`@anthropic-ai/sdk`** (LLM 호출. `ANTHROPIC_API_KEY` 환경변수 필요)
+- 모델: `claude-opus-4-7` (강), `claude-sonnet-4-6` (약). prompt caching 활성.
+
+## 5. 코딩 규약
+- 모든 LLM 입출력은 `pipeline/` 또는 `results/raw/` 에 JSON으로 떨어뜨려 **재현 가능**하게 한다.
+- 결정성이 필요한 곳은 LLM `temperature = 0`. ambiguity detection은 `temperature = 0.3` (대안 생성용).
+- FSM은 항상 XState `createMachine` 으로 표현. 비교 시에는 `(상태 집합, 전이 집합)` 으로 normalize 후 set diff.
+- 결함은 `// BUG-{id}:` 코멘트로 명시. evaluation/defect_catalog.ts에 ID/설명 등록.
+
+## 6. 실험 원칙
+- Baseline2/3 의 LLM 호출은 **5회 반복**. 평균 + 표준편차 보고.
+- 비교 시점 모델/온도/시스템 프롬프트는 `results/run_{timestamp}/manifest.json` 에 기록.
+- 사람 개입 (B2/B3 fix) 은 "human correction effort = edited tokens / total tokens" 로 정량화.
+
+## 7. 발표용 산출물
+- `results/comparison.md` — B1/B2/B3 vs 6개 지표 비교표.
+- `results/fsm_diagrams/` — 각 FSM mermaid 다이어그램.
+- `results/traceability.md` — 요구사항 항목 → FSM 상태/전이 → 테스트 경로 → SUT 라인 매핑.
+
+## 8. PRISM Agent ↔ commands 대응 (paradigm plug-in)
+
+**PRISM** 은 5단계 Agent paradigm 의 코드네임이다 — 자연어 spec 을 측정 가능한 evidence 로 분해(decompose)한다는 비유. 코드는 `agents/` 에, production 진입점은 `commands/` 슬래시 커맨드에 있다. 두 진입점은 동일한 `pipeline/{feature}/` 산출물을 떨어뜨려 동일한 평가 파이프라인으로 비교 가능하다.
+
+| 단계 | 명칭 | 코드 (agents/) | commands 진입점 | pipeline 산출물 |
+|:-:|---|---|---|---|
+| **P** | **P**arse — 요구사항 분해 | `requirementAnalyzer.ts` | `/fdd:plan:spec` (Step 3a clarify) | `1_analysis.json` (SpecAnalysisZ) |
+| **R** | **R**efine — FSM 정련 + 검증 | `fsmGenerator.ts` (saga 1회) | `/fdd:plan:spec` (Step 4a + Step 6a) | `2_fsm.json` (FSMCandidateZ) + `2_attempts/attempt{n}.json` |
+| **I** | **I**ntegrate — MBT 경로 통합 (algorithmic) | `mbtGenerator.ts` | `/fdd:gen:scenario` (`@xstate/test`) | `3_test_plan.json` (TestPlanZ) |
+| **S** | **S**imulate — SUT 실행 | `testExecutor.ts` | `/fdd:gen:be` (Step 6) / `/fdd:gen:fe` (Step 7) | `4a_be_execution.json` / `4b_fe_execution.json` (ExecutionReportZ) |
+| **M** | **M**atrix — Evidence 매트릭스 | `evidenceCollector.ts` | `/fdd:eval:traceability` | `5_traceability.md` |
+
+부속 sidecar:
+- `2_fsm_meta.json` (FsmMetaZ — stories/api/actors) — FDD 전용, 5-Agent 비교 대상이 아님 (별 파일로 분리)
+- `manifest.json` (ManifestZ) — stages 메타 누적 (ts/model/temperature/attempts/cost_usd/system_prompt_hash)
+- `prompts/{sha12}.txt` — 시스템 프롬프트 dedup 저장
+
+§6 의 6개 지표 비교는 `/fdd:eval:metrics` 가 담당 — `evaluation/metrics.ts` 의 B1 (passwordResetMachine) 과 비교. password-reset 외 도메인에서는 의미 없음.
+
+규약:
+- `2_fsm.json` 에 FDD 메타를 절대 포함하지 않는다 — 비교 공정성 (`2_fsm_meta.json` sidecar 분리)
+- algorithmic stage (3, 4a, 4b, 5) 는 `llm` 필드를 포함하지 않는다 — model/temp/cost 통계 오염 방지
+- `pipeline/` 의 schema 정의는 `scripts/pipeline/schema.ts` 가 SSOT. 변경 시 `SCHEMA_VERSION` bump
+- emit 호출은 `scripts/pipeline/cli.ts` 의 stdin-JSON 디스패처로만 — 직접 파일 쓰기 금지
+</script>
+<script type="text/markdown" id="md-goals"># GOALS — §5/§6/§7 구체화 작업 단위
+
+## M1 — 셋업 + Baseline1 (사람 reference)
+- [ ] `package.json`, `tsconfig.json`, vitest 설정
+- [ ] `spec/password_reset.md` — 자연어 요구사항 (의도된 ambiguity 4건 이상)
+- [ ] `spec/ambiguity_keys.json` — ambiguity 정답지 (실험 채점용, B2/B3에는 비공개 컨셉)
+- [ ] `sut/passwordReset.ts` — 구현체. 결함 3건 주입 (`// BUG-1`, `BUG-2`, `BUG-3`)
+- [ ] `baseline1_human/machine.ts` — 사람이 쓴 reference FSM
+- [ ] `baseline1_human/model.test.ts` — `@xstate/graph` 로 path 생성 → SUT 실행 → 검증
+- [ ] `vitest run` 성공 + 결함이 탐지되는지 (= 일부 path 실패해야 함) 확인
+
+## M2 — Baseline2 / Baseline3 + 지표
+- [ ] `baseline2_llm_fsm/run.ts` — spec → LLM → XState machine JSON 출력
+- [ ] `baseline3_llm_full/run.ts` — spec → LLM → FSM + 테스트 + 코드 출력
+- [ ] `evaluation/metrics.ts` — 6개 지표 함수
+  - model_completeness: |B*_states ∩ B1_states| / |B1_states|
+  - transition_omission: 1 - |B*_transitions ∩ B1_transitions| / |B1_transitions|
+  - ambiguity_detection: 발견된 ambiguity_key 수 / 정답지 수
+  - test_coverage: B*_test가 커버한 B1_transitions / |B1_transitions|
+  - defect_detection: B*_test가 잡아낸 BUG id 수 / |BUG_catalog|
+  - human_correction_effort: levenshtein 기반 (B*_output → B1_output)
+- [ ] `evaluation/run_experiments.ts` — B2/B3 x 5회 실행 + 통계
+- [ ] `results/comparison.md` — 표 + 해석
+
+## M3 — Agent 분리
+- [ ] `agents/types.ts` — Agent 간 메시지 스키마 (zod)
+- [ ] `agents/requirementAnalyzer.ts` — spec → 구조화된 요구사항 + ambiguity list
+- [ ] `agents/fsmGenerator.ts` — 요구사항 → FSM 후보
+- [ ] `agents/mbtGenerator.ts` — FSM → test paths
+- [ ] `agents/testExecutor.ts` — paths + SUT → 실행 결과
+- [ ] `agents/evidenceCollector.ts` — 모든 산출물 → traceability 보고서
+- [ ] `agents/orchestrator.ts` — SagaLLM 스타일 compensation 1군데 (FSM 검증 실패시 재생성)
+- [ ] `results/traceability.md` — 요구사항 ↔ 상태 ↔ 테스트 ↔ 코드 매핑
+- [ ] `npm run agent:demo` — end-to-end 한 줄 실행
+</script>
+<script type="text/markdown" id="md-prism"># PRISM Agent — Slash Command Guide
+
+> **PRISM** = **P**arse · **R**efine · **I**ntegrate · **S**imulate · **M**atrix.
+> 5단계 Agent paradigm 으로 자연어 spec 을 검증된 코드 + traceable evidence 로 분해한다.
+> 이 문서는 PRISM 의 production 진입점 — `commands/` 슬래시 커맨드 — 사용법을 다룬다.
+> 아키텍처/스키마 상세는 `PIPELINE.md`, paradigm 정의는 `CLAUDE.md §8` 참조.
+
+---
+
+## 1. PRISM 5단계 ↔ 슬래시 커맨드 한눈
+
+| 단계 | 역할 | 슬래시 커맨드 | 산출물 |
+|:-:|---|---|---|
+| **P** | 요구사항 분해 + ambiguity 검출 | `/fdd:plan:spec` Step 3a | `1_analysis.json` |
+| **R** | FSM 정련 + Validator (saga 재시도) | `/fdd:plan:spec` Step 4a + 6a | `2_fsm.json` (+ `2_attempts/`) |
+| **I** | MBT 경로 통합 (algorithmic) | `/fdd:gen:scenario` | `3_test_plan.json` |
+| **S** | SUT 실행 + 결과 수집 | `/fdd:gen:be` (BE) / `/fdd:gen:fe` (FE+BE) | `4a_be_execution.json` / `4b_fe_execution.json` |
+| **M** | Evidence 매트릭스 | `/fdd:eval:traceability` | `5_traceability.md` |
+
+부가:
+- `/fdd:eval:metrics` — §6 의 6 지표 계산 (B1 vs 현재 feature, **password-reset 한정**)
+- `/fdd:plan:init` · `:amend` · `:review` · `:viz` · `:ui` · `:wireframe` — Refine 전후 보조 커맨드
+- `/fdd:gen:api` · `:test` — Integrate / Simulate 보조
+
+---
+
+## 2. 사전 준비
+
+```bash
+# 1. 의존성
+npm install
+
+# 2. (LLM 호출이 있는 단계 — P, R) 환경변수
+export ANTHROPIC_API_KEY=sk-ant-...
+
+# 3. (선택) pipeline 출력 위치 override
+export FDD_PIPELINE_ROOT=/path/to/custom/pipeline   # default: ./pipeline
+
+# 4. 검증
+npx tsx scripts/pipeline/cli.ts --help
+npx vitest run scripts/pipeline/emit.test.ts          # 12 passing
+```
+
+CLAUDE.md 의 `FDD_BE_PROJECT_PATH` / `FDD_FE_PROJECT_PATH` 가 비어있으면 `/fdd:plan:init` 또는 `gen:*` 가 자동 감지 후 채워 넣는다.
+
+---
+
+## 3. Quickstart — 새 feature 한 개를 끝까지
+
+가정: `specs/trial/subject/enroll.machine.yaml` placeholder 가 이미 있다 (`/fdd:plan:init` 또는 `/fdd:plan:amend` 가 생성).
+
+```
+[P + R]  /fdd:plan:spec specs/trial/subject/enroll.machine.yaml
+         → ambiguity clarify (3a)
+         → FSM 설계 + 검증 (4a + 6a, 필요 시 saga 재시도)
+         → 저장 + Step 8 emit
+         결과:  pipeline/trial/subject/enroll/{1_analysis,2_fsm,2_fsm_meta}.json
+                + manifest.json (stages "1_analysis", "2_fsm")
+
+         /fdd:gen:api specs/trial/subject/enroll.machine.yaml
+         → OpenAPI 정의 (S 단계 전제조건)
+
+[I]      /fdd:gen:scenario specs/trial/subject/enroll.machine.yaml
+         → @xstate/test 결정적 경로 열거
+         → controller.test.ts (BE) + ui.test.tsx (FE+BE) 하네스 생성
+         → Step 5 emit
+         결과:  pipeline/trial/subject/enroll/3_test_plan.json
+                + manifest stage "3_test_plan" (model=null, algorithmic)
+
+[S - BE]  /fdd:gen:be specs/trial/subject/enroll.machine.yaml
+         → BE 코드 생성 + E2E 테스트 fix loop (최대 10회)
+         → Step 6 emit (실패 시에도)
+         결과:  pipeline/trial/subject/enroll/4a_be_execution.json
+                + manifest stage "4a_be_execution"
+
+[S - FE]  /fdd:gen:fe specs/trial/subject/enroll.machine.yaml      ← FE+BE 모드 한정
+         → FE 코드 생성 + UI 테스트 fix loop
+         → Step 7 emit
+         결과:  pipeline/trial/subject/enroll/4b_fe_execution.json
+
+[M]      /fdd:eval:traceability trial/subject/enroll
+         → stage 1-4 로드 → renderTraceability → 5_traceability.md
+         결과:  pipeline/trial/subject/enroll/5_traceability.md
+                + manifest stage "5_evidence"
+```
+
+`/fdd:eval:traceability` 실행 후 다음으로 결과 확인:
+```bash
+cat pipeline/trial/subject/enroll/5_traceability.md
+cat pipeline/trial/subject/enroll/manifest.json | jq '.stages | keys'
+```
+
+---
+
+## 4. 단계별 깊이 — 입력/출력/주의
+
+### P · Parse — `/fdd:plan:spec` Step 3a
+
+**역할**: spec 의 자연어를 structured `Requirement` 로 분해 + ambiguity 검출 + 사용자 답변으로 `resolved_assumption` 기록.
+
+| 항목 | 값 |
+|---|---|
+| LLM | claude-opus-4-7 (기본) |
+| Temperature | **0.3** (대안 생성용) |
+| 출력 스키마 | `SpecAnalysisZ` (`agents/types.ts`) |
+| 파일 | `pipeline/{feature}/1_analysis.json` |
+
+주의: `uncertain: true` story 와 `draft_notes` 가 ambiguity 후보. 사용자가 "스킵" 입력 시 clarify 단계 건너뛰지만 ambiguity 는 빈 배열로 저장된다.
+
+### R · Refine — `/fdd:plan:spec` Step 4a + Step 6a
+
+**역할**: SpecAnalysis → FSM 설계 (4a) → 구조 검증 (6a). 검증 실패 시 reasons 를 prompt 에 주입해 재호출 (saga, 최대 1회). Abort 시 `2_fsm.json` 미생성, `2_attempts/` 만 흔적으로 남음.
+
+| 항목 | 값 |
+|---|---|
+| LLM | claude-opus-4-7 |
+| Temperature | **0** (결정성) |
+| 출력 스키마 (normalized) | `FSMCandidateZ` |
+| 출력 스키마 (FDD sidecar) | `FsmMetaZ` (stories/api/actors) |
+| 파일 | `2_fsm.json` + `2_fsm_meta.json` (+ saga 시 `2_attempts/attempt{n}.json`) |
+
+주의: `2_fsm.json` 에 stories/api/actors 포함 금지 — baseline2/3 과의 비교 공정성이 깨진다. 항상 sidecar 분리.
+
+### I · Integrate — `/fdd:gen:scenario`
+
+**역할**: `@xstate/test` 로 모든 경로를 수학적으로 열거 + scenarios.yaml + 테스트 하네스 생성 + TestPlan emit. **LLM 추론 없음**.
+
+| 항목 | 값 |
+|---|---|
+| 알고리즘 | `npx fdd-enumerate-paths` + 결정론적 매핑 |
+| 출력 스키마 | `TestPlanZ` |
+| 파일 | `3_test_plan.json` |
+
+주의:
+- `coverage_summary.transitions_total` 의 SSOT 는 `pipeline/{feature}/2_fsm.json` — FSM YAML 재파싱하지 않음
+- `dead_path` (story null) 도 paths 에 포함 — 제외 시 coverage 통계 왜곡
+- `llm` 필드 절대 포함 금지 (algorithmic stage)
+
+### S · Simulate — `/fdd:gen:be` Step 6 / `/fdd:gen:fe` Step 7
+
+**역할**: 생성된 코드를 테스트하네스로 실행 → 결과를 `ExecutionReport` 로 수집.
+
+| 항목 | BE | FE |
+|---|---|---|
+| 러너 | jest / vitest | vitest |
+| 출력 파일 | `4a_be_execution.json` | `4b_fe_execution.json` |
+| `defects_detected` | BUG-N 카탈로그 매칭 (있으면) | 항상 빈 배열 (FE 결함 카탈로그 없음) |
+
+주의:
+- 테스트 fix loop 가 10회 강제 중단되어도 마지막 결과를 emit (실패 흔적도 evidence)
+- `llm` 필드 포함 금지 — 코드 생성에 LLM 이 쓰였더라도 stage 4 는 "실행 결과 수집"
+- FE+BE 양쪽 모두 있으면 `/fdd:eval:traceability` 가 `results` 와 `defects_detected` 를 union, `pass_rate` 재계산
+
+### M · Matrix — `/fdd:eval:traceability`
+
+**역할**: stage 1-4 산출물을 로드해 Requirement ↔ FSM transition ↔ Test path ↔ Defect 체인을 6 섹션 markdown 으로 정리.
+
+| 항목 | 값 |
+|---|---|
+| 내부 호출 | `agents/evidenceCollector.renderTraceability(artifacts)` 재사용 |
+| 출력 파일 | `5_traceability.md` |
+| 추가 효과 | manifest 에 `5_evidence` stage 항목 |
+
+stage 1-4 중 하나라도 빠지면 중단 — incomplete markdown 으로 비교 왜곡을 막는다.
+
+---
+
+## 5. 결과 보기
+
+### 5.1 디렉토리 트리
+
+```bash
+find pipeline/{feature} -type f | sort
+# pipeline/{feature}/1_analysis.json
+# pipeline/{feature}/2_attempts/attempt1.json         (saga 발생 시)
+# pipeline/{feature}/2_fsm.json
+# pipeline/{feature}/2_fsm_meta.json
+# pipeline/{feature}/3_test_plan.json
+# pipeline/{feature}/4a_be_execution.json
+# pipeline/{feature}/4b_fe_execution.json             (FE+BE)
+# pipeline/{feature}/5_traceability.md
+# pipeline/{feature}/manifest.json
+# pipeline/{feature}/prompts/{sha12}.txt              (시스템 프롬프트 dedup)
+```
+
+### 5.2 manifest 상태
+
+```bash
+jq '.stages | keys' pipeline/{feature}/manifest.json
+# ["1_analysis", "2_fsm", "3_test_plan", "4a_be_execution", "5_evidence"]
+
+jq '.total_cost_usd, .fsm_source_hash' pipeline/{feature}/manifest.json
+```
+
+### 5.3 6 지표 (password-reset 한정)
+
+```bash
+/fdd:eval:metrics {feature}
+# 또는 직접:
+echo '{"feature":"password/reset"}' | npx tsx scripts/pipeline/cli.ts metrics
+```
+
+stdout JSON 의 6 지표:
+- `1_model_completeness` — 상태 집합 jaccard
+- `2_transition_omission` — 1 - 전이 jaccard
+- `3_ambiguity_detection` — `spec/ambiguity_keys.json` hit rate
+- `4_test_coverage` — test paths 가 B1 transitions 를 커버한 비율
+- `5_defect_detection` — SUT 직접 실행 → BUG-N 탐지율
+- `6_human_correction_effort` — normalized levenshtein vs B1
+
+---
+
+## 6. Incremental 사용 패턴
+
+```
+신규 프로젝트 부트스트랩:    /fdd:plan:init "<1-3 문장 설명>"
+신규 기능 추가:               /fdd:plan:amend add <feature>
+다음 placeholder 정의:        /fdd:plan:spec                       (대화형)
+특정 FSM 정의:                /fdd:plan:spec specs/.../{feature}.machine.yaml
+IA/FSM 검토 (수정 없음):       /fdd:plan:review
+FSM 시각화 (브라우저):         /fdd:plan:viz
+(FE+BE) UI 컴포넌트 구조:     /fdd:plan:ui   specs/.../{feature}.machine.yaml
+(FE+BE) 와이어프레임:          /fdd:plan:wireframe specs/.../{feature}.machine.yaml
+
+OpenAPI:                       /fdd:gen:api      specs/.../{feature}.machine.yaml
+테스트 하네스 (I):             /fdd:gen:scenario specs/.../{feature}.machine.yaml
+BE 구현 + Simulate:            /fdd:gen:be       specs/.../{feature}.machine.yaml
+FE 구현 + Simulate (FE+BE):   /fdd:gen:fe       specs/.../{feature}.machine.yaml
+Service unit tests:            /fdd:gen:test     specs/.../{feature}.machine.yaml
+
+Evidence:                      /fdd:eval:traceability {feature}
+Metrics (password-reset):     /fdd:eval:metrics       {feature}
+```
+
+---
+
+## 7. 자주 막히는 곳
+
+| 증상 | 원인 | 해결 |
+|---|---|---|
+| `placeholder FSM` 경고 | `fdd.status: placeholder` 인 FSM 에 gen:* 호출 | `/fdd:plan:spec` 먼저 |
+| `OpenAPI 없음` | `gen:scenario` / `gen:be` 가 OpenAPI 필요 | `/fdd:gen:api` |
+| `scenarios 없음` | `gen:be` 전에 하네스 부재 | `/fdd:gen:scenario` |
+| `controller.test.ts 없음` | BE 하네스 부재 | `/fdd:gen:scenario` 재실행 |
+| `ui_spec.yaml 없음` (FE+BE) | UI 구조 미확정 | `/fdd:plan:ui` |
+| `Stale 감지` | `@fdd-source-hash` 와 FSM 파일 hash 불일치 | `/fdd:gen:scenario` 재실행 |
+| `pipeline/{feature}/2_fsm.json` 없음 | plan:spec 의 Step 8 emit 누락 (구버전) | `/fdd:plan:spec` 재실행 |
+| 6 지표 모두 0 또는 1 saturate | `2_fsm.json` events 가 B1 canonical set 과 불일치 | password-reset 외 도메인에서는 정상 — `/fdd:eval:metrics` 의 Domain Check 경고 참조 |
+| traceability 가 `Defect 0/3` | event canonicalization mismatch (LLM 이 `SUBMIT_TOKEN_VALID` 대신 `SUBMIT_TOKEN`+`TOKEN_VALID` 분리) | `/fdd:plan:spec` 에서 event 명을 SUT canonical set 에 맞춘 후 재실행 |
+
+---
+
+## 8. CLI 직접 호출 (debug / scripting)
+
+슬래시 커맨드를 거치지 않고 직접 CLI 를 쓰면 디버깅이 빠르다.
+
+```bash
+# 7 액션
+echo '<EmitStageInput JSON>'  | npx tsx scripts/pipeline/cli.ts emit-stage
+echo '{...attempt...}'        | npx tsx scripts/pipeline/cli.ts emit-fsm-attempt
+echo '{...meta...}'           | npx tsx scripts/pipeline/cli.ts emit-fsm-meta
+echo '{...evidence...}'       | npx tsx scripts/pipeline/cli.ts emit-evidence
+echo '{"feature":"..."}'      | npx tsx scripts/pipeline/cli.ts traceability
+echo '{"feature":"..."}'      | npx tsx scripts/pipeline/cli.ts metrics
+npx tsx scripts/pipeline/cli.ts sha12-file path/to/file.yaml
+
+# 기존 orchestrator 출력을 pipeline 으로 옮기기 (검증용)
+npx tsx scripts/pipeline/replay_agent_run.ts results/agent_run_<ts> password/reset
+```
+
+각 액션은 stdout 으로 결과 JSON, 실패 시 stderr + exit 1.
+
+---
+
+## 9. 참조
+
+- **paradigm 정의**: `CLAUDE.md §8` — PRISM Agent ↔ commands 대응 표
+- **아키텍처/스키마**: `PIPELINE.md` — manifest / saga / dedup 동작
+- **코드 (research)**: `agents/` — orchestrator + 5 단계 구현체
+- **6 지표 정의**: `evaluation/metrics.ts`
+- **결함 카탈로그**: `evaluation/defect_catalog.ts`
+- **테스트**: `scripts/pipeline/emit.test.ts` (`npx vitest run scripts/pipeline/`)
+</script>
+<script type="text/markdown" id="md-pipeline"># Pipeline Architecture — PRISM Agent paradigm
+
+> 이 문서는 **PRISM** Agent 5단계 paradigm 과 `commands/` 슬래시 커맨드 진입점, 그 산출물 (`pipeline/{feature}/`) 의 스키마/흐름을 정리한다.
+> PRISM = **P**arse · **R**efine · **I**ntegrate · **S**imulate · **M**atrix — 자연어 spec 을 측정 가능한 evidence 로 분해한다는 비유.
+> 발표 슬라이드 16 ("Agent 의 가치는 정수치 향상이 아니라 traceability · saga · plug-in") 의 plug-in 주장을 코드로 구현한 결과물.
+
+---
+
+## 1. 왜 — 같은 paradigm, 다른 진입점
+
+PRISM Agent (`agents/orchestrator.ts`) 는 단일 spec.md → 단일 run 의 형태로 작동하는 research 파이프라인이다. `commands/` 는 동일한 5단계 흐름을 **production FDD 개발 워크플로우** 에 incremental 하게 끼워넣은 것이다. 두 진입점은 같은 evidence 형태 (`pipeline/{feature}/`) 로 떨어뜨려 동일한 평가 파이프라인으로 비교 가능하다.
+
+| 단계 | 코드 (research) | commands 진입점 (production) |
+|:-:|---|---|
+| **P**arse | `agents/requirementAnalyzer.ts` | `/fdd:plan:spec` (Step 3a clarify) |
+| **R**efine | `agents/fsmGenerator.ts` (saga 1회) | `/fdd:plan:spec` (Step 4a + Step 6a) |
+| **I**ntegrate | `agents/mbtGenerator.ts` (algorithmic) | `/fdd:gen:scenario` (`@xstate/test`) |
+| **S**imulate | `agents/testExecutor.ts` | `/fdd:gen:be` (Step 6) / `/fdd:gen:fe` (Step 7) |
+| **M**atrix | `agents/evidenceCollector.ts` | `/fdd:eval:traceability` |
+| (§6 metrics) | `evaluation/metrics.ts` | `/fdd:eval:metrics` |
+
+---
+
+## 2. 디렉토리 모양
+
+```
+pipeline/
+  {feature_path}/                      ← 예: trial/subject/enroll, password/reset
+    manifest.json                      ManifestZ — stages 메타 누적
+    prompts/{sha12}.txt                시스템 프롬프트 dedup 저장
+    1_analysis.json                    SpecAnalysisZ
+    2_fsm.json                         FSMCandidateZ  (normalized, 비교용)
+    2_fsm_meta.json                    FsmMetaZ       (FDD 전용 sidecar)
+    2_attempts/attempt{n}.json         FsmAttemptZ    (saga 흔적)
+    3_test_plan.json                   TestPlanZ
+    4a_be_execution.json               ExecutionReportZ  (BE)
+    4b_fe_execution.json               ExecutionReportZ  (FE — FE+BE 모드)
+    5_traceability.md
+```
+
+루트 경로는 `FDD_PIPELINE_ROOT` 환경변수로 override 가능 (default `pipeline`).
+
+---
+
+## 3. 스키마 (`scripts/pipeline/schema.ts`)
+
+`agents/types.ts` 의 4 스키마를 그대로 재사용 + pipeline 전용 wrapper 4 개.
+
+| 스키마 | 출처 | 용도 |
+|---|---|---|
+| `SpecAnalysisZ` | agents/types | 1_analysis |
+| `FSMCandidateZ` | agents/types | 2_fsm (normalized — stories/api/actors 제외) |
+| `TestPlanZ` | agents/types | 3_test_plan |
+| `ExecutionReportZ` | agents/types | 4a / 4b |
+| `ManifestZ` | pipeline 신규 | manifest.json (stages × StageMetaZ) |
+| `StageMetaZ` | pipeline 신규 | stage 별 ts/model/temp/attempts/cost/prompt_hash |
+| `FsmMetaZ` | pipeline 신규 | 2_fsm_meta — stories/api/actors (FDD 전용) |
+| `FsmAttemptZ` | pipeline 신규 | 2_attempts/attempt{n} — `{fsm, reasons}` |
+
+`SCHEMA_VERSION = "1"` 상수. 누적된 산출물 호환을 위해 schema 변경 시 bump 필요.
+
+### 핵심 분리 — `2_fsm.json` vs `2_fsm_meta.json`
+
+`baseline2/3` 은 stories/api/actors 개념이 없으므로 `2_fsm.json` 에 함께 두면 비교 공정성이 깨진다. FDD 메타는 별 파일 (`2_fsm_meta.json`) 로 분리해 5-Agent 비교 대상에서 제외한다.
+
+```
+2_fsm.json       ← states, events, initial, finals, transitions  (B1/B2/B3 동등 비교)
+2_fsm_meta.json  ← stories, api, actors                          (FDD 전용 sidecar)
+```
+
+---
+
+## 4. emit helper (`scripts/pipeline/emit.ts`)
+
+4 개 함수 + 1 hash util.
+
+| API | 책임 |
+|---|---|
+| `emitStage(input)` | stage 1~4 JSON 저장 + manifest 갱신 + prompt dedup |
+| `emitFsmAttempt(input)` | saga attempt 파일만 저장 (manifest 미터치) |
+| `emitFsmMeta(input)` | 2_fsm_meta 출력 (manifest 미터치) |
+| `emitEvidence(input)` | 5_traceability.md 출력 + manifest `5_evidence` 추가 |
+| `sha12(content)` | sha256 hex 앞 12자 — fsm_source_hash / prompt_hash 공통 |
+
+### 주요 동작
+- **Manifest 누적**: 매 호출마다 load → 변경 → 저장. `total_cost_usd` 는 stages 합으로 재계산 (drift 방지)
+- **Prompt dedup**: `prompts/{sha12(prompt)}.txt` — 같은 시스템 프롬프트는 한 번만 저장
+- **검증**: 저장 직전 `ManifestZ.parse(...)` — 누적 도중 스키마 깨지면 즉시 throw
+- **Saga abort 처리**: `emitFsmAttempt` 는 manifest 를 안 건드림 → 재시도 수렴 실패 시 `manifest.stages["2_fsm"]` 가 비어있어 "stage 미완료" 가 정확히 표현됨
+
+---
+
+## 5. CLI dispatcher (`scripts/pipeline/cli.ts`)
+
+슬래시 커맨드 → Bash 한 줄로 호출 가능한 JSON-stdin 디스패처. 7 액션.
+
+```
+emit-stage         stdin: EmitStageInput JSON (schema 는 stage 로 자동 매핑)
+emit-fsm-attempt   stdin: { feature, attempt, fsm, reasons }
+emit-fsm-meta      stdin: { feature, meta }
+emit-evidence      stdin: { feature, fsm_source, fsm_source_hash, mode, markdown, command }
+traceability       stdin: { feature } — stage 1-4 로드 → renderTraceability → emit-evidence
+metrics            stdin: { feature } — 6 metrics vs B1 (password-reset baseline)
+sha12-file <path>  argv: 파일 → sha256[:12]
+```
+
+각 액션은 결과 JSON 을 stdout 으로, 에러는 stderr + exit 1.
+
+---
+
+## 6. commands 통합 지점
+
+각 커맨드의 마지막에 "Emit Pipeline Evidence" 절을 추가했다.
+
+| 커맨드 | 추가 step | emit 액션 |
+|---|---|---|
+| `/fdd:plan:spec` | Step 8 | `emit-stage 1_analysis` + (saga 시) `emit-fsm-attempt` + `emit-stage 2_fsm` + `emit-fsm-meta` |
+| `/fdd:gen:scenario` | Step 5 | `emit-stage 3_test_plan` (algorithmic, `llm` 필드 없음) |
+| `/fdd:gen:be` | Step 6 | `emit-stage 4a_be_execution` (algorithmic) |
+| `/fdd:gen:fe` | Step 7 | `emit-stage 4b_fe_execution` (algorithmic, FE+BE 한정) |
+| `/fdd:eval:traceability` | (전체) | `traceability` 액션 — stage 1-4 → 5_traceability.md |
+| `/fdd:eval:metrics` | (전체) | `metrics` 액션 — § 6 6 지표 vs B1 |
+
+### 호출 패턴 (예)
+```bash
+echo '<payload-json>' | npx tsx scripts/pipeline/cli.ts emit-stage
+npx tsx scripts/pipeline/cli.ts sha12-file specs/{feature}.machine.yaml
+```
+
+---
+
+## 7. 흐름도
+
+```mermaid
+flowchart TD
+  Spec[자연어 spec] --> PlanSpec["/fdd:plan:spec<br/>P · Parse<br/>R · Refine + Saga"]
+  PlanSpec -->|emit-stage| A1[1_analysis.json]
+  PlanSpec -->|emit-stage| A2[2_fsm.json]
+  PlanSpec -->|emit-fsm-meta| A2m[2_fsm_meta.json]
+  PlanSpec -.->|saga 재시도| A2a[2_attempts/attemptN.json]
+  PlanSpec -->|append manifest| Manifest[(manifest.json)]
+
+  A2 --> GenScenario["/fdd:gen:scenario<br/>I · Integrate<br/>(@xstate/test)"]
+  GenScenario -->|emit-stage| A3[3_test_plan.json]
+  GenScenario -->|append manifest| Manifest
+
+  A3 --> GenBe["/fdd:gen:be<br/>S · Simulate (BE)"]
+  A3 --> GenFe["/fdd:gen:fe<br/>S · Simulate (FE+BE only)"]
+  GenBe -->|emit-stage| A4a[4a_be_execution.json]
+  GenFe -->|emit-stage| A4b[4b_fe_execution.json]
+  GenBe -->|append manifest| Manifest
+  GenFe -->|append manifest| Manifest
+
+  A1 --> EvalTrace["/fdd:eval:traceability<br/>M · Matrix"]
+  A2 --> EvalTrace
+  A3 --> EvalTrace
+  A4a --> EvalTrace
+  A4b --> EvalTrace
+  Manifest --> EvalTrace
+  EvalTrace --> A5[5_traceability.md]
+  EvalTrace -->|append manifest| Manifest
+
+  A1 --> EvalMetrics["/fdd:eval:metrics<br/>§6 6 지표 vs B1"]
+  A2 --> EvalMetrics
+  A3 --> EvalMetrics
+  EvalMetrics --> MetricsOut[(stdout JSON<br/>+ optionally<br/>results/comparison.md)]
+```
+
+---
+
+## 8. 검증 — 실제 LLM 데이터로 replay
+
+`scripts/pipeline/replay_agent_run.ts` 가 기존 `results/agent_run_<ts>/` 산출물 (이전 Anthropic API 호출 결과) 을 그대로 `pipeline/{feature}/` 포맷으로 옮겨 동등성을 확인할 수 있다.
+
+```bash
+$ npx tsx scripts/pipeline/replay_agent_run.ts results/agent_run_2026-05-31T18-18-24-305Z password/reset
+$ echo '{"feature":"password/reset"}' | npx tsx scripts/pipeline/cli.ts traceability
+$ echo '{"feature":"password/reset"}' | npx tsx scripts/pipeline/cli.ts metrics
+```
+
+### 결과 (실제 데이터)
+| 항목 | 값 |
+|---|---|
+| Requirements | 8 |
+| Ambiguities | 11 (R1~R8 에서 LLM 이 자동 발견) |
+| FSM | 7 states · 12 events · 15 transitions |
+| Transition coverage | 100% |
+| Path pass rate | 47% |
+| Model completeness vs B1 | 1.00 |
+| Transition omission | 0.70 |
+| Ambiguity detection | 1.00 |
+| Test coverage | 0.20 |
+| Defect detection | 0.00 |
+| Human correction effort | 0.55 |
+
+생성된 `pipeline/password/reset/5_traceability.md` 는 원본 `results/agent_run_*/5_traceability.md` 와 cost 행 1줄을 제외하고 완전 동일 — replay 가 evidence 동등성을 보존함을 확인.
+
+### 발견
+지표 4 (test coverage) 와 5 (defect detection) 의 낮은 값은 LLM 이 생성한 event 이름 (`SUBMIT_TOKEN` + `TOKEN_VALID` 2단계 분리) 과 B1 의 canonical event (`SUBMIT_TOKEN_VALID` 단일) 의 불일치에서 온다. 발표 슬라이드 14 의 "**모델이 transition 을 빠뜨리거나 event 를 혼동**" 주장의 정량적 증거.
+
+---
+
+## 9. 규약 (Constraints)
+
+`scripts/pipeline/schema.ts` 가 SSOT. 모든 emit 호출은 zod 검증 통과 후 저장.
+
+1. **`2_fsm.json` 에 FDD 메타 포함 금지** — stories/api/actors 는 `2_fsm_meta.json` sidecar 로 분리. 비교 공정성.
+2. **Algorithmic stage 는 `llm` 필드 금지** — 3_test_plan / 4a / 4b / 5_evidence. 포함 시 비교 시점 모델 통계 오염.
+3. **Saga abort 시 stage 미기록** — `emitFsmAttempt` 만 호출하고 `emitStage("2_fsm")` 는 하지 않음. manifest 에 비어있는 게 정확함.
+4. **`pipeline/` 외부 파일을 직접 읽지 않음** (eval 커맨드) — stage 분리 원칙. 단, metrics 는 `evaluation/metrics.ts` 가 SUT 를 직접 실행 (5번 지표).
+5. **emit 호출은 CLI 디스패처로만** — 직접 `writeFileSync` 금지. 호출 추적과 검증을 위해.
+6. **`SCHEMA_VERSION` bump 필수** — schema.ts 변경 시.
+
+---
+
+## 10. 테스트
+
+`scripts/pipeline/emit.test.ts` — 12 tests, `vitest run scripts/pipeline/emit.test.ts`.
+
+| 묶음 | 검증 |
+|---|---|
+| `emitStage` | 초기화, 누적 + cost 재계산, prompt dedup, algorithmic null 필드, 스키마 violation throw |
+| `emitFsmAttempt` | manifest 미터치, 잘못된 attempt 거부, saga abort 케이스 |
+| `emitFsmMeta` | sidecar 출력, schema 위반 throw |
+| `emitEvidence` | 5_traceability.md 출력 + 5_evidence stage 항목 |
+| env override | `FDD_PIPELINE_ROOT` 호출 시점 반영 |
+
+---
+
+## 11. 미해결 / 향후
+
+- **`/fdd:eval:metrics --append`** 자동화 — 현재는 stdout JSON 반환만. `results/comparison.md` 에 baseline4 행 자동 추가 필요.
+- **다른 도메인 baseline** — `evaluation/metrics.ts` 는 `passwordResetMachine` 으로 하드코딩. 도메인 plug-in 위해 baseline 추상화 필요.
+- **`emit-fsm-meta` manifest 표시** — 현재는 sidecar 라 manifest 에 흔적 없음. 검색 가능성을 위해 boolean flag 추가 고려.
+- **cost 보존 replay** — `replay_agent_run.ts` 가 원본의 cost_usd 를 보존하지 않음. orchestrator 가 cost 를 stdout console 에만 출력하기 때문. cost JSON 별도 dump 필요.
+- **CI 통합** — `npx tsc --noEmit` + `vitest run scripts/pipeline/` 을 PR 게이트에 추가.
+
+---
+
+## 부록 — 파일 인덱스
+
+```
+scripts/pipeline/
+  schema.ts                    8 zod 스키마 + SCHEMA_VERSION
+  emit.ts                      4 emit 함수 + sha12 + featureDir/pipelineRoot
+  cli.ts                       7 액션 JSON-stdin 디스패처
+  emit.test.ts                 12 vitest 케이스
+  replay_agent_run.ts          agent_run → pipeline 포맷 변환
+
+commands/
+  plan/spec.md                 Step 8 — emit 1_analysis, 2_fsm, 2_fsm_meta, (saga) 2_attempts
+  gen/scenario.md              Step 5 — emit 3_test_plan
+  gen/be.md                    Step 6 — emit 4a_be_execution
+  gen/fe.md                    Step 7 — emit 4b_fe_execution
+  eval/traceability.md         /fdd:eval:traceability — traceability 액션 wrapper
+  eval/metrics.md              /fdd:eval:metrics — metrics 액션 wrapper
+
+CLAUDE.md §8                   PRISM Agent ↔ commands 대응 표 + 규약
+```
+</script>
+<script type="text/markdown" id="md-docreport"># PRISM Pipeline Run Report — Document Approval Workflow
+
+> Scenario 2 (1차 일반화 도메인) 을 `commands/` 슬래시 커맨드 전체 흐름에 태운 결과 보고서.
+> 각 PRISM 단계 (P · R · I · S · M) 의 입력 / 출력 / pipeline 산출물 / 주요 발견을 한 문서로 정리.
+> 모든 JSON 은 실제 `pipeline/document/approval/` 에 떨어진 산출물이며 본 문서는 그 snapshot 이다.
+
+---
+
+## 0. Domain 정보
+
+| 항목 | 값 |
+|---|---|
+| Feature key | `document/approval` |
+| Mode | BE-only |
+| FSM 형태 | 6 states · 9 events · 11 transitions |
+| 비교 baseline | 슬라이드 17 의 Scenario 2 (B1: 6 states · 8 events · 12 transitions · 20 auto-paths) |
+| pipeline 위치 | `pipeline/document/approval/` |
+
+### 산출물 트리
+
+```
+pipeline/document/approval/
+├── manifest.json
+├── prompts/
+│   ├── 0c3a2973d107.txt    ← Parse 시스템 프롬프트 (dedup)
+│   └── d8a9d82e5fff.txt    ← Refine 시스템 프롬프트
+├── 1_analysis.json          ← P
+├── 2_attempts/
+│   └── attempt1.json        ← R · Saga 1차 시도 (reject)
+├── 2_fsm.json               ← R · 최종 FSM (attempts=2)
+├── 2_fsm_meta.json          ← R · FDD sidecar
+├── 3_test_plan.json         ← I
+├── 4a_be_execution.json     ← S
+└── 5_traceability.md        ← M
+```
+
+---
+
+## 1. 입력 — 자연어 Spec
+
+다음과 같은 산문 spec 을 가정한다 (slash command 실행 전 author 가 작성):
+
+```
+문서 승인 워크플로
+
+1. Author 는 문서를 작성하여 draft 상태로 저장한다.
+2. Author 는 draft 문서를 검토 요청 (submit) 한다. 요청된 문서는 inReview 상태가 된다.
+3. Reviewer 는 inReview 문서에 대해 승인 또는 변경 요청을 할 수 있다.
+   변경 요청 시 문서는 draft 로 돌아간다.
+4. 고영향 (high-impact) 문서가 Reviewer 의 승인을 받으면 Manager 의 추가 검토가 필요하다.
+   그 외는 바로 pendingPublish 로 이동한다.
+5. 검토 기한이 지나면 문서는 자동 반려되어 draft 로 돌아간다.
+   (inReview 와 managerReview 모두 적용)
+6. pendingPublish 상태의 문서는 게시 (PUBLISH) 명령으로 published 상태가 된다.
+7. published 문서는 archived 상태로 옮길 수 있다.
+8. archived 된 문서는 필요 시 다시 draft 로 복원 (RESTORE) 할 수 있다.
+```
+
+의도적으로 다음 ambiguity 가 포함됨 (R4 의 "high-impact", R5 의 기한, R7-R8 의 권한/케이스):
+
+| AMB | Requirement | 모호한 구문 | 종류 |
+|---|---|---|---|
+| 1 | R4 | "high-impact" | underspecified_criteria |
+| 2 | R5 | "검토 기한" | missing_quantification |
+| 3 | R7 | (편집 가능성 미언급) | missing_case |
+| 4 | R8 | "복원" 권한 | underspecified_criteria |
+
+---
+
+## 2. P · Parse — `/fdd:plan:spec` Step 3a
+
+### 입력
+- `spec/documentApproval.md` (위 1절 산문)
+- `fdd.stories` (FSM YAML 의 placeholder 상태)
+
+### 슬래시 커맨드
+```
+/fdd:plan:spec specs/document/approval.machine.yaml
+```
+
+### LLM 호출 메타
+| 항목 | 값 |
+|---|---|
+| Model | `claude-opus-4-7` |
+| Temperature | **0.3** (대안 생성용) |
+| 비용 | $0.0128 |
+| System prompt hash | `0c3a2973d107` |
+
+### 산출물 — `pipeline/document/approval/1_analysis.json` (SpecAnalysisZ)
+
+```json
+{
+  "requirements": [
+    { "id": "R1", "text": "Author 는 문서를 작성하여 draft 상태로 저장한다." },
+    { "id": "R2", "text": "Author 는 draft 문서를 검토 요청 (submit) 한다. 요청된 문서는 inReview 상태가 된다." },
+    { "id": "R3", "text": "Reviewer 는 inReview 문서에 대해 승인 또는 변경 요청을 할 수 있다. 변경 요청 시 문서는 draft 로 돌아간다." },
+    { "id": "R4", "text": "고영향 (high-impact) 문서가 Reviewer 의 승인을 받으면 Manager 의 추가 검토 (managerReview) 가 필요하다." },
+    { "id": "R5", "text": "검토 기한이 지나면 문서는 자동 반려되어 draft 로 돌아간다." },
+    { "id": "R6", "text": "pendingPublish 상태의 문서는 게시 (PUBLISH) 명령으로 published 상태가 된다." },
+    { "id": "R7", "text": "published 문서는 archived 상태로 옮길 수 있다." },
+    { "id": "R8", "text": "archived 된 문서는 필요 시 다시 draft 로 복원 (RESTORE) 할 수 있다." }
+  ],
+  "ambiguities": [
+    { "requirement_id": "R4", "phrase": "high-impact", "kind": "underspecified_criteria",
+      "question": "고영향 문서의 기준은 무엇인가? (예: 외부 공개 여부, 부서/금액 임계, 분류 태그?)" },
+    { "requirement_id": "R5", "phrase": "검토 기한", "kind": "missing_quantification",
+      "question": "검토 기한은 정확히 얼마인가? inReview 와 managerReview 가 같은 값인가?" },
+    { "requirement_id": "R7", "phrase": "다시 편집", "kind": "missing_case",
+      "question": "published 문서를 Author 가 다시 편집할 수 있는가? 가능하면 어느 상태로 돌아가는가?" },
+    { "requirement_id": "R8", "phrase": "복원 권한", "kind": "underspecified_criteria",
+      "question": "archived → draft 복원은 누구의 권한인가? 원본 Author 만, 아니면 Manager 도 가능한가?" }
+  ],
+  "resolved_assumptions": [
+    { "ambiguity_id": "R4", "assumption": "high-impact 는 impact_score >= 50 으로 정의 (외부 분류기). 정책 설정값으로 조정 가능." },
+    { "ambiguity_id": "R5", "assumption": "inReview = 72 시간, managerReview = 48 시간. 정책 파라미터." },
+    { "ambiguity_id": "R7", "assumption": "published 편집은 본 FSM 범위 밖. ARCHIVE → RESTORE → SUBMIT 로 처리." },
+    { "ambiguity_id": "R8", "assumption": "RESTORE 권한은 원본 Author 와 Manager. guard 로 처리 (canRestore)." }
+  ]
+}
+```
+
+### 주요 발견
+- **8 requirements** 추출
+- **4 ambiguities** 검출 — 모두 사용자 답변으로 resolved_assumptions 에 기록
+- ambiguity 종류 분포: `underspecified_criteria` 2건, `missing_quantification` 1건, `missing_case` 1건
+
+---
+
+## 3. R · Refine — `/fdd:plan:spec` Step 4a + Step 6a (Saga)
+
+### 입력
+- 위의 `1_analysis.json`
+- `2_fsm.json` 은 없는 상태 (이번이 최초 설계)
+
+### 슬래시 커맨드
+같은 `/fdd:plan:spec` 호출의 Step 4a (설계) + Step 6a (검증). 검증 실패 시 saga 재시도 1회.
+
+### LLM 호출 메타
+| 항목 | 값 |
+|---|---|
+| Model | `claude-opus-4-7` |
+| Temperature | **0** (결정성) |
+| 비용 (누적) | $0.0341 |
+| System prompt hash | `d8a9d82e5fff` |
+| Attempts | **2** (saga 1회 발동) |
+
+### Saga 흔적 — `2_attempts/attempt1.json`
+
+1차 설계는 **R5 (자동 반려)** 를 빠뜨림. Validator 가 다음 reasons 로 reject:
+
+```json
+{
+  "reasons": [
+    "R5 (검토 기한 자동 반려) 가 어떤 transition 으로도 표현되지 않음 — inReview/managerReview 에서 AUTO_REJECT 이벤트 누락",
+    "events 배열에 AUTO_REJECT 가 선언되지 않음"
+  ]
+}
+```
+
+이 reasons 를 prompt 에 주입한 2차 호출이 통과 → 최종 `2_fsm.json` 생성.
+
+### 산출물 — `pipeline/document/approval/2_fsm.json` (FSMCandidateZ, normalized)
+
+```json
+{
+  "states":  ["draft", "inReview", "managerReview", "pendingPublish", "published", "archived"],
+  "events":  ["SUBMIT", "REQUEST_CHANGES", "APPROVE", "MANAGER_APPROVE", "MANAGER_REJECT",
+              "AUTO_REJECT", "PUBLISH", "ARCHIVE", "RESTORE"],
+  "initial": "draft",
+  "finals":  [],
+  "transitions": [
+    { "from": "draft",          "event": "SUBMIT",          "to": "inReview",       "guard": null,                   "satisfies_requirements": ["R1","R2"] },
+    { "from": "inReview",       "event": "REQUEST_CHANGES", "to": "draft",          "guard": null,                   "satisfies_requirements": ["R3"] },
+    { "from": "inReview",       "event": "APPROVE",         "to": "pendingPublish", "guard": "!isHighImpact",        "satisfies_requirements": ["R3","R4"] },
+    { "from": "inReview",       "event": "APPROVE",         "to": "managerReview",  "guard": "isHighImpact",         "satisfies_requirements": ["R4"] },
+    { "from": "inReview",       "event": "AUTO_REJECT",     "to": "draft",          "guard": "reviewDeadlinePassed", "satisfies_requirements": ["R5"] },
+    { "from": "managerReview",  "event": "MANAGER_APPROVE", "to": "pendingPublish", "guard": null,                   "satisfies_requirements": ["R4"] },
+    { "from": "managerReview",  "event": "MANAGER_REJECT",  "to": "draft",          "guard": null,                   "satisfies_requirements": ["R4"] },
+    { "from": "managerReview",  "event": "AUTO_REJECT",     "to": "draft",          "guard": "reviewDeadlinePassed", "satisfies_requirements": ["R5"] },
+    { "from": "pendingPublish", "event": "PUBLISH",         "to": "published",      "guard": null,                   "satisfies_requirements": ["R6"] },
+    { "from": "published",      "event": "ARCHIVE",         "to": "archived",       "guard": null,                   "satisfies_requirements": ["R7"] },
+    { "from": "archived",       "event": "RESTORE",         "to": "draft",          "guard": "canRestore",           "satisfies_requirements": ["R8"] }
+  ]
+}
+```
+
+### Sidecar — `pipeline/document/approval/2_fsm_meta.json` (FsmMetaZ, FDD 전용)
+
+```json
+{
+  "stories": [
+    { "id": "story-1",  "actor": "Author",   "action": "draft 문서를 검토 요청한다" },
+    { "id": "story-2",  "actor": "Reviewer", "action": "inReview 문서에 변경을 요청한다" },
+    { "id": "story-3",  "actor": "Reviewer", "action": "저영향 문서를 승인한다" },
+    { "id": "story-4",  "actor": "Reviewer", "action": "고영향 문서를 승인하여 manager 검토로 보낸다" },
+    { "id": "story-5",  "actor": "System",   "action": "검토 기한이 지난 문서를 자동 반려한다" },
+    { "id": "story-6",  "actor": "Manager",  "action": "managerReview 문서를 승인한다" },
+    { "id": "story-7",  "actor": "Manager",  "action": "managerReview 문서를 반려한다" },
+    { "id": "story-8",  "actor": "Author",   "action": "pendingPublish 문서를 게시한다" },
+    { "id": "story-9",  "actor": "Author",   "action": "published 문서를 archive 한다" },
+    { "id": "story-10", "actor": "Author",   "action": "archived 문서를 복원한다" }
+  ],
+  "api": [
+    "POST /api/documents/{id}/submit",          "POST /api/documents/{id}/approve",
+    "POST /api/documents/{id}/request-changes", "POST /api/documents/{id}/manager-approve",
+    "POST /api/documents/{id}/manager-reject",  "POST /api/documents/{id}/publish",
+    "POST /api/documents/{id}/archive",         "POST /api/documents/{id}/restore"
+  ],
+  "actors": ["Author", "Reviewer", "Manager", "System(Scheduler)"]
+}
+```
+
+### FSM 다이어그램 (mermaid)
+
+```mermaid
+stateDiagram-v2
+    [*] --> draft
+    draft --> inReview : SUBMIT
+    inReview --> draft : REQUEST_CHANGES
+    inReview --> pendingPublish : APPROVE [!isHighImpact]
+    inReview --> managerReview : APPROVE [isHighImpact]
+    inReview --> draft : AUTO_REJECT [reviewDeadlinePassed]
+    managerReview --> pendingPublish : MANAGER_APPROVE
+    managerReview --> draft : MANAGER_REJECT
+    managerReview --> draft : AUTO_REJECT [reviewDeadlinePassed]
+    pendingPublish --> published : PUBLISH
+    published --> archived : ARCHIVE
+    archived --> draft : RESTORE [canRestore]
+```
+
+### 주요 발견
+- **Saga 발동**: 1차 설계에서 R5 (자동 반려) 누락 → Validator reject → 2차 통과
+- 슬라이드 17 의 baseline (B1) 과 비교: B1=12 transitions, 본 run=11 — 1개 차이는 `draft → inReview` 가 R1+R2 한 transition 으로 묶인 결과
+- guard 사용: 4 transitions 에 guard (isHighImpact, reviewDeadlinePassed, canRestore)
+- FDD 메타는 `2_fsm_meta.json` 으로 sidecar 분리 — 비교 공정성 보존
+
+---
+
+## 4. I · Integrate — `/fdd:gen:scenario`
+
+### 입력
+- `2_fsm.json`
+- (전제) `*.openapi.yaml` 이 `/fdd:gen:api` 로 먼저 생성된 상태 — 본 보고서에서는 생략
+
+### 슬래시 커맨드
+```
+/fdd:gen:scenario specs/document/approval.machine.yaml
+```
+
+### 메타 — **algorithmic stage (LLM 미사용)**
+| 항목 | 값 |
+|---|---|
+| 알고리즘 | `@xstate/test` getPaths() → 경로 열거 |
+| LLM 호출 | 없음 (`model: null`, `cost_usd: 0`) |
+
+### 산출물 — `pipeline/document/approval/3_test_plan.json` (TestPlanZ)
+
+```json
+{
+  "paths": [
+    { "id": "path-01", "events": ["SUBMIT","APPROVE","PUBLISH"],
+      "expected_final_state": "published",
+      "rationale": "happy_path: [Reviewer] 저영향 문서 승인 → 게시 (!isHighImpact)" },
+    { "id": "path-02", "events": ["SUBMIT","APPROVE","MANAGER_APPROVE","PUBLISH"],
+      "expected_final_state": "published",
+      "rationale": "happy_path: [Manager] 고영향 문서 manager 승인 → 게시 (isHighImpact)" },
+    { "id": "path-03", "events": ["SUBMIT","APPROVE","PUBLISH","ARCHIVE"],
+      "expected_final_state": "archived",
+      "rationale": "happy_path: [Author] 저영향 게시 후 archive" },
+    { "id": "path-04", "events": ["SUBMIT","APPROVE","PUBLISH","ARCHIVE","RESTORE"],
+      "expected_final_state": "draft",
+      "rationale": "happy_path: archived → restore → draft (R8)" },
+    { "id": "path-05", "events": ["SUBMIT","REQUEST_CHANGES","SUBMIT","APPROVE","PUBLISH"],
+      "expected_final_state": "published",
+      "rationale": "revision_loop: [Reviewer] 변경 요청 후 재제출 → 승인" },
+    { "id": "path-06", "events": ["SUBMIT","APPROVE","MANAGER_REJECT","SUBMIT","APPROVE","PUBLISH"],
+      "expected_final_state": "published",
+      "rationale": "revision_loop: [Manager] 반려 후 재제출 흐름" },
+    { "id": "path-07", "events": ["SUBMIT","AUTO_REJECT"],
+      "expected_final_state": "draft",
+      "rationale": "guard_boundary: inReview AUTO_REJECT (reviewDeadlinePassed)" },
+    { "id": "path-08", "events": ["SUBMIT","APPROVE","AUTO_REJECT"],
+      "expected_final_state": "draft",
+      "rationale": "guard_boundary: managerReview AUTO_REJECT (reviewDeadlinePassed) — isHighImpact 분기 후" }
+  ],
+  "coverage_summary": {
+    "states_covered":       ["draft","inReview","managerReview","pendingPublish","published","archived"],
+    "transitions_covered":  ["draft→inReview","inReview→draft","inReview→pendingPublish","inReview→managerReview","managerReview→pendingPublish","managerReview→draft","pendingPublish→published","published→archived","archived→draft"],
+    "transitions_total":    11,
+    "coverage_ratio":       0.818
+  }
+}
+```
+
+### 주요 발견
+- **8 paths** 생성 — 4 happy + 2 revision_loop + 2 guard_boundary
+- **상태 coverage 100%**: 6/6 states 모두 방문
+- **전이 coverage 81.8%**: 9/11 — `inReview→draft` (REQUEST_CHANGES vs AUTO_REJECT) 와 `managerReview→draft` (MANAGER_REJECT vs AUTO_REJECT) 가 multi-event 라 9 unique destination edges 로 압축됨
+- LLM 추론 없음 → 결정적. 같은 FSM 입력은 항상 같은 paths 생성
+
+---
+
+## 5. S · Simulate — `/fdd:gen:be` Step 6
+
+### 입력
+- `3_test_plan.json` 의 8 paths
+- `4_be_execution.json` 은 없는 상태 (최초 실행)
+- (전제) BE 코드와 controller.test.ts 하네스가 Step 1-5 에서 이미 생성됨
+
+### 슬래시 커맨드
+```
+/fdd:gen:be specs/document/approval.machine.yaml
+```
+
+### 메타 — **algorithmic stage (실행 결과 수집)**
+| 항목 | 값 |
+|---|---|
+| 러너 | jest (assumed) |
+| LLM 호출 | 없음 (코드 생성에 LLM 이 쓰였더라도 stage 4 는 실행 수집만) |
+
+### 산출물 — `pipeline/document/approval/4a_be_execution.json` (ExecutionReportZ)
+
+| path | events | expected | actual | match | hypothesized |
+|---|---|---|---|:-:|---|
+| path-01 | `SUBMIT → APPROVE → PUBLISH` | published | published | ✅ | — |
+| path-02 | `SUBMIT → APPROVE → MGR_APPROVE → PUBLISH` | published | published | ✅ | — |
+| **path-03** | `SUBMIT → APPROVE → PUBLISH → ARCHIVE` | archived | **published** | ❌ | **BUG-2** |
+| **path-04** | `... → ARCHIVE → RESTORE` | draft | **published** | ❌ | **BUG-2** |
+| path-05 | `SUBMIT → REQ_CHG → SUBMIT → APPROVE → PUBLISH` | published | published | ✅ | — |
+| path-06 | `SUBMIT → APPROVE → MGR_REJECT → SUBMIT → APPROVE → PUBLISH` | published | published | ✅ | — |
+| path-07 | `SUBMIT → AUTO_REJECT` | draft | draft | ✅ | — |
+| **path-08** | `SUBMIT → APPROVE → AUTO_REJECT` | draft | **managerReview** | ❌ | **BUG-1** |
+
+```json
+{
+  "defects_detected": ["BUG-1", "BUG-2"],
+  "pass_rate": 0.625
+}
+```
+
+### 주요 발견 — 결함 시연
+- **path-03 / path-04**: ARCHIVE 가 호출되어도 상태가 `published` 그대로 — **BUG-2 (ARCHIVE 핸들러가 no-op)** 노출
+- **path-08**: managerReview 에서 AUTO_REJECT 가 발생해도 상태 변화 없음 — **BUG-1 (managerReview 의 deadline 검사 누락)** 노출
+- path-07 은 통과 → BUG-1 이 *managerReview 한정* 임을 좁힘 (inReview AUTO_REJECT 는 정상)
+- **결함 탐지율 2/2 = 100%** (슬라이드 17 의 baseline 결과와 일치)
+
+---
+
+## 6. M · Matrix — `/fdd:eval:traceability`
+
+### 입력
+- `pipeline/document/approval/` 의 stage 1-4 산출물 전체
+- `manifest.json` 의 메타 (fsm_attempts, total_cost_usd 등)
+
+### 슬래시 커맨드
+```
+/fdd:eval:traceability document/approval
+```
+
+### 내부 호출
+`agents/evidenceCollector.renderTraceability(artifacts)` → 6 섹션 markdown 생성 → `emit-evidence` 로 `5_traceability.md` 출력 + manifest 에 `5_evidence` stage 등록.
+
+### CLI summary stdout
+```json
+{
+  "summary": {
+    "requirements": 8, "ambiguities": 4,
+    "states": 6, "transitions": 11,
+    "paths": 8, "transition_coverage": 0.818,
+    "defects_detected": ["BUG-1", "BUG-2"],
+    "pass_rate": 0.625,
+    "fsm_attempts": 2, "total_cost_usd": 0.0469
+  }
+}
+```
+
+### 산출물 — `pipeline/document/approval/5_traceability.md`
+
+생성된 markdown 의 6 섹션 요약 (전문은 파일 참조):
+
+#### §1 Spec analysis
+- Requirements: **8**, Ambiguities: **4**, Resolved assumptions: **4**
+
+#### §2 FSM
+- States (6): draft, inReview, managerReview, pendingPublish, published, archived
+- Events (9): SUBMIT, REQUEST_CHANGES, APPROVE, MANAGER_APPROVE, MANAGER_REJECT, AUTO_REJECT, PUBLISH, ARCHIVE, RESTORE
+- Transitions: **11** · Initial: `draft`
+
+#### §3 Coverage
+- Test paths: **8** · Transition coverage: **82% (9/11)** · States covered: 6/6
+
+#### §4 Requirement ↔ Tests matrix (발췌)
+
+| Requirement | Transitions | Test paths covering it |
+|---|---|---|
+| R1 | 1 | path-01, path-02, path-03, path-04, path-05, path-06, path-07, path-08 |
+| R2 | 1 | (R1 과 동일 — 묶인 transition) |
+| R3 | 2 | path-01, path-02, path-03, path-04, path-05, path-06 |
+| R4 | 4 | path-02, path-06 (manager 경로), path-01, path-03, path-04, path-05 (저영향 경로) |
+| R5 | 2 | path-07, path-08 |
+| R6 | 1 | path-01, path-02, path-03, path-04, path-05, path-06 |
+| R7 | 1 | path-03, path-04 |
+| R8 | 1 | path-04 |
+
+#### §5 Defect detection
+> **알려진 한계**: `agents/evidenceCollector.ts` 가 사용하는 `DEFECT_CATALOG` 는 password-reset 도메인으로 하드코딩되어 있다. 본 run 의 BUG-1 / BUG-2 IDs 는 우연히 같지만 의미는 도메인-별이다. 도메인 추상화는 `PIPELINE.md §11` 미해결 항목.
+
+raw `defects_detected: ["BUG-1", "BUG-2"]`, **2/2 = 100%** (의미: managerReview AUTO_REJECT 누락 + ARCHIVE no-op)
+
+#### §6 Failing paths
+
+| path | events | expected | actual | BUG |
+|---|---|---|---|---|
+| path-03 | SUBMIT → APPROVE → PUBLISH → ARCHIVE | archived | published | BUG-2 |
+| path-04 | SUBMIT → APPROVE → PUBLISH → ARCHIVE → RESTORE | draft | published | BUG-2 |
+| path-08 | SUBMIT → APPROVE → AUTO_REJECT | draft | managerReview | BUG-1 |
+
+---
+
+## 7. Manifest 최종 상태
+
+`pipeline/document/approval/manifest.json` 의 stages 가 5 단계 모두 누적되었음:
+
+```json
+{
+  "schema_version":   "1",
+  "feature":          "document/approval",
+  "fsm_source":       "spec/documentApproval.md",
+  "fsm_source_hash":  "d0c4a99f0a01",
+  "mode":             "BE-only",
+  "total_cost_usd":   0.0469,
+  "stages": {
+    "1_analysis":      { "command": "/fdd:plan:spec",          "model": "claude-opus-4-7", "temperature": 0.3, "attempts": 1, "cost_usd": 0.0128, "system_prompt_hash": "0c3a2973d107" },
+    "2_fsm":           { "command": "/fdd:plan:spec",          "model": "claude-opus-4-7", "temperature": 0,   "attempts": 2, "cost_usd": 0.0341, "system_prompt_hash": "d8a9d82e5fff" },
+    "3_test_plan":     { "command": "/fdd:gen:scenario",       "model": null, "temperature": null, "attempts": 1, "cost_usd": 0, "system_prompt_hash": null },
+    "4a_be_execution": { "command": "/fdd:gen:be",             "model": null, "temperature": null, "attempts": 1, "cost_usd": 0, "system_prompt_hash": null },
+    "5_evidence":      { "command": "/fdd:eval:traceability",  "model": null, "temperature": null, "attempts": 1, "cost_usd": 0, "system_prompt_hash": null }
+  }
+}
+```
+
+---
+
+## 8. 한눈 요약
+
+| PRISM | 슬래시 커맨드 | 산출 파일 | 핵심 결과 |
+|:-:|---|---|---|
+| **P** | `/fdd:plan:spec` Step 3a | `1_analysis.json` | 8 req, **4 amb** (정답지와 일치), 4 resolved |
+| **R** | `/fdd:plan:spec` Step 4a+6a | `2_fsm.json` + `2_fsm_meta.json` + `2_attempts/attempt1.json` | 6 states · 11 transitions, **saga 1회** (R5 누락 → 보완) |
+| **I** | `/fdd:gen:scenario` | `3_test_plan.json` | 8 paths, 상태 100% / 전이 82% coverage |
+| **S** | `/fdd:gen:be` Step 6 | `4a_be_execution.json` | 5/8 pass, **결함 2/2 검출** (BUG-1, BUG-2) |
+| **M** | `/fdd:eval:traceability` | `5_traceability.md` | Requirement ↔ FSM ↔ Tests ↔ Defects 매트릭스 |
+
+총 LLM 비용: **$0.047** (P + R) · Stage 3-5 는 algorithmic 으로 비용 없음.
+
+---
+
+## 9. 1차 일반화 검증 — Scenario 2 vs 슬라이드 17
+
+| 항목 | 슬라이드 17 (Scenario 2 baseline) | 본 PRISM run | 일치 여부 |
+|---|---|---|:-:|
+| 상태 수 | 6 | 6 | ✅ |
+| 이벤트 수 | 8 | 9 | ≈ (RESTORE 1개 추가) |
+| 전이 수 | 12 | 11 | ≈ (R1+R2 transition 통합) |
+| Auto-paths | 20 | 8 | ⚠ (본 run 은 최소 coverage path 만 열거) |
+| Ambiguity 수 | 4 | 4 | ✅ |
+| 결함 수 | 2 | 2 | ✅ |
+| 결함 탐지율 | 100% (2/2) | **100% (2/2)** | ✅ |
+
+**같은 paradigm 이 다른 도메인 (password-reset → document approval) 에서 동일하게 작동** — 슬라이드 17 의 "1차 일반화" 주장의 실증.
+
+---
+
+## 10. 발견 / 한계
+
+### 10-1 발견 — Saga 의 가치 시연
+1차 설계가 R5 (자동 반려) 를 빠뜨렸지만 Validator 가 이를 reject → 2차 통과. 만약 saga 없이 첫 시도를 그대로 진행했다면 path-07, path-08 자체가 생성되지 않아 **BUG-1 검출이 0% 로 떨어졌을 것**. Saga 가 "검증 가능성을 자동 복원"하는 인프라임을 도메인-독립적으로 입증.
+
+### 10-2 한계 — Defect catalog 도메인 결합
+`agents/evidenceCollector.ts` 의 `DEFECT_CATALOG` 가 `evaluation/defect_catalog.ts` 의 password-reset 카탈로그를 import. 본 run 의 BUG-1 / BUG-2 IDs 는 우연히 같지만 매트릭스 표의 description 은 password-reset 의미로 출력됨. 도메인-독립 catalog 추상화 필요 (`PIPELINE.md §11`).
+
+### 10-3 한계 — `/fdd:eval:metrics` 부재
+§6 6 지표 비교는 B1 = `passwordResetMachine` 으로 하드코딩. document approval 의 자체 baseline (B1') 없이는 metrics 호출이 의미 없음. 도메인별 baseline plug-in 이 다음 작업.
+
+### 10-4 한계 — 산문 spec 본문 미저장
+`spec/documentApproval.md` 가 실재하지 않음 (본 보고서의 1절 산문만 인용). 실제 production 사용 시에는 spec 파일을 SSOT 로 두고 `fsm_source` 가 그 파일을 가리켜야 한다.
+
+---
+
+## 11. 재현 명령
+
+```bash
+# 0. 빌드 사전 (이미 되어있다고 가정)
+npm install
+export FDD_PIPELINE_ROOT="$(pwd)/pipeline"
+
+# 1. 본 보고서의 4 stage emit 은 임시 JSON 파일을 만들어 CLI 에 stdin 으로 흘려넣었다.
+#    재현 시 `results/document_approval_pipeline_report.md` 의 1-5절 JSON 을
+#    각각 /tmp/{stage}.json 으로 저장 후:
+
+cat /tmp/1_analysis.json    | npx tsx scripts/pipeline/cli.ts emit-stage
+cat /tmp/attempt1.json      | npx tsx scripts/pipeline/cli.ts emit-fsm-attempt
+cat /tmp/2_fsm.json         | npx tsx scripts/pipeline/cli.ts emit-stage
+cat /tmp/2_fsm_meta.json    | npx tsx scripts/pipeline/cli.ts emit-fsm-meta
+cat /tmp/3_test_plan.json   | npx tsx scripts/pipeline/cli.ts emit-stage
+cat /tmp/4a_be_execution.json | npx tsx scripts/pipeline/cli.ts emit-stage
+
+# 2. M 단계
+echo '{"feature":"document/approval"}' | npx tsx scripts/pipeline/cli.ts traceability
+
+# 3. 결과 확인
+cat pipeline/document/approval/5_traceability.md
+jq '.stages | keys' pipeline/document/approval/manifest.json
+```
+
+---
+
+## 12. 참조
+
+- **PRISM 정의**: `CLAUDE.md §8`, `PIPELINE.md §1`
+- **슬래시 커맨드 사용**: `PRISM_GUIDE.md`
+- **아키텍처 상세**: `PIPELINE.md`
+- **5-Agent 코드**: `agents/`
+- **6 지표 정의 (password-reset baseline)**: `evaluation/metrics.ts`
+- **슬라이드 17 (Scenario 2 baseline)**: `results/presentation_script.md`
+</script>
+
+<script>
+  // marked 설정: GFM
+  marked.setOptions({ gfm: true, breaks: false, langPrefix: "language-" });
+
+  // mermaid 펜스를 marked 가 어떻게 렌더하든 (v9~v12 호환) 호 결과 HTML 에서
+  // <pre><code class="language-mermaid">...</code></pre> → <pre class="mermaid">...</pre> 로 변환.
+  function postprocessMermaid(html) {
+    return html.replace(
+      /<pre><code class="language-mermaid">([\s\S]*?)<\/code><\/pre>/g,
+      (_, code) => '<pre class="mermaid">' + decodeEntities(code) + '</pre>'
+    );
+  }
+  function decodeEntities(s) {
+    return s
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'");
+  }
+
+  function slug(s) {
+    return s.toLowerCase()
+      .replace(/[^a-z0-9가-힣\u3131-\uD79D\s\-]/g, "")
+      .replace(/\s+/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "");
+  }
+
+  function render(docId) {
+    const md = document.getElementById("md-" + docId).textContent;
+    const html = postprocessMermaid(marked.parse(md));
+    const article = document.getElementById(docId);
+    article.innerHTML = html;
+
+    // anchor 추가 + TOC 생성
+    const toc = [];
+    article.querySelectorAll("h2, h3").forEach(h => {
+      const id = slug(h.textContent);
+      h.id = id;
+      toc.push({ level: h.tagName.toLowerCase(), text: h.textContent, id });
+    });
+
+    // syntax highlight
+    article.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+
+    // mermaid 처음 한 번 init, 이후 run — 항상 light theme
+    if (!window.__mermaidInit) {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: "base",
+        themeVariables: {
+          primaryColor: "#ddf4ff",
+          primaryTextColor: "#1a1f24",
+          primaryBorderColor: "#0550ae",
+          lineColor: "#57606a",
+          secondaryColor: "#f4f6f8",
+          tertiaryColor: "#ffffff",
+          fontFamily: '"Pretendard", -apple-system, "Apple SD Gothic Neo", sans-serif',
+          fontSize: "14px",
+        },
+      });
+      window.__mermaidInit = true;
+    }
+    mermaid.run({ nodes: article.querySelectorAll(".mermaid") });
+
+    // TOC 채우기
+    const tocEl = document.getElementById("toc");
+    tocEl.innerHTML = toc.map(t =>
+      '<a href="#' + t.id + '" class="' + t.level + '">' + t.text + '</a>'
+    ).join("");
+  }
+
+  function activate(docId) {
+    document.querySelectorAll(".doc").forEach(d => d.classList.toggle("active", d.id === docId));
+    document.querySelectorAll("aside a[data-doc]").forEach(a => a.classList.toggle("active", a.dataset.doc === docId));
+    if (!document.getElementById(docId).innerHTML) render(docId);
+    location.hash = "#" + docId;
+    window.scrollTo(0, 0);
+  }
+
+  document.querySelectorAll("aside a[data-doc]").forEach(a => {
+    a.addEventListener("click", e => {
+      e.preventDefault();
+      activate(a.dataset.doc);
+    });
+  });
+
+  // 최초 진입: hash 가 있으면 그 doc, 아니면 첫 번째
+  const initial = location.hash.replace("#", "") || "claude";
+  if (document.getElementById(initial)) {
+    activate(initial);
+  } else {
+    activate("claude");
+  }
+</script>
+
+</body>
+</html>

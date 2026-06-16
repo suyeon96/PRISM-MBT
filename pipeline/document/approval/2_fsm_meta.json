@@ -1,0 +1,70 @@
+{
+  "stories": [
+    {
+      "id": "story-1",
+      "actor": "Author",
+      "action": "draft 문서를 검토 요청한다"
+    },
+    {
+      "id": "story-2",
+      "actor": "Reviewer",
+      "action": "inReview 문서에 변경을 요청한다"
+    },
+    {
+      "id": "story-3",
+      "actor": "Reviewer",
+      "action": "저영향 문서를 승인한다"
+    },
+    {
+      "id": "story-4",
+      "actor": "Reviewer",
+      "action": "고영향 문서를 승인하여 manager 검토로 보낸다"
+    },
+    {
+      "id": "story-5",
+      "actor": "System",
+      "action": "검토 기한이 지난 문서를 자동 반려한다"
+    },
+    {
+      "id": "story-6",
+      "actor": "Manager",
+      "action": "managerReview 문서를 승인한다"
+    },
+    {
+      "id": "story-7",
+      "actor": "Manager",
+      "action": "managerReview 문서를 반려한다"
+    },
+    {
+      "id": "story-8",
+      "actor": "Author",
+      "action": "pendingPublish 문서를 게시한다"
+    },
+    {
+      "id": "story-9",
+      "actor": "Author",
+      "action": "published 문서를 archive 한다"
+    },
+    {
+      "id": "story-10",
+      "actor": "Author",
+      "action": "archived 문서를 복원한다"
+    }
+  ],
+  "api": [
+    "POST /api/documents/{id}/submit",
+    "POST /api/documents/{id}/approve",
+    "POST /api/documents/{id}/request-changes",
+    "POST /api/documents/{id}/manager-approve",
+    "POST /api/documents/{id}/manager-reject",
+    "POST /api/documents/{id}/publish",
+    "POST /api/documents/{id}/archive",
+    "POST /api/documents/{id}/restore"
+  ],
+  "actors": [
+    "Author",
+    "Reviewer",
+    "Manager",
+    "System(Scheduler)"
+  ]
+}

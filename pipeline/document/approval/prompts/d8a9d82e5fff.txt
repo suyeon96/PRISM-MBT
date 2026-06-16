@@ -1,0 +1,1 @@
+PRISM-R · FSMGenerator+Validator: SpecAnalysis → XState FSM. Validator: reachability + deadlock + guard fallback. Saga: reasons 피드백 1회.

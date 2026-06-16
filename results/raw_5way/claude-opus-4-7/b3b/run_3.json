@@ -1,0 +1,39 @@
+{
+  "cost": 0.21594,
+  "output": {
+    "reasoning": "Implement a pure reducer handling request/token/password/tick events with TTL expiry, fail counting with lockout, auto-unlock on tick, password policy validation, and R8 token refresh on new request.",
+    "sut_module_code": "export type Status = \"idle\" | \"requested\" | \"resetting\" | \"locked\" | \"done\";\n\nexport interface SUTState {\n  status: Status;\n  failCount: number;\n  tokenIssuedAt: number | null;\n  lockUntil: number | null;\n  storedPassword: string | null;\n}\n\nexport type SUTEvent =\n  | { type: \"REQUEST_RESET\"; now: number }\n  | { type: \"SUBMIT_TOKEN\"; token: \"valid\" | \"invalid\"; now: number }\n  | { type: \"SUBMIT_PASSWORD\"; password: string; now: number }\n  | { type: \"TICK\"; now: number };\n\nexport const POLICY = {\n  TOKEN_TTL_MS: 15 * 60 * 1000,\n  MAX_FAIL: 5,\n  LOCK_MS: 30 * 60 * 1000,\n};\n\nexport function initial(): SUTState {\n  return {\n    status: \"idle\",\n    failCount: 0,\n    tokenIssuedAt: null,\n    lockUntil: null,\n    storedPassword: null,\n  };\n}\n\nfunction isPasswordValid(pw: string): boolean {\n  if (typeof pw !== \"string\") return false;\n  if (pw.length < 8) return false;\n  let hasLower = false, hasUpper = false, hasDigit = false;\n  for (const ch of pw) {\n    if (ch >= \"a\" && ch <= \"z\") hasLower = true;\n    else if (ch >= \"A\" && ch <= \"Z\") hasUpper = true;\n    else if (ch >= \"0\" && ch <= \"9\") hasDigit = true;\n  }\n  return hasLower && hasUpper && hasDigit;\n}\n\nfunction maybeAutoUnlock(state: SUTState, now: number): SUTState {\n  if (state.status === \"locked\" && state.lockUntil !== null && now >= state.lockUntil) {\n    return {\n      ...state,\n      status: \"idle\",\n      failCount: 0,\n      lockUntil: null,\n      tokenIssuedAt: null,\n    };\n  }\n  return state;\n}\n\nexport function reduce(state: SUTState, event: SUTEvent): SUTState {\n  // Auto-unlock on any event with a `now`\n  let s = maybeAutoUnlock(state, event.now);\n\n  switch (event.type) {\n    case \"REQUEST_RESET\": {\n      if (s.status === \"locked\") {\n        return s; // Cannot request while locked\n      }\n      // R1 + R8: issue new token, invalidate previous\n      return {\n        ...s,\n        status: \"requested\",\n        tokenIssuedAt: event.now,\n        storedPassword: s.storedPassword,\n        // Keep failCount across refreshes within same session? Reset on new request.\n        failCount: 0,\n      };\n    }\n\n    case \"SUBMIT_TOKEN\": {\n      if (s.status === \"locked\" || s.status === \"done\" || s.status === \"idle\") {\n        return s;\n      }\n      if (s.status !== \"requested\") {\n        return s;\n      }\n      // Check expiry (R2)\n      if (s.tokenIssuedAt === null || event.now - s.tokenIssuedAt > POLICY.TOKEN_TTL_MS) {\n        // Expired token treated as invalid attempt\n        const newFail = s.failCount + 1;\n        if (newFail >= POLICY.MAX_FAIL) {\n          return {\n            ...s,\n            status: \"locked\",\n            failCount: newFail,\n            lockUntil: event.now + POLICY.LOCK_MS,\n            tokenIssuedAt: null,\n          };\n        }\n        return {\n          ...s,\n          status: \"requested\",\n          failCount: newFail,\n          tokenIssuedAt: null, // expired token removed\n        };\n      }\n\n      if (event.token === \"valid\") {\n        // R3: proceed to password entry\n        return {\n          ...s,\n          status: \"resetting\",\n          failCount: 0,\n        };\n      } else {\n        // R4: invalid token attempt\n        const newFail = s.failCount + 1;\n        if (newFail >= POLICY.MAX_FAIL) {\n          return {\n            ...s,\n            status: \"locked\",\n            failCount: newFail,\n            lockUntil: event.now + POLICY.LOCK_MS,\n            tokenIssuedAt: null,\n          };\n        }\n        return {\n          ...s,\n          failCount: newFail,\n        };\n      }\n    }\n\n    case \"SUBMIT_PASSWORD\": {\n      if (s.status !== \"resetting\") {\n        return s;\n      }\n      if (!isPasswordValid(event.password)) {\n        // R6: reject, stay in resetting\n        return s;\n      }\n      // R7: store password, mark done, invalidate token\n      return {\n        ...s,\n        status: \"done\",\n        storedPassword: event.password,\n        tokenIssuedAt: null,\n        failCount: 0,\n        lockUntil: null,\n      };\n    }\n\n    case \"TICK\": {\n      // Auto-unlock already applied. Also handle token expiry passively.\n      if (s.status === \"requested\" && s.tokenIssuedAt !== null && event.now - s.tokenIssuedAt > POLICY.TOKEN_TTL_MS) {\n        return {\n          ...s,\n          tokenIssuedAt: null,\n        };\n      }\n      return s;\n    }\n\n    default:\n      return s;\n  }\n}\n",
+    "ambiguities": [
+      {
+        "requirement_id": "R2",
+        "phrase": "일정 시간이 지나면 만료된다",
+        "kind": "missing-threshold",
+        "question": "What is the exact token TTL? Assumed 15 minutes per POLICY."
+      },
+      {
+        "requirement_id": "R4",
+        "phrase": "여러 번 잘못 입력하면",
+        "kind": "missing-threshold",
+        "question": "How many failed attempts trigger a lock? Assumed 5."
+      },
+      {
+        "requirement_id": "R5",
+        "phrase": "얼마 후 다시 시도할 수 있다",
+        "kind": "missing-threshold",
+        "question": "How long is the lockout? Assumed 30 minutes, auto-released on next event after lockUntil."
+      },
+      {
+        "requirement_id": "R6",
+        "phrase": "충분히 안전해야",
+        "kind": "underspecified-policy",
+        "question": "What is the password policy? Assumed >=8 chars with upper, lower, and digit."
+      },
+      {
+        "requirement_id": "R8",
+        "phrase": "이전 토큰은 무효화된다",
+        "kind": "side-effect-scope",
+        "question": "Does a new REQUEST_RESET also reset the fail counter? Assumed yes."
+      }
+    ]
+  }
+}

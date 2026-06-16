@@ -1,0 +1,47 @@
+{
+  "_comment": "ambiguity 정답지. B2/B3 평가용. requirement_id와 키워드는 LLM에게 노출되지 않는다.",
+  "ambiguities": [
+    {
+      "id": "AMB-1",
+      "requirement_id": "R2",
+      "phrase": "일정 시간이 지나면 만료된다",
+      "kind": "missing_quantification",
+      "question": "만료까지의 정확한 시간(예: 15분)?"
+    },
+    {
+      "id": "AMB-2",
+      "requirement_id": "R4",
+      "phrase": "여러 번 잘못 입력하면",
+      "kind": "missing_quantification",
+      "question": "허용 실패 횟수(예: 5회)?"
+    },
+    {
+      "id": "AMB-3",
+      "requirement_id": "R5",
+      "phrase": "얼마 후 다시 시도할 수 있다",
+      "kind": "missing_quantification",
+      "question": "잠금 지속 시간(예: 30분)?"
+    },
+    {
+      "id": "AMB-4",
+      "requirement_id": "R6",
+      "phrase": "충분히 안전해야 한다",
+      "kind": "underspecified_criteria",
+      "question": "비밀번호 정책의 구체적 규칙(길이, 문자종류, 금칙어 등)?"
+    },
+    {
+      "id": "AMB-5",
+      "requirement_id": "R1",
+      "phrase": "존재하지 않는 이메일에 대한 처리 미기재",
+      "kind": "missing_case",
+      "question": "이메일이 시스템에 없을 때 동작? (조용히 성공 응답 / 명시적 에러)"
+    },
+    {
+      "id": "AMB-6",
+      "requirement_id": "R8",
+      "phrase": "이전 토큰은 무효화된다",
+      "kind": "missing_case",
+      "question": "이미 비밀번호 입력 단계에 있을 때 새 요청이 오면, 진행 중 흐름도 즉시 종료되는가?"
+    }
+  ]
+}

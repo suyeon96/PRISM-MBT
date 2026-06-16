@@ -1,0 +1,140 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "사용자가 자신의 이메일로 비밀번호 재설정을 요청하면, 시스템은 1회용 재설정 토큰을 생성하여 이메일로 전달한다."
+    },
+    {
+      "id": "R2",
+      "text": "재설정 토큰은 일정 시간이 지나면 만료된다. 만료된 토큰은 사용할 수 없다."
+    },
+    {
+      "id": "R3",
+      "text": "사용자는 전달받은 토큰을 입력하여 본인 확인을 한다. 토큰이 올바르면 새 비밀번호를 입력하는 단계로 진행한다."
+    },
+    {
+      "id": "R4",
+      "text": "토큰을 여러 번 잘못 입력하면 계정을 잠근다."
+    },
+    {
+      "id": "R5",
+      "text": "잠긴 계정은 얼마 후 다시 시도할 수 있다."
+    },
+    {
+      "id": "R6",
+      "text": "새 비밀번호는 충분히 안전해야 한다. 정책에 맞지 않으면 거부한다."
+    },
+    {
+      "id": "R7",
+      "text": "새 비밀번호가 정책을 통과하면 저장하고, 사용자에게 완료를 알린다. 이후 같은 토큰은 재사용할 수 없다."
+    },
+    {
+      "id": "R8",
+      "text": "사용자가 재설정을 진행 중일 때 새로운 재설정 요청이 들어오면, 이전 토큰은 무효화된다."
+    }
+  ],
+  "ambiguities": [
+    {
+      "requirement_id": "R1",
+      "phrase": "자신의 이메일",
+      "kind": "missing_case",
+      "question": "존재하지 않는 이메일 또는 미가입 이메일로 요청이 들어왔을 때 시스템 동작이 명시되지 않음. 거부할지, 사용자 열거 방지를 위해 동일한 성공 응답을 줄지 결정 필요."
+    },
+    {
+      "requirement_id": "R1",
+      "phrase": "1회용 재설정 토큰을 생성",
+      "kind": "underspecified_criteria",
+      "question": "토큰 생성 시 동일 사용자에 대해 기존 미사용 토큰이 있을 경우 처리 방식이 R8과 별개로 동일 요청 반복 시(중복 요청 rate limit 등) 명시되지 않음."
+    },
+    {
+      "requirement_id": "R2",
+      "phrase": "일정 시간이 지나면 만료",
+      "kind": "missing_quantification",
+      "question": "토큰의 TTL(만료까지의 시간)이 정량적으로 지정되지 않음. 몇 분/시간인가?"
+    },
+    {
+      "requirement_id": "R3",
+      "phrase": "토큰을 입력하여 본인 확인",
+      "kind": "missing_case",
+      "question": "이미 만료되었거나 무효화된 토큰을 입력했을 때 잘못된 토큰과 동일하게 처리되는지, 별도 메시지/플로우인지 명시되지 않음."
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "여러 번",
+      "kind": "missing_quantification",
+      "question": "허용되는 최대 시도 횟수(N)가 명시되지 않음. 또한 카운터의 범위(이 세션, 이 토큰, 이 계정 전체)도 불명확."
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "계정을 잠근다",
+      "kind": "underspecified_criteria",
+      "question": "잠금의 범위가 비밀번호 재설정 플로우만인지, 로그인을 포함한 계정 전체인지 명시되지 않음."
+    },
+    {
+      "requirement_id": "R5",
+      "phrase": "얼마 후",
+      "kind": "missing_quantification",
+      "question": "잠금 해제까지의 대기 시간이 정량적으로 명시되지 않음. 또한 자동 해제인지 관리자/사용자 액션이 필요한지 불명확."
+    },
+    {
+      "requirement_id": "R6",
+      "phrase": "충분히 안전해야",
+      "kind": "underspecified_criteria",
+      "question": "비밀번호 정책의 구체적 기준(최소 길이, 문자 종류, 사전 단어 금지 등)이 명시되지 않음."
+    },
+    {
+      "requirement_id": "R7",
+      "phrase": "사용자에게 완료를 알린다",
+      "kind": "underspecified_criteria",
+      "question": "완료 알림 채널(화면, 이메일 등) 및 기존 세션 무효화 여부가 명시되지 않음."
+    },
+    {
+      "requirement_id": "R8",
+      "phrase": "재설정을 진행 중",
+      "kind": "underspecified_criteria",
+      "question": "'진행 중'의 정의가 불명확함. 토큰 발급 후 미사용 상태인지, 토큰 검증 완료 후 비밀번호 입력 단계까지 포함인지 명시 필요."
+    }
+  ],
+  "resolved_assumptions": [
+    {
+      "ambiguity_id": "AMB-R1-existence",
+      "assumption": "미가입 이메일에 대해서도 사용자 열거 방지를 위해 동일한 '메일을 발송했습니다' 응답을 반환하고, 실제로는 메일을 보내지 않는다."
+    },
+    {
+      "ambiguity_id": "AMB-R1-duplicate",
+      "assumption": "동일 이메일에 대한 재설정 요청은 60초당 1회로 제한한다(rate limit). 초과 시 안전한 동일 응답을 반환한다."
+    },
+    {
+      "ambiguity_id": "AMB-R2-ttl",
+      "assumption": "토큰 TTL = 15분."
+    },
+    {
+      "ambiguity_id": "AMB-R3-expired",
+      "assumption": "만료/무효화된 토큰 입력은 '유효하지 않은 토큰'으로 일괄 처리하며, 실패 횟수 카운트에 포함되지 않는다."
+    },
+    {
+      "ambiguity_id": "AMB-R4-count",
+      "assumption": "동일 토큰(또는 동일 재설정 세션)에 대해 최대 5회 잘못 입력 시 계정을 잠근다."
+    },
+    {
+      "ambiguity_id": "AMB-R4-scope",
+      "assumption": "잠금 범위는 비밀번호 재설정 플로우에 한정한다(로그인은 별도 정책)."
+    },
+    {
+      "ambiguity_id": "AMB-R5-unlock",
+      "assumption": "잠금 후 30분이 경과하면 자동 해제되어 재시도할 수 있다."
+    },
+    {
+      "ambiguity_id": "AMB-R6-policy",
+      "assumption": "비밀번호 정책: 최소 10자, 대문자/소문자/숫자/특수문자 중 최소 3종 포함, 이전 비밀번호와 동일 금지."
+    },
+    {
+      "ambiguity_id": "AMB-R7-notify",
+      "assumption": "완료 알림은 화면 및 이메일 양쪽으로 전송하며, 기존 로그인 세션은 모두 무효화한다."
+    },
+    {
+      "ambiguity_id": "AMB-R8-inprogress",
+      "assumption": "'진행 중'은 발급되어 아직 사용/만료되지 않은 모든 토큰을 의미하며, 새 요청 시 이전의 모든 미완료 토큰을 무효화한다."
+    }
+  ]
+}

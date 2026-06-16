@@ -1,0 +1,141 @@
+{
+  "fsm": {
+    "states": [
+      "idle",
+      "tokenIssued",
+      "tokenVerified",
+      "locked",
+      "completed"
+    ],
+    "events": [
+      "REQUEST_RESET",
+      "SUBMIT_TOKEN_VALID",
+      "SUBMIT_TOKEN_INVALID",
+      "TOKEN_EXPIRED",
+      "NEW_REQUEST_DURING_RESET",
+      "SUBMIT_PASSWORD_WEAK",
+      "SUBMIT_PASSWORD_STRONG",
+      "LOCKOUT_TIMEOUT"
+    ],
+    "initial": "idle",
+    "finals": [
+      "completed"
+    ],
+    "transitions": [
+      {
+        "from": "idle",
+        "event": "REQUEST_RESET",
+        "to": "tokenIssued",
+        "guard": null,
+        "satisfies_requirements": [
+          "R1"
+        ]
+      },
+      {
+        "from": "tokenIssued",
+        "event": "NEW_REQUEST_DURING_RESET",
+        "to": "tokenIssued",
+        "guard": "invalidate previous tokens",
+        "satisfies_requirements": [
+          "R8",
+          "R1"
+        ]
+      },
+      {
+        "from": "tokenIssued",
+        "event": "TOKEN_EXPIRED",
+        "to": "idle",
+        "guard": "ttl > 15min",
+        "satisfies_requirements": [
+          "R2"
+        ]
+      },
+      {
+        "from": "tokenIssued",
+        "event": "SUBMIT_TOKEN_INVALID",
+        "to": "tokenIssued",
+        "guard": "failCount < 5 and token not expired/invalidated",
+        "satisfies_requirements": [
+          "R3",
+          "R4"
+        ]
+      },
+      {
+        "from": "tokenIssued",
+        "event": "SUBMIT_TOKEN_INVALID",
+        "to": "locked",
+        "guard": "failCount >= 5",
+        "satisfies_requirements": [
+          "R4"
+        ]
+      },
+      {
+        "from": "tokenIssued",
+        "event": "SUBMIT_TOKEN_VALID",
+        "to": "tokenVerified",
+        "guard": "token matches and not expired",
+        "satisfies_requirements": [
+          "R3"
+        ]
+      },
+      {
+        "from": "tokenVerified",
+        "event": "NEW_REQUEST_DURING_RESET",
+        "to": "tokenIssued",
+        "guard": "invalidate previous tokens",
+        "satisfies_requirements": [
+          "R8",
+          "R1"
+        ]
+      },
+      {
+        "from": "tokenVerified",
+        "event": "TOKEN_EXPIRED",
+        "to": "idle",
+        "guard": "session ttl exceeded",
+        "satisfies_requirements": [
+          "R2"
+        ]
+      },
+      {
+        "from": "tokenVerified",
+        "event": "SUBMIT_PASSWORD_WEAK",
+        "to": "tokenVerified",
+        "guard": "policy not satisfied",
+        "satisfies_requirements": [
+          "R6"
+        ]
+      },
+      {
+        "from": "tokenVerified",
+        "event": "SUBMIT_PASSWORD_STRONG",
+        "to": "completed",
+        "guard": "policy satisfied; invalidate token",
+        "satisfies_requirements": [
+          "R6",
+          "R7"
+        ]
+      },
+      {
+        "from": "locked",
+        "event": "LOCKOUT_TIMEOUT",
+        "to": "idle",
+        "guard": "30min elapsed",
+        "satisfies_requirements": [
+          "R5"
+        ]
+      },
+      {
+        "from": "locked",
+        "event": "REQUEST_RESET",
+        "to": "locked",
+        "guard": "still locked",
+        "satisfies_requirements": [
+          "R4",
+          "R5"
+        ]
+      }
+    ]
+  },
+  "reasons": []
+}

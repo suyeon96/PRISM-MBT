@@ -1,0 +1,222 @@
+{
+  "paths": [
+    {
+      "id": "T1",
+      "events": [
+        "REQUEST_RESET"
+      ],
+      "expected_final_state": "tokenIssued",
+      "rationale": "covers transition (idle -- REQUEST_RESET --> tokenIssued)"
+    },
+    {
+      "id": "T2",
+      "events": [
+        "REQUEST_RESET",
+        "REQUEST_RESET"
+      ],
+      "expected_final_state": "tokenIssued",
+      "rationale": "covers transition (tokenIssued -- REQUEST_RESET --> tokenIssued)"
+    },
+    {
+      "id": "T3",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_EXPIRED"
+      ],
+      "expected_final_state": "idle",
+      "rationale": "covers transition (tokenIssued -- TOKEN_EXPIRED --> idle)"
+    },
+    {
+      "id": "T4",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SUBMIT_VALID"
+      ],
+      "expected_final_state": "verifyingToken",
+      "rationale": "covers transition (tokenIssued -- TOKEN_SUBMIT_VALID --> verifyingToken)"
+    },
+    {
+      "id": "T5",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SUBMIT_INVALID"
+      ],
+      "expected_final_state": "tokenIssued",
+      "rationale": "covers transition (tokenIssued -- TOKEN_SUBMIT_INVALID --> tokenIssued)"
+    },
+    {
+      "id": "T6",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SUBMIT_INVALID"
+      ],
+      "expected_final_state": "locked",
+      "rationale": "covers transition (tokenIssued -- TOKEN_SUBMIT_INVALID --> locked)"
+    },
+    {
+      "id": "T7",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SUBMIT_VALID",
+        "TOKEN_EXPIRED"
+      ],
+      "expected_final_state": "idle",
+      "rationale": "covers transition (verifyingToken -- TOKEN_EXPIRED --> idle)"
+    },
+    {
+      "id": "T8",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SUBMIT_VALID",
+        "NEW_PASSWORD_SUBMIT_STRONG"
+      ],
+      "expected_final_state": "passwordAccepted",
+      "rationale": "covers transition (verifyingToken -- NEW_PASSWORD_SUBMIT_STRONG --> passwordAccepted)"
+    },
+    {
+      "id": "T9",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SUBMIT_VALID",
+        "NEW_PASSWORD_SUBMIT_WEAK"
+      ],
+      "expected_final_state": "awaitingNewPassword",
+      "rationale": "covers transition (verifyingToken -- NEW_PASSWORD_SUBMIT_WEAK --> awaitingNewPassword)"
+    },
+    {
+      "id": "T10",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SUBMIT_VALID",
+        "REQUEST_RESET"
+      ],
+      "expected_final_state": "tokenIssued",
+      "rationale": "covers transition (verifyingToken -- REQUEST_RESET --> tokenIssued)"
+    },
+    {
+      "id": "T11",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SUBMIT_VALID",
+        "NEW_PASSWORD_SUBMIT_WEAK",
+        "NEW_PASSWORD_SUBMIT_STRONG"
+      ],
+      "expected_final_state": "passwordAccepted",
+      "rationale": "covers transition (awaitingNewPassword -- NEW_PASSWORD_SUBMIT_STRONG --> passwordAccepted)"
+    },
+    {
+      "id": "T12",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SUBMIT_VALID",
+        "NEW_PASSWORD_SUBMIT_WEAK",
+        "NEW_PASSWORD_SUBMIT_WEAK"
+      ],
+      "expected_final_state": "awaitingNewPassword",
+      "rationale": "covers transition (awaitingNewPassword -- NEW_PASSWORD_SUBMIT_WEAK --> awaitingNewPassword)"
+    },
+    {
+      "id": "T13",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SUBMIT_VALID",
+        "NEW_PASSWORD_SUBMIT_WEAK",
+        "TOKEN_EXPIRED"
+      ],
+      "expected_final_state": "idle",
+      "rationale": "covers transition (awaitingNewPassword -- TOKEN_EXPIRED --> idle)"
+    },
+    {
+      "id": "T14",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SUBMIT_VALID",
+        "NEW_PASSWORD_SUBMIT_WEAK",
+        "REQUEST_RESET"
+      ],
+      "expected_final_state": "tokenIssued",
+      "rationale": "covers transition (awaitingNewPassword -- REQUEST_RESET --> tokenIssued)"
+    },
+    {
+      "id": "T15",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SUBMIT_VALID",
+        "NEW_PASSWORD_SUBMIT_STRONG",
+        "REUSE_TOKEN_ATTEMPT"
+      ],
+      "expected_final_state": "completed",
+      "rationale": "covers transition (passwordAccepted -- REUSE_TOKEN_ATTEMPT --> completed)"
+    },
+    {
+      "id": "T16",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SUBMIT_VALID",
+        "NEW_PASSWORD_SUBMIT_STRONG",
+        "TOKEN_SUBMIT_VALID"
+      ],
+      "expected_final_state": "completed",
+      "rationale": "covers transition (passwordAccepted -- TOKEN_SUBMIT_VALID --> completed)"
+    },
+    {
+      "id": "T17",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SUBMIT_INVALID",
+        "LOCKOUT_TIMEOUT"
+      ],
+      "expected_final_state": "idle",
+      "rationale": "covers transition (locked -- LOCKOUT_TIMEOUT --> idle)"
+    },
+    {
+      "id": "T18",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SUBMIT_INVALID",
+        "TOKEN_SUBMIT_INVALID"
+      ],
+      "expected_final_state": "locked",
+      "rationale": "covers transition (locked -- TOKEN_SUBMIT_INVALID --> locked)"
+    },
+    {
+      "id": "T19",
+      "events": [
+        "REQUEST_RESET",
+        "TOKEN_SUBMIT_INVALID",
+        "REQUEST_RESET"
+      ],
+      "expected_final_state": "locked",
+      "rationale": "covers transition (locked -- REQUEST_RESET --> locked)"
+    }
+  ],
+  "coverage_summary": {
+    "states_covered": [
+      "idle",
+      "tokenIssued",
+      "verifyingToken",
+      "passwordAccepted",
+      "awaitingNewPassword",
+      "completed"
+    ],
+    "transitions_covered": [
+      "idle -- REQUEST_RESET --> tokenIssued",
+      "tokenIssued -- REQUEST_RESET --> tokenIssued",
+      "tokenIssued -- TOKEN_EXPIRED --> idle",
+      "tokenIssued -- TOKEN_SUBMIT_VALID --> verifyingToken",
+      "tokenIssued -- TOKEN_SUBMIT_INVALID --> tokenIssued",
+      "verifyingToken -- TOKEN_EXPIRED --> idle",
+      "verifyingToken -- NEW_PASSWORD_SUBMIT_STRONG --> passwordAccepted",
+      "verifyingToken -- NEW_PASSWORD_SUBMIT_WEAK --> awaitingNewPassword",
+      "verifyingToken -- REQUEST_RESET --> tokenIssued",
+      "awaitingNewPassword -- NEW_PASSWORD_SUBMIT_STRONG --> passwordAccepted",
+      "awaitingNewPassword -- NEW_PASSWORD_SUBMIT_WEAK --> awaitingNewPassword",
+      "awaitingNewPassword -- TOKEN_EXPIRED --> idle",
+      "awaitingNewPassword -- REQUEST_RESET --> tokenIssued",
+      "passwordAccepted -- REUSE_TOKEN_ATTEMPT --> completed",
+      "passwordAccepted -- TOKEN_SUBMIT_VALID --> completed"
+    ],
+    "transitions_total": 19,
+    "coverage_ratio": 0.7894736842105263
+  }
+}

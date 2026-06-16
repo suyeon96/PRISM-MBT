@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "packageManager": "npm",
+  "reporters": ["json", "clear-text", "progress"],
+  "testRunner": "vitest",
+  "testRunner_comment": "Vitest 사용. Stryker 가 mutant 를 주입하고 vitest 로 kill 여부 측정.",
+  "coverageAnalysis": "perTest",
+  "mutate": [
+    "sut/passwordReset_clean.ts"
+  ],
+  "mutate_comment": "SUT 만 mutate. baseline test 가 mutant 를 얼마나 잡는가 측정.",
+  "vitest": {
+    "configFile": "vitest.config.mutation.ts"
+  },
+  "thresholds": { "high": 0, "low": 0, "break": 0 },
+  "jsonReporter": { "fileName": "results/stryker-report.json" }
+}

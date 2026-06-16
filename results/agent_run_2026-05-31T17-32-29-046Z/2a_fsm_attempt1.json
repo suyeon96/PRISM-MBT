@@ -1,0 +1,148 @@
+{
+  "fsm": {
+    "states": [
+      "idle",
+      "tokenIssued",
+      "tokenVerified",
+      "passwordUpdated",
+      "accountLocked"
+    ],
+    "events": [
+      "REQUEST_RESET",
+      "SUBMIT_TOKEN",
+      "TOKEN_EXPIRES",
+      "SUBMIT_PASSWORD",
+      "LOCKOUT_TIMEOUT"
+    ],
+    "initial": "idle",
+    "finals": [
+      "passwordUpdated"
+    ],
+    "transitions": [
+      {
+        "from": "idle",
+        "event": "REQUEST_RESET",
+        "to": "tokenIssued",
+        "guard": "validEmail",
+        "satisfies_requirements": [
+          "R1"
+        ]
+      },
+      {
+        "from": "tokenIssued",
+        "event": "REQUEST_RESET",
+        "to": "tokenIssued",
+        "guard": "newRequestInvalidatesPreviousToken",
+        "satisfies_requirements": [
+          "R8",
+          "R1"
+        ]
+      },
+      {
+        "from": "tokenIssued",
+        "event": "TOKEN_EXPIRES",
+        "to": "idle",
+        "guard": "tokenLifetimeExceeded",
+        "satisfies_requirements": [
+          "R2"
+        ]
+      },
+      {
+        "from": "tokenIssued",
+        "event": "SUBMIT_TOKEN",
+        "to": "tokenVerified",
+        "guard": "tokenMatchesAndNotExpired",
+        "satisfies_requirements": [
+          "R3"
+        ]
+      },
+      {
+        "from": "tokenIssued",
+        "event": "SUBMIT_TOKEN",
+        "to": "tokenIssued",
+        "guard": "tokenInvalidAndAttemptsBelowLimit",
+        "satisfies_requirements": [
+          "R3",
+          "R4"
+        ]
+      },
+      {
+        "from": "tokenIssued",
+        "event": "SUBMIT_TOKEN",
+        "to": "accountLocked",
+        "guard": "tokenInvalidAndAttemptsAtLimit",
+        "satisfies_requirements": [
+          "R4"
+        ]
+      },
+      {
+        "from": "tokenIssued",
+        "event": "SUBMIT_TOKEN",
+        "to": "idle",
+        "guard": "tokenExpired",
+        "satisfies_requirements": [
+          "R2"
+        ]
+      },
+      {
+        "from": "tokenVerified",
+        "event": "REQUEST_RESET",
+        "to": "tokenIssued",
+        "guard": "newRequestInvalidatesPreviousToken",
+        "satisfies_requirements": [
+          "R8"
+        ]
+      },
+      {
+        "from": "tokenVerified",
+        "event": "TOKEN_EXPIRES",
+        "to": "idle",
+        "guard": "tokenLifetimeExceeded",
+        "satisfies_requirements": [
+          "R2"
+        ]
+      },
+      {
+        "from": "tokenVerified",
+        "event": "SUBMIT_PASSWORD",
+        "to": "passwordUpdated",
+        "guard": "passwordMeetsPolicy",
+        "satisfies_requirements": [
+          "R6",
+          "R7"
+        ]
+      },
+      {
+        "from": "tokenVerified",
+        "event": "SUBMIT_PASSWORD",
+        "to": "tokenVerified",
+        "guard": "passwordViolatesPolicy",
+        "satisfies_requirements": [
+          "R6"
+        ]
+      },
+      {
+        "from": "accountLocked",
+        "event": "LOCKOUT_TIMEOUT",
+        "to": "idle",
+        "guard": "lockoutPeriodElapsed",
+        "satisfies_requirements": [
+          "R5"
+        ]
+      },
+      {
+        "from": "accountLocked",
+        "event": "REQUEST_RESET",
+        "to": "accountLocked",
+        "guard": "stillLocked",
+        "satisfies_requirements": [
+          "R4",
+          "R5"
+        ]
+      }
+    ]
+  },
+  "reasons": [
+    "[simulated] state \"orphan\" is unreachable from initial"
+  ]
+}

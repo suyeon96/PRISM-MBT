@@ -1,0 +1,279 @@
+{
+  "cost": 0.292425,
+  "output": {
+    "test_paths": [
+      {
+        "id": "T1",
+        "events": [
+          "REQUEST_RESET",
+          "RECEIVE_TOKEN_EMAIL",
+          "SUBMIT_TOKEN_VALID",
+          "SUBMIT_NEW_PASSWORD_VALID",
+          "NOTIFY_COMPLETE"
+        ],
+        "expected_final_state": "done",
+        "rationale": "Happy path: request, validate token, set compliant password, completion notification (R1, R3, R6, R7)."
+      },
+      {
+        "id": "T2",
+        "events": [
+          "REQUEST_RESET",
+          "RECEIVE_TOKEN_EMAIL",
+          "TOKEN_EXPIRES",
+          "SUBMIT_TOKEN_EXPIRED"
+        ],
+        "expected_final_state": "token_rejected_expired",
+        "rationale": "Expired token cannot be used (R2)."
+      },
+      {
+        "id": "T3",
+        "events": [
+          "REQUEST_RESET",
+          "RECEIVE_TOKEN_EMAIL",
+          "SUBMIT_TOKEN_INVALID"
+        ],
+        "expected_final_state": "token_rejected_invalid",
+        "rationale": "Single wrong token entry below lockout threshold (R3, R4)."
+      },
+      {
+        "id": "T4",
+        "events": [
+          "REQUEST_RESET",
+          "RECEIVE_TOKEN_EMAIL",
+          "SUBMIT_TOKEN_INVALID",
+          "SUBMIT_TOKEN_INVALID",
+          "SUBMIT_TOKEN_INVALID",
+          "ACCOUNT_LOCKED"
+        ],
+        "expected_final_state": "account_locked",
+        "rationale": "Repeated wrong token submissions trigger lockout (R4). Exact count is ambiguous."
+      },
+      {
+        "id": "T5",
+        "events": [
+          "REQUEST_RESET",
+          "RECEIVE_TOKEN_EMAIL",
+          "SUBMIT_TOKEN_INVALID",
+          "SUBMIT_TOKEN_INVALID",
+          "SUBMIT_TOKEN_INVALID",
+          "ACCOUNT_LOCKED",
+          "WAIT_LOCK_PERIOD",
+          "LOCK_EXPIRES",
+          "REQUEST_RESET",
+          "RECEIVE_TOKEN_EMAIL",
+          "SUBMIT_TOKEN_VALID",
+          "SUBMIT_NEW_PASSWORD_VALID",
+          "NOTIFY_COMPLETE"
+        ],
+        "expected_final_state": "done",
+        "rationale": "Lockout auto-expires and user successfully retries (R5)."
+      },
+      {
+        "id": "T6",
+        "events": [
+          "REQUEST_RESET",
+          "RECEIVE_TOKEN_EMAIL",
+          "SUBMIT_TOKEN_INVALID",
+          "SUBMIT_TOKEN_INVALID",
+          "SUBMIT_TOKEN_INVALID",
+          "ACCOUNT_LOCKED",
+          "SUBMIT_TOKEN_VALID_WHILE_LOCKED"
+        ],
+        "expected_final_state": "rejected_account_locked",
+        "rationale": "Even a correct token must be rejected while account is locked (R4, R5)."
+      },
+      {
+        "id": "T7",
+        "events": [
+          "REQUEST_RESET",
+          "RECEIVE_TOKEN_EMAIL",
+          "SUBMIT_TOKEN_VALID",
+          "SUBMIT_NEW_PASSWORD_WEAK"
+        ],
+        "expected_final_state": "password_policy_rejected",
+        "rationale": "Weak password rejected per policy (R6)."
+      },
+      {
+        "id": "T8",
+        "events": [
+          "REQUEST_RESET",
+          "RECEIVE_TOKEN_EMAIL",
+          "SUBMIT_TOKEN_VALID",
+          "SUBMIT_NEW_PASSWORD_WEAK",
+          "SUBMIT_NEW_PASSWORD_VALID",
+          "NOTIFY_COMPLETE"
+        ],
+        "expected_final_state": "done",
+        "rationale": "User retries with policy-compliant password after rejection (R6, R7)."
+      },
+      {
+        "id": "T9",
+        "events": [
+          "REQUEST_RESET",
+          "RECEIVE_TOKEN_EMAIL",
+          "SUBMIT_TOKEN_VALID",
+          "SUBMIT_NEW_PASSWORD_VALID",
+          "NOTIFY_COMPLETE",
+          "SUBMIT_TOKEN_VALID_REUSE"
+        ],
+        "expected_final_state": "token_rejected_already_used",
+        "rationale": "Token cannot be reused after successful reset (R7)."
+      },
+      {
+        "id": "T10",
+        "events": [
+          "REQUEST_RESET",
+          "RECEIVE_TOKEN_EMAIL",
+          "REQUEST_RESET",
+          "RECEIVE_NEW_TOKEN_EMAIL",
+          "SUBMIT_OLD_TOKEN"
+        ],
+        "expected_final_state": "token_rejected_invalidated",
+        "rationale": "Old token invalidated when new reset is requested (R8)."
+      },
+      {
+        "id": "T11",
+        "events": [
+          "REQUEST_RESET",
+          "RECEIVE_TOKEN_EMAIL",
+          "REQUEST_RESET",
+          "RECEIVE_NEW_TOKEN_EMAIL",
+          "SUBMIT_NEW_TOKEN_VALID",
+          "SUBMIT_NEW_PASSWORD_VALID",
+          "NOTIFY_COMPLETE"
+        ],
+        "expected_final_state": "done",
+        "rationale": "Latest token works after concurrent re-request (R8)."
+      },
+      {
+        "id": "T12",
+        "events": [
+          "REQUEST_RESET",
+          "RECEIVE_TOKEN_EMAIL",
+          "SUBMIT_TOKEN_VALID",
+          "REQUEST_RESET",
+          "RECEIVE_NEW_TOKEN_EMAIL",
+          "SUBMIT_NEW_PASSWORD_VALID_USING_OLD_SESSION"
+        ],
+        "expected_final_state": "rejected_session_invalidated",
+        "rationale": "Refresh-during-reset: in-progress session invalidated by new reset request (R8)."
+      },
+      {
+        "id": "T13",
+        "events": [
+          "REQUEST_RESET",
+          "RECEIVE_TOKEN_EMAIL",
+          "TOKEN_EXPIRES",
+          "REQUEST_RESET",
+          "RECEIVE_NEW_TOKEN_EMAIL",
+          "SUBMIT_NEW_TOKEN_VALID",
+          "SUBMIT_NEW_PASSWORD_VALID",
+          "NOTIFY_COMPLETE"
+        ],
+        "expected_final_state": "done",
+        "rationale": "Re-requesting after expiry yields a new valid token (R2, R1)."
+      },
+      {
+        "id": "T14",
+        "events": [
+          "REQUEST_RESET",
+          "RECEIVE_TOKEN_EMAIL",
+          "SUBMIT_TOKEN_INVALID",
+          "SUBMIT_TOKEN_VALID",
+          "SUBMIT_NEW_PASSWORD_VALID",
+          "NOTIFY_COMPLETE"
+        ],
+        "expected_final_state": "done",
+        "rationale": "Failure counter does not lock account before threshold; valid retry succeeds (R3, R4)."
+      },
+      {
+        "id": "T15",
+        "events": [
+          "REQUEST_RESET",
+          "RECEIVE_TOKEN_EMAIL",
+          "SUBMIT_TOKEN_VALID",
+          "TOKEN_EXPIRES_DURING_PASSWORD_ENTRY",
+          "SUBMIT_NEW_PASSWORD_VALID"
+        ],
+        "expected_final_state": "rejected_token_expired",
+        "rationale": "Token expiring after validation but before password submission (R2, R7). Spec is unclear."
+      },
+      {
+        "id": "T16",
+        "events": [
+          "REQUEST_RESET_UNKNOWN_EMAIL"
+        ],
+        "expected_final_state": "silent_accept_or_error",
+        "rationale": "Reset requested for non-existent email; spec does not define behavior."
+      }
+    ],
+    "ambiguities": [
+      {
+        "requirement_id": "R2",
+        "phrase": "일정 시간이 지나면 만료된다",
+        "kind": "missing_quantification",
+        "question": "What is the exact TTL of a reset token (minutes/hours)?"
+      },
+      {
+        "requirement_id": "R2",
+        "phrase": "만료된 토큰",
+        "kind": "missing_case",
+        "question": "If a token expires after passing validation but before password submission, is the session invalidated?"
+      },
+      {
+        "requirement_id": "R4",
+        "phrase": "여러 번 잘못 입력하면",
+        "kind": "missing_quantification",
+        "question": "How many consecutive failed token attempts trigger account lock?"
+      },
+      {
+        "requirement_id": "R4",
+        "phrase": "여러 번 잘못 입력",
+        "kind": "underspecified_criteria",
+        "question": "Is the failure counter per-token, per-session, or per-account? Does it reset on success or on new request?"
+      },
+      {
+        "requirement_id": "R5",
+        "phrase": "얼마 후",
+        "kind": "missing_quantification",
+        "question": "What is the lockout duration before retry is allowed?"
+      },
+      {
+        "requirement_id": "R5",
+        "phrase": "다시 시도할 수 있다",
+        "kind": "underspecified_criteria",
+        "question": "Does the lock auto-expire, or does it require admin/user action (e.g., email unlock link)?"
+      },
+      {
+        "requirement_id": "R6",
+        "phrase": "충분히 안전해야",
+        "kind": "underspecified_criteria",
+        "question": "What is the exact password policy (min length, character classes, dictionary checks, history)?"
+      },
+      {
+        "requirement_id": "R7",
+        "phrase": "사용자에게 완료를 알린다",
+        "kind": "underspecified_criteria",
+        "question": "Through which channel(s) is completion communicated (UI, email, both)? Are active sessions invalidated?"
+      },
+      {
+        "requirement_id": "R8",
+        "phrase": "이전 토큰은 무효화된다",
+        "kind": "missing_case",
+        "question": "If the user already validated the old token and is on the password entry screen when a new reset is requested, is the in-progress session terminated?"
+      },
+      {
+        "requirement_id": "R1",
+        "phrase": "자신의 이메일",
+        "kind": "missing_case",
+        "question": "What is the behavior when the email is unknown/unregistered? Silent accept (to avoid enumeration) or explicit error?"
+      },
+      {
+        "requirement_id": "R1",
+        "phrase": "1회용 재설정 토큰",
+        "kind": "underspecified_criteria",
+        "question": "Is rate limiting applied to reset requests to prevent email spam abuse?"
+      }
+    ]
+  }
+}

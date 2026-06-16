@@ -1,0 +1,9 @@
+{
+  "_comment": "ambiguity 정답지 — 문서 승인 워크플로 (scenario 2).",
+  "ambiguities": [
+    { "id": "AMB-A1", "requirement_id": "R4", "phrase": "여러 번 반려되면", "kind": "missing_quantification", "question": "escalation 임계값(예: 3회)?" },
+    { "id": "AMB-A2", "requirement_id": "R5", "phrase": "일정 시간 후 archive", "kind": "missing_quantification", "question": "archive 시간(예: 30일)?" },
+    { "id": "AMB-A3", "requirement_id": "R7", "phrase": "오래 publish 하지 않으면", "kind": "missing_quantification", "question": "publish 만료 시간(예: 7일)?" },
+    { "id": "AMB-A4", "requirement_id": "R6", "phrase": "편집 불가 상태", "kind": "underspecified_criteria", "question": "구체 어느 상태에서 edit 시 어떻게 처리?" }
+  ]
+}

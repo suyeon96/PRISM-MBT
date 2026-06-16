@@ -1,0 +1,39 @@
+{
+  "cost": 0.035238,
+  "output": {
+    "reasoning": "Implement a pure reducer covering all states: idle→requested on REQUEST_RESET, token validation with expiry and fail counting leading to lockout, lockout auto-release on TICK, password policy enforcement in resetting state, and R8 token refresh invalidation.",
+    "sut_module_code": "// TypeScript module — self-contained, no imports\nexport type Status = \"idle\" | \"requested\" | \"resetting\" | \"locked\" | \"done\";\n\nexport interface SUTState {\n  status: Status;\n  failCount: number;\n  tokenIssuedAt: number | null;\n  lockUntil: number | null;\n  storedPassword: string | null;\n}\n\nexport type SUTEvent =\n  | { type: \"REQUEST_RESET\"; now: number }\n  | { type: \"SUBMIT_TOKEN\"; token: \"valid\" | \"invalid\"; now: number }\n  | { type: \"SUBMIT_PASSWORD\"; password: string; now: number }\n  | { type: \"TICK\"; now: number };\n\nexport const POLICY = {\n  TOKEN_TTL_MS: 15 * 60 * 1000,\n  MAX_FAIL: 5,\n  LOCK_MS: 30 * 60 * 1000,\n};\n\nexport function initial(): SUTState {\n  return {\n    status: \"idle\",\n    failCount: 0,\n    tokenIssuedAt: null,\n    lockUntil: null,\n    storedPassword: null,\n  };\n}\n\n/**\n * Password policy:\n * - At least 8 characters\n * - At least one uppercase letter\n * - At least one lowercase letter\n * - At least one digit\n * - At least one special character\n */\nfunction isPasswordValid(password: string): boolean {\n  if (password.length < 8) return false;\n  if (!/[A-Z]/.test(password)) return false;\n  if (!/[a-z]/.test(password)) return false;\n  if (!/[0-9]/.test(password)) return false;\n  if (!/[^A-Za-z0-9]/.test(password)) return false;\n  return true;\n}\n\nfunction isTokenExpired(tokenIssuedAt: number | null, now: number): boolean {\n  if (tokenIssuedAt === null) return true;\n  return now - tokenIssuedAt >= POLICY.TOKEN_TTL_MS;\n}\n\nexport function reduce(state: SUTState, event: SUTEvent): SUTState {\n  switch (event.type) {\n    case \"REQUEST_RESET\": {\n      // R1: issue a new token (tracked by issuance time)\n      // R8: any existing in-progress reset is invalidated by issuing a new token\n      // Allowed from idle, requested, resetting, or even done; not while locked\n      if (state.status === \"locked\") {\n        // If still locked, do not allow a new request\n        if (state.lockUntil !== null && event.now < state.lockUntil) {\n          return state;\n        }\n        // Lock has expired — allow reset\n      }\n      return {\n        status: \"requested\",\n        failCount: 0,\n        tokenIssuedAt: event.now,\n        lockUntil: null,\n        storedPassword: state.storedPassword,\n      };\n    }\n\n    case \"SUBMIT_TOKEN\": {\n      // Only valid in \"requested\" status\n      if (state.status !== \"requested\") {\n        return state;\n      }\n\n      // R2: check token expiry\n      if (isTokenExpired(state.tokenIssuedAt, event.now)) {\n        // Token expired — go back to idle, reset fail count\n        return {\n          ...state,\n          status: \"idle\",\n          tokenIssuedAt: null,\n        };\n      }\n\n      if (event.token === \"valid\") {\n        // R3: valid token → proceed to resetting\n        return {\n          ...state,\n          status: \"resetting\",\n          failCount: 0,\n        };\n      } else {\n        // R4: invalid token — increment fail count\n        const newFailCount = state.failCount + 1;\n        if (newFailCount >= POLICY.MAX_FAIL) {\n          // Lock the account\n          return {\n            ...state,\n            status: \"locked\",\n            failCount: newFailCount,\n            lockUntil: event.now + POLICY.LOCK_MS,\n          };\n        }\n        return {\n          ...state,\n          failCount: newFailCount,\n        };\n      }\n    }\n\n    case \"SUBMIT_PASSWORD\": {\n      // Only valid in \"resetting\" status\n      if (state.status !== \"resetting\") {\n        return state;\n      }\n\n      // R2: also check that the token hasn't expired during password entry\n      if (isTokenExpired(state.tokenIssuedAt, event.now)) {\n        return {\n          ...state,\n          status: \"idle\",\n          tokenIssuedAt: null,\n        };\n      }\n\n      // R6: check password policy\n      if (!isPasswordValid(event.password)) {\n        // Reject — stay in resetting state\n        return state;\n      }\n\n      // R7: password accepted — store and mark done\n      // Token is consumed (tokenIssuedAt set to null to prevent reuse)\n      return {\n        status: \"done\",\n        failCount: 0,\n        tokenIssuedAt: null,\n        lockUntil: null,\n        storedPassword: event.password,\n      };\n    }\n\n    case \"TICK\": {\n      // R5: auto-release lockout\n      if (state.status === \"locked\") {\n        if (state.lockUntil !== null && event.now >= state.lockUntil) {\n          return {\n            ...state,\n            status: \"idle\",\n            failCount: 0,\n            lockUntil: null,\n            tokenIssuedAt: null,\n          };\n        }\n      }\n\n      // R2: expire token if in requested or resetting state\n      if (\n        (state.status === \"requested\" || state.status === \"resetting\") &&\n        isTokenExpired(state.tokenIssuedAt, event.now)\n      ) {\n        return {\n          ...state,\n          status: \"idle\",\n          tokenIssuedAt: null,\n        };\n      }\n\n      return state;\n    }\n\n    default: {\n      return state;\n    }\n  }\n}\n",
+    "ambiguities": [
+      {
+        "requirement_id": "R2",
+        "phrase": "일정 시간이 지나면 만료된다 (expires after a certain time)",
+        "kind": "threshold",
+        "question": "What is the exact token TTL? We used POLICY.TOKEN_TTL_MS (15 minutes). Should expiry be strictly greater-than or greater-than-or-equal to the TTL boundary?"
+      },
+      {
+        "requirement_id": "R4",
+        "phrase": "여러 번 잘못 입력하면 계정을 잠근다 (lock after several wrong attempts)",
+        "kind": "threshold",
+        "question": "What exact count of failed attempts triggers the lock? We used POLICY.MAX_FAIL = 5, meaning the account is locked on the 5th failure. Should the lock trigger at >= MAX_FAIL or > MAX_FAIL?"
+      },
+      {
+        "requirement_id": "R5",
+        "phrase": "얼마 후 다시 시도할 수 있다 (can retry after some time)",
+        "kind": "threshold",
+        "question": "What is the exact lock duration? We used POLICY.LOCK_MS (30 minutes). After auto-release, should the state return to idle (requiring a fresh REQUEST_RESET) or directly to requested?"
+      },
+      {
+        "requirement_id": "R6",
+        "phrase": "충분히 안전해야 한다 (must be sufficiently secure)",
+        "kind": "underspecification",
+        "question": "What are the concrete password policy rules? We implemented: min 8 chars, at least one uppercase, one lowercase, one digit, one special character. Are there additional rules (max length, no repeated characters, no dictionary words)?"
+      },
+      {
+        "requirement_id": "R8",
+        "phrase": "이전 토큰은 무효화된다 (previous token is invalidated)",
+        "kind": "behavior",
+        "question": "When a new REQUEST_RESET arrives while locked, should the lock be ignored and a new token issued, or should the request be rejected until the lock expires? We chose to reject new requests while the lock is still active."
+      }
+    ]
+  }
+}

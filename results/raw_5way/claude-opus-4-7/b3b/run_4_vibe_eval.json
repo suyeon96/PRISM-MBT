@@ -1,0 +1,258 @@
+{
+  "ok": true,
+  "pathResults": [
+    {
+      "pathId": "P1",
+      "events": [
+        "REQUEST_RESET"
+      ],
+      "expected": "requested",
+      "actual": "requested",
+      "match": true
+    },
+    {
+      "pathId": "P2",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_VALID"
+      ],
+      "expected": "resetting",
+      "actual": "resetting",
+      "match": true
+    },
+    {
+      "pathId": "P3",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID"
+      ],
+      "expected": "requested",
+      "actual": "requested",
+      "match": true
+    },
+    {
+      "pathId": "P4",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_VALID",
+        "SUBMIT_PASSWORD_VALID"
+      ],
+      "expected": "done",
+      "actual": "done",
+      "match": true
+    },
+    {
+      "pathId": "P5",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID"
+      ],
+      "expected": "requested",
+      "actual": "requested",
+      "match": true
+    },
+    {
+      "pathId": "P6",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID"
+      ],
+      "expected": "requested",
+      "actual": "requested",
+      "match": true
+    },
+    {
+      "pathId": "P7",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID"
+      ],
+      "expected": "requested",
+      "actual": "requested",
+      "match": true
+    },
+    {
+      "pathId": "P8",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID"
+      ],
+      "expected": "locked",
+      "actual": "locked",
+      "match": true
+    },
+    {
+      "pathId": "P9",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_VALID"
+      ],
+      "expected": "resetting",
+      "actual": "resetting",
+      "match": true
+    },
+    {
+      "pathId": "P10",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_VALID"
+      ],
+      "expected": "resetting",
+      "actual": "resetting",
+      "match": true
+    },
+    {
+      "pathId": "P11",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_VALID"
+      ],
+      "expected": "resetting",
+      "actual": "resetting",
+      "match": true
+    },
+    {
+      "pathId": "P12",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_VALID"
+      ],
+      "expected": "resetting",
+      "actual": "resetting",
+      "match": true
+    },
+    {
+      "pathId": "P13",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_VALID",
+        "SUBMIT_PASSWORD_VALID"
+      ],
+      "expected": "done",
+      "actual": "done",
+      "match": true
+    },
+    {
+      "pathId": "P14",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_VALID",
+        "SUBMIT_PASSWORD_VALID"
+      ],
+      "expected": "done",
+      "actual": "done",
+      "match": true
+    },
+    {
+      "pathId": "P15",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_VALID",
+        "SUBMIT_PASSWORD_VALID"
+      ],
+      "expected": "done",
+      "actual": "done",
+      "match": true
+    },
+    {
+      "pathId": "P16",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_VALID",
+        "SUBMIT_PASSWORD_VALID"
+      ],
+      "expected": "done",
+      "actual": "done",
+      "match": true
+    },
+    {
+      "pathId": "P17",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_EXPIRED"
+      ],
+      "expected": "idle",
+      "actual": "idle",
+      "match": true
+    },
+    {
+      "pathId": "P18",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_VALID",
+        "SUBMIT_PASSWORD_INVALID"
+      ],
+      "expected": "resetting",
+      "actual": "resetting",
+      "match": true
+    },
+    {
+      "pathId": "P19",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "LOCK_TIMEOUT"
+      ],
+      "expected": "idle",
+      "actual": "idle",
+      "match": true
+    },
+    {
+      "pathId": "P20",
+      "events": [
+        "REQUEST_RESET",
+        "REQUEST_RESET"
+      ],
+      "expected": "requested",
+      "actual": "requested",
+      "match": true
+    },
+    {
+      "pathId": "P21",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_VALID",
+        "REQUEST_RESET"
+      ],
+      "expected": "requested",
+      "actual": "requested",
+      "match": true
+    }
+  ],
+  "passRate": 1,
+  "defectsDetected": []
+}

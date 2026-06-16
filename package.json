@@ -1,0 +1,37 @@
+{
+  "name": "mbt-project",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "LLM-assisted MBT for Requirement-Code Trust (SE 3.0 research)",
+  "scripts": {
+    "test": "vitest run",
+    "test:b1": "vitest run baseline1_human",
+    "experiments": "tsx evaluation/run_experiments.ts",
+    "experiments:5way": "tsx evaluation/run_5way.ts",
+    "mutation": "stryker run",
+    "agent:demo": "tsx agents/orchestrator.ts",
+    "pipeline": "tsx pipeline/run.ts",
+    "analyze:b1": "tsx evaluation/defect_analysis.ts",
+    "analyze:s2": "tsx evaluation/defect_analysis_2.ts",
+    "agent:replay": "tsx agents/replay.ts",
+    "build:pptx": "tsx scripts/build_pptx.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.40.0",
+    "@xstate/graph": "^3.0.0",
+    "dotenv": "^17.4.2",
+    "pptxgenjs": "^4.0.1",
+    "xstate": "^5.18.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "^9.6.1",
+    "@stryker-mutator/typescript-checker": "^9.6.1",
+    "@stryker-mutator/vitest-runner": "^9.6.1",
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

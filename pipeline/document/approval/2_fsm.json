@@ -1,0 +1,126 @@
+{
+  "states": [
+    "draft",
+    "inReview",
+    "managerReview",
+    "pendingPublish",
+    "published",
+    "archived"
+  ],
+  "events": [
+    "SUBMIT",
+    "REQUEST_CHANGES",
+    "APPROVE",
+    "MANAGER_APPROVE",
+    "MANAGER_REJECT",
+    "AUTO_REJECT",
+    "PUBLISH",
+    "ARCHIVE",
+    "RESTORE"
+  ],
+  "initial": "draft",
+  "finals": [],
+  "transitions": [
+    {
+      "from": "draft",
+      "event": "SUBMIT",
+      "to": "inReview",
+      "guard": null,
+      "satisfies_requirements": [
+        "R1",
+        "R2"
+      ]
+    },
+    {
+      "from": "inReview",
+      "event": "REQUEST_CHANGES",
+      "to": "draft",
+      "guard": null,
+      "satisfies_requirements": [
+        "R3"
+      ]
+    },
+    {
+      "from": "inReview",
+      "event": "APPROVE",
+      "to": "pendingPublish",
+      "guard": "!isHighImpact",
+      "satisfies_requirements": [
+        "R3",
+        "R4"
+      ]
+    },
+    {
+      "from": "inReview",
+      "event": "APPROVE",
+      "to": "managerReview",
+      "guard": "isHighImpact",
+      "satisfies_requirements": [
+        "R4"
+      ]
+    },
+    {
+      "from": "inReview",
+      "event": "AUTO_REJECT",
+      "to": "draft",
+      "guard": "reviewDeadlinePassed",
+      "satisfies_requirements": [
+        "R5"
+      ]
+    },
+    {
+      "from": "managerReview",
+      "event": "MANAGER_APPROVE",
+      "to": "pendingPublish",
+      "guard": null,
+      "satisfies_requirements": [
+        "R4"
+      ]
+    },
+    {
+      "from": "managerReview",
+      "event": "MANAGER_REJECT",
+      "to": "draft",
+      "guard": null,
+      "satisfies_requirements": [
+        "R4"
+      ]
+    },
+    {
+      "from": "managerReview",
+      "event": "AUTO_REJECT",
+      "to": "draft",
+      "guard": "reviewDeadlinePassed",
+      "satisfies_requirements": [
+        "R5"
+      ]
+    },
+    {
+      "from": "pendingPublish",
+      "event": "PUBLISH",
+      "to": "published",
+      "guard": null,
+      "satisfies_requirements": [
+        "R6"
+      ]
+    },
+    {
+      "from": "published",
+      "event": "ARCHIVE",
+      "to": "archived",
+      "guard": null,
+      "satisfies_requirements": [
+        "R7"
+      ]
+    },
+    {
+      "from": "archived",
+      "event": "RESTORE",
+      "to": "draft",
+      "guard": "canRestore",
+      "satisfies_requirements": [
+        "R8"
+      ]
+    }
+  ]
+}

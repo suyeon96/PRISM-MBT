@@ -1,0 +1,171 @@
+{
+  "states": [
+    "idle",
+    "tokenSent",
+    "tokenValidation",
+    "accountLocked",
+    "passwordEntry",
+    "completed",
+    "failed"
+  ],
+  "events": [
+    "REQUEST_RESET",
+    "TOKEN_SENT_SUCCESS",
+    "SUBMIT_TOKEN",
+    "TOKEN_VALID",
+    "TOKEN_INVALID",
+    "TOKEN_EXPIRED",
+    "MAX_ATTEMPTS_REACHED",
+    "LOCKOUT_EXPIRED",
+    "SUBMIT_PASSWORD",
+    "PASSWORD_ACCEPTED",
+    "PASSWORD_REJECTED",
+    "NEW_RESET_REQUEST"
+  ],
+  "initial": "idle",
+  "finals": [
+    "completed",
+    "failed"
+  ],
+  "transitions": [
+    {
+      "from": "idle",
+      "event": "REQUEST_RESET",
+      "to": "tokenSent",
+      "guard": "email exists OR silent-success for unknown email",
+      "satisfies_requirements": [
+        "R1"
+      ]
+    },
+    {
+      "from": "tokenSent",
+      "event": "TOKEN_SENT_SUCCESS",
+      "to": "tokenValidation",
+      "guard": null,
+      "satisfies_requirements": [
+        "R1"
+      ]
+    },
+    {
+      "from": "tokenValidation",
+      "event": "SUBMIT_TOKEN",
+      "to": "tokenValidation",
+      "guard": "token invalid AND failCount < 5",
+      "satisfies_requirements": [
+        "R3",
+        "R4"
+      ]
+    },
+    {
+      "from": "tokenValidation",
+      "event": "TOKEN_INVALID",
+      "to": "tokenValidation",
+      "guard": "failCount < 5",
+      "satisfies_requirements": [
+        "R3",
+        "R4"
+      ]
+    },
+    {
+      "from": "tokenValidation",
+      "event": "TOKEN_EXPIRED",
+      "to": "failed",
+      "guard": "token TTL > 15 minutes",
+      "satisfies_requirements": [
+        "R2",
+        "R3"
+      ]
+    },
+    {
+      "from": "tokenValidation",
+      "event": "TOKEN_VALID",
+      "to": "passwordEntry",
+      "guard": "token valid AND not expired AND failCount < 5",
+      "satisfies_requirements": [
+        "R3"
+      ]
+    },
+    {
+      "from": "tokenValidation",
+      "event": "MAX_ATTEMPTS_REACHED",
+      "to": "accountLocked",
+      "guard": "failCount >= 5",
+      "satisfies_requirements": [
+        "R4"
+      ]
+    },
+    {
+      "from": "accountLocked",
+      "event": "LOCKOUT_EXPIRED",
+      "to": "tokenValidation",
+      "guard": "lockout duration >= 30 minutes; reset failCount to 0",
+      "satisfies_requirements": [
+        "R5"
+      ]
+    },
+    {
+      "from": "accountLocked",
+      "event": "NEW_RESET_REQUEST",
+      "to": "tokenSent",
+      "guard": "new reset request received while locked; invalidate previous token",
+      "satisfies_requirements": [
+        "R8"
+      ]
+    },
+    {
+      "from": "passwordEntry",
+      "event": "SUBMIT_PASSWORD",
+      "to": "passwordEntry",
+      "guard": "password does not meet policy",
+      "satisfies_requirements": [
+        "R6"
+      ]
+    },
+    {
+      "from": "passwordEntry",
+      "event": "PASSWORD_REJECTED",
+      "to": "passwordEntry",
+      "guard": "password fails: length<8 OR no uppercase OR no digit OR no special char",
+      "satisfies_requirements": [
+        "R6"
+      ]
+    },
+    {
+      "from": "passwordEntry",
+      "event": "PASSWORD_ACCEPTED",
+      "to": "completed",
+      "guard": "password meets policy; token invalidated after use",
+      "satisfies_requirements": [
+        "R6",
+        "R7"
+      ]
+    },
+    {
+      "from": "tokenSent",
+      "event": "NEW_RESET_REQUEST",
+      "to": "tokenSent",
+      "guard": "new reset request received while token pending; invalidate previous token and issue new one",
+      "satisfies_requirements": [
+        "R8"
+      ]
+    },
+    {
+      "from": "tokenValidation",
+      "event": "NEW_RESET_REQUEST",
+      "to": "tokenSent",
+      "guard": "new reset request received during token validation; invalidate previous token and issue new one",
+      "satisfies_requirements": [
+        "R8"
+      ]
+    },
+    {
+      "from": "passwordEntry",
+      "event": "NEW_RESET_REQUEST",
+      "to": "tokenSent",
+      "guard": "new reset request received during password entry; invalidate previous token and issue new one",
+      "satisfies_requirements": [
+        "R8"
+      ]
+    }
+  ]
+}

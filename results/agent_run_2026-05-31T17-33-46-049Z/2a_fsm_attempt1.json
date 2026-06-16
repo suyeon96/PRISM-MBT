@@ -1,0 +1,205 @@
+{
+  "fsm": {
+    "states": [
+      "idle",
+      "tokenIssued",
+      "verifyingToken",
+      "awaitingNewPassword",
+      "passwordAccepted",
+      "locked",
+      "completed"
+    ],
+    "events": [
+      "REQUEST_RESET",
+      "TOKEN_SUBMIT_VALID",
+      "TOKEN_SUBMIT_INVALID",
+      "TOKEN_EXPIRED",
+      "NEW_PASSWORD_SUBMIT_STRONG",
+      "NEW_PASSWORD_SUBMIT_WEAK",
+      "LOCKOUT_TIMEOUT",
+      "REUSE_TOKEN_ATTEMPT"
+    ],
+    "initial": "idle",
+    "finals": [
+      "completed"
+    ],
+    "transitions": [
+      {
+        "from": "idle",
+        "event": "REQUEST_RESET",
+        "to": "tokenIssued",
+        "guard": null,
+        "satisfies_requirements": [
+          "R1"
+        ]
+      },
+      {
+        "from": "tokenIssued",
+        "event": "REQUEST_RESET",
+        "to": "tokenIssued",
+        "guard": "invalidatePreviousToken",
+        "satisfies_requirements": [
+          "R8",
+          "R1"
+        ]
+      },
+      {
+        "from": "tokenIssued",
+        "event": "TOKEN_EXPIRED",
+        "to": "idle",
+        "guard": null,
+        "satisfies_requirements": [
+          "R2"
+        ]
+      },
+      {
+        "from": "tokenIssued",
+        "event": "TOKEN_SUBMIT_VALID",
+        "to": "verifyingToken",
+        "guard": "tokenNotExpired",
+        "satisfies_requirements": [
+          "R3"
+        ]
+      },
+      {
+        "from": "tokenIssued",
+        "event": "TOKEN_SUBMIT_INVALID",
+        "to": "tokenIssued",
+        "guard": "attempts < maxAttempts",
+        "satisfies_requirements": [
+          "R4"
+        ]
+      },
+      {
+        "from": "tokenIssued",
+        "event": "TOKEN_SUBMIT_INVALID",
+        "to": "locked",
+        "guard": "attempts >= maxAttempts",
+        "satisfies_requirements": [
+          "R4"
+        ]
+      },
+      {
+        "from": "verifyingToken",
+        "event": "TOKEN_EXPIRED",
+        "to": "idle",
+        "guard": null,
+        "satisfies_requirements": [
+          "R2"
+        ]
+      },
+      {
+        "from": "verifyingToken",
+        "event": "NEW_PASSWORD_SUBMIT_STRONG",
+        "to": "passwordAccepted",
+        "guard": "policyPassed",
+        "satisfies_requirements": [
+          "R6",
+          "R7"
+        ]
+      },
+      {
+        "from": "verifyingToken",
+        "event": "NEW_PASSWORD_SUBMIT_WEAK",
+        "to": "awaitingNewPassword",
+        "guard": "policyFailed",
+        "satisfies_requirements": [
+          "R6"
+        ]
+      },
+      {
+        "from": "verifyingToken",
+        "event": "REQUEST_RESET",
+        "to": "tokenIssued",
+        "guard": "invalidatePreviousToken",
+        "satisfies_requirements": [
+          "R8"
+        ]
+      },
+      {
+        "from": "awaitingNewPassword",
+        "event": "NEW_PASSWORD_SUBMIT_STRONG",
+        "to": "passwordAccepted",
+        "guard": "policyPassed",
+        "satisfies_requirements": [
+          "R6",
+          "R7"
+        ]
+      },
+      {
+        "from": "awaitingNewPassword",
+        "event": "NEW_PASSWORD_SUBMIT_WEAK",
+        "to": "awaitingNewPassword",
+        "guard": "policyFailed",
+        "satisfies_requirements": [
+          "R6"
+        ]
+      },
+      {
+        "from": "awaitingNewPassword",
+        "event": "TOKEN_EXPIRED",
+        "to": "idle",
+        "guard": null,
+        "satisfies_requirements": [
+          "R2"
+        ]
+      },
+      {
+        "from": "awaitingNewPassword",
+        "event": "REQUEST_RESET",
+        "to": "tokenIssued",
+        "guard": "invalidatePreviousToken",
+        "satisfies_requirements": [
+          "R8"
+        ]
+      },
+      {
+        "from": "passwordAccepted",
+        "event": "REUSE_TOKEN_ATTEMPT",
+        "to": "completed",
+        "guard": "tokenConsumed",
+        "satisfies_requirements": [
+          "R7"
+        ]
+      },
+      {
+        "from": "passwordAccepted",
+        "event": "TOKEN_SUBMIT_VALID",
+        "to": "completed",
+        "guard": "tokenConsumed",
+        "satisfies_requirements": [
+          "R7"
+        ]
+      },
+      {
+        "from": "locked",
+        "event": "LOCKOUT_TIMEOUT",
+        "to": "idle",
+        "guard": null,
+        "satisfies_requirements": [
+          "R5"
+        ]
+      },
+      {
+        "from": "locked",
+        "event": "TOKEN_SUBMIT_INVALID",
+        "to": "locked",
+        "guard": "stillLocked",
+        "satisfies_requirements": [
+          "R4"
+        ]
+      },
+      {
+        "from": "locked",
+        "event": "REQUEST_RESET",
+        "to": "locked",
+        "guard": "stillLocked",
+        "satisfies_requirements": [
+          "R4",
+          "R5"
+        ]
+      }
+    ]
+  },
+  "reasons": []
+}

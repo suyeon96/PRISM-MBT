@@ -1,0 +1,115 @@
+{
+  "paths": [
+    {
+      "id": "path-01",
+      "events": [
+        "SUBMIT",
+        "APPROVE",
+        "PUBLISH"
+      ],
+      "expected_final_state": "published",
+      "rationale": "happy_path: [Reviewer] 저영향 문서 승인 → 게시 (!isHighImpact)"
+    },
+    {
+      "id": "path-02",
+      "events": [
+        "SUBMIT",
+        "APPROVE",
+        "MANAGER_APPROVE",
+        "PUBLISH"
+      ],
+      "expected_final_state": "published",
+      "rationale": "happy_path: [Manager] 고영향 문서 manager 승인 → 게시 (isHighImpact)"
+    },
+    {
+      "id": "path-03",
+      "events": [
+        "SUBMIT",
+        "APPROVE",
+        "PUBLISH",
+        "ARCHIVE"
+      ],
+      "expected_final_state": "archived",
+      "rationale": "happy_path: [Author] 저영향 게시 후 archive"
+    },
+    {
+      "id": "path-04",
+      "events": [
+        "SUBMIT",
+        "APPROVE",
+        "PUBLISH",
+        "ARCHIVE",
+        "RESTORE"
+      ],
+      "expected_final_state": "draft",
+      "rationale": "happy_path: archived → restore → draft (R8)"
+    },
+    {
+      "id": "path-05",
+      "events": [
+        "SUBMIT",
+        "REQUEST_CHANGES",
+        "SUBMIT",
+        "APPROVE",
+        "PUBLISH"
+      ],
+      "expected_final_state": "published",
+      "rationale": "revision_loop: [Reviewer] 변경 요청 후 재제출 → 승인"
+    },
+    {
+      "id": "path-06",
+      "events": [
+        "SUBMIT",
+        "APPROVE",
+        "MANAGER_REJECT",
+        "SUBMIT",
+        "APPROVE",
+        "PUBLISH"
+      ],
+      "expected_final_state": "published",
+      "rationale": "revision_loop: [Manager] 반려 후 재제출 흐름"
+    },
+    {
+      "id": "path-07",
+      "events": [
+        "SUBMIT",
+        "AUTO_REJECT"
+      ],
+      "expected_final_state": "draft",
+      "rationale": "guard_boundary: inReview AUTO_REJECT (reviewDeadlinePassed)"
+    },
+    {
+      "id": "path-08",
+      "events": [
+        "SUBMIT",
+        "APPROVE",
+        "AUTO_REJECT"
+      ],
+      "expected_final_state": "draft",
+      "rationale": "guard_boundary: managerReview AUTO_REJECT (reviewDeadlinePassed) — isHighImpact 분기 후"
+    }
+  ],
+  "coverage_summary": {
+    "states_covered": [
+      "draft",
+      "inReview",
+      "managerReview",
+      "pendingPublish",
+      "published",
+      "archived"
+    ],
+    "transitions_covered": [
+      "draft→inReview",
+      "inReview→draft",
+      "inReview→pendingPublish",
+      "inReview→managerReview",
+      "managerReview→pendingPublish",
+      "managerReview→draft",
+      "pendingPublish→published",
+      "published→archived",
+      "archived→draft"
+    ],
+    "transitions_total": 11,
+    "coverage_ratio": 0.8181818181818182
+  }
+}
