@@ -91,6 +91,7 @@ No code in `prism/src/` needs to change.
 - **Research paper** — [`experiments/docs/paper.md`](./experiments/docs/paper.md)
 - **Paradigm working range** — [`experiments/docs/paradigm-limits.md`](./experiments/docs/paradigm-limits.md)
 - **Contributing** — [`CONTRIBUTING.md`](./CONTRIBUTING.md)
+- **Changelog** — [`CHANGELOG.md`](./CHANGELOG.md)
 
 ---
 
