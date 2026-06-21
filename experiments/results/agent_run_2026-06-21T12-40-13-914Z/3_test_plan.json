@@ -1,0 +1,245 @@
+{
+  "paths": [
+    {
+      "id": "T1",
+      "events": [
+        "REQUEST_RESET"
+      ],
+      "expected_final_state": "tokenIssued",
+      "rationale": "xstate-graph (shortest/simple)"
+    },
+    {
+      "id": "T2",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_VALID"
+      ],
+      "expected_final_state": "awaitingPassword",
+      "rationale": "xstate-graph (shortest/simple)"
+    },
+    {
+      "id": "T3",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_VALID",
+        "SUBMIT_PASSWORD_STRONG"
+      ],
+      "expected_final_state": "completed",
+      "rationale": "xstate-graph (shortest/simple)"
+    },
+    {
+      "id": "T4",
+      "events": [
+        "REQUEST_RESET",
+        "REQUEST_RESET"
+      ],
+      "expected_final_state": "tokenIssued",
+      "rationale": "supplementary (covers missing tokenIssued -- REQUEST_RESET --> tokenIssued)"
+    },
+    {
+      "id": "T5",
+      "events": [
+        "REQUEST_RESET",
+        "TICK"
+      ],
+      "expected_final_state": "tokenIssued",
+      "rationale": "supplementary (covers missing tokenIssued -- TICK --> tokenIssued)"
+    },
+    {
+      "id": "T6",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_EXPIRED"
+      ],
+      "expected_final_state": "idle",
+      "rationale": "supplementary (covers missing tokenIssued -- SUBMIT_TOKEN_EXPIRED --> idle)"
+    },
+    {
+      "id": "T7",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID"
+      ],
+      "expected_final_state": "tokenIssued",
+      "rationale": "supplementary (covers missing tokenIssued -- SUBMIT_TOKEN_INVALID --> tokenIssued)"
+    },
+    {
+      "id": "T8",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID"
+      ],
+      "expected_final_state": "locked",
+      "rationale": "supplementary (covers missing tokenIssued -- SUBMIT_TOKEN_INVALID --> locked)"
+    },
+    {
+      "id": "T9",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID",
+        "TICK"
+      ],
+      "expected_final_state": "locked",
+      "rationale": "supplementary (covers missing locked -- TICK --> locked)"
+    },
+    {
+      "id": "T10",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID",
+        "TICK"
+      ],
+      "expected_final_state": "idle",
+      "rationale": "supplementary (covers missing locked -- TICK --> idle)"
+    },
+    {
+      "id": "T11",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID",
+        "REQUEST_RESET"
+      ],
+      "expected_final_state": "locked",
+      "rationale": "supplementary (covers missing locked -- REQUEST_RESET --> locked)"
+    },
+    {
+      "id": "T12",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID"
+      ],
+      "expected_final_state": "locked",
+      "rationale": "supplementary (covers missing locked -- SUBMIT_TOKEN_INVALID --> locked)"
+    },
+    {
+      "id": "T13",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_VALID"
+      ],
+      "expected_final_state": "locked",
+      "rationale": "supplementary (covers missing locked -- SUBMIT_TOKEN_VALID --> locked)"
+    },
+    {
+      "id": "T14",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_EXPIRED"
+      ],
+      "expected_final_state": "locked",
+      "rationale": "supplementary (covers missing locked -- SUBMIT_TOKEN_EXPIRED --> locked)"
+    },
+    {
+      "id": "T15",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_VALID",
+        "SUBMIT_PASSWORD_WEAK"
+      ],
+      "expected_final_state": "awaitingPassword",
+      "rationale": "supplementary (covers missing awaitingPassword -- SUBMIT_PASSWORD_WEAK --> awaitingPassword)"
+    },
+    {
+      "id": "T16",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_VALID",
+        "REQUEST_RESET"
+      ],
+      "expected_final_state": "tokenIssued",
+      "rationale": "supplementary (covers missing awaitingPassword -- REQUEST_RESET --> tokenIssued)"
+    },
+    {
+      "id": "T17",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_VALID",
+        "TICK"
+      ],
+      "expected_final_state": "awaitingPassword",
+      "rationale": "supplementary (covers missing awaitingPassword -- TICK --> awaitingPassword)"
+    },
+    {
+      "id": "T18",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_VALID",
+        "SUBMIT_PASSWORD_STRONG",
+        "SUBMIT_TOKEN_VALID"
+      ],
+      "expected_final_state": "completed",
+      "rationale": "supplementary (covers missing completed -- SUBMIT_TOKEN_VALID --> completed)"
+    },
+    {
+      "id": "T19",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_VALID",
+        "SUBMIT_PASSWORD_STRONG",
+        "SUBMIT_TOKEN_INVALID"
+      ],
+      "expected_final_state": "completed",
+      "rationale": "supplementary (covers missing completed -- SUBMIT_TOKEN_INVALID --> completed)"
+    },
+    {
+      "id": "T20",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_VALID",
+        "SUBMIT_PASSWORD_STRONG",
+        "SUBMIT_TOKEN_EXPIRED"
+      ],
+      "expected_final_state": "completed",
+      "rationale": "supplementary (covers missing completed -- SUBMIT_TOKEN_EXPIRED --> completed)"
+    },
+    {
+      "id": "T21",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_VALID",
+        "SUBMIT_PASSWORD_STRONG",
+        "REQUEST_RESET"
+      ],
+      "expected_final_state": "tokenIssued",
+      "rationale": "supplementary (covers missing completed -- REQUEST_RESET --> tokenIssued)"
+    }
+  ],
+  "coverage_summary": {
+    "states_covered": [
+      "idle",
+      "tokenIssued",
+      "awaitingPassword",
+      "completed",
+      "locked"
+    ],
+    "transitions_covered": [
+      "idle -- REQUEST_RESET --> tokenIssued",
+      "tokenIssued -- SUBMIT_TOKEN_VALID --> awaitingPassword",
+      "awaitingPassword -- SUBMIT_PASSWORD_STRONG --> completed",
+      "tokenIssued -- REQUEST_RESET --> tokenIssued",
+      "tokenIssued -- TICK --> tokenIssued",
+      "tokenIssued -- SUBMIT_TOKEN_EXPIRED --> idle",
+      "tokenIssued -- SUBMIT_TOKEN_INVALID --> tokenIssued",
+      "tokenIssued -- SUBMIT_TOKEN_INVALID --> locked",
+      "locked -- TICK --> locked",
+      "locked -- TICK --> idle",
+      "locked -- REQUEST_RESET --> locked",
+      "locked -- SUBMIT_TOKEN_INVALID --> locked",
+      "locked -- SUBMIT_TOKEN_VALID --> locked",
+      "locked -- SUBMIT_TOKEN_EXPIRED --> locked",
+      "awaitingPassword -- SUBMIT_PASSWORD_WEAK --> awaitingPassword",
+      "awaitingPassword -- REQUEST_RESET --> tokenIssued",
+      "awaitingPassword -- TICK --> awaitingPassword",
+      "completed -- SUBMIT_TOKEN_VALID --> completed",
+      "completed -- SUBMIT_TOKEN_INVALID --> completed",
+      "completed -- SUBMIT_TOKEN_EXPIRED --> completed",
+      "completed -- REQUEST_RESET --> tokenIssued"
+    ],
+    "transitions_total": 21,
+    "coverage_ratio": 1,
+    "boundary_paths_added": []
+  }
+}

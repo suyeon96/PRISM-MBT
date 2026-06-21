@@ -1,0 +1,168 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "When an author creates a new document, it starts in the draft state."
+    },
+    {
+      "id": "R2",
+      "text": "An author can request review on a draft document; the requested document is delivered to a reviewer."
+    },
+    {
+      "id": "R3a",
+      "text": "A reviewer can approve a document under review; approved documents transition to a publish-pending state."
+    },
+    {
+      "id": "R3b",
+      "text": "A reviewer can reject a document under review; rejected documents return to draft state."
+    },
+    {
+      "id": "R4",
+      "text": "If the same document is rejected multiple times, it is escalated and must be reviewed by a manager rather than a regular reviewer."
+    },
+    {
+      "id": "R5a",
+      "text": "An author publishes a document directly from the publish-pending state."
+    },
+    {
+      "id": "R5b",
+      "text": "A published document is automatically archived after a certain period of time."
+    },
+    {
+      "id": "R6a",
+      "text": "Documents in draft or rejected state can be edited."
+    },
+    {
+      "id": "R6b",
+      "text": "Documents in publish-pending, published, or archived state cannot be edited."
+    },
+    {
+      "id": "R7",
+      "text": "If a publish-pending document is not published by the author for a long time, it automatically expires and returns to the draft state."
+    }
+  ],
+  "ambiguities": [
+    {
+      "requirement_id": "R3b",
+      "phrase": "반려된 문서는 다시 초안으로 돌아간다",
+      "kind": "missing_case",
+      "question": "Is 'rejected' itself a distinct state, or does the document transition directly back to draft? R6a mentions 'rejected' as an editable state, which implies it is a separate state — please clarify."
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "여러 번 반려되면",
+      "kind": "missing_quantification",
+      "question": "How many rejections trigger escalation to manager review? (e.g., 2, 3, configurable?)"
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "manager 검토가 필요하다",
+      "kind": "underspecified_criteria",
+      "question": "What are the possible outcomes of manager review? Can a manager approve, reject, or both? Where does the document go after manager approval/rejection? Does the rejection counter reset?"
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "escalation",
+      "kind": "missing_case",
+      "question": "Is 'escalated / under manager review' a distinct state? Can the author still edit it during escalation?"
+    },
+    {
+      "requirement_id": "R5b",
+      "phrase": "일정 시간 후 archive 된다",
+      "kind": "missing_quantification",
+      "question": "What is the exact retention period before auto-archive (e.g., 7 days, 30 days)?"
+    },
+    {
+      "requirement_id": "R5b",
+      "phrase": "archive",
+      "kind": "missing_case",
+      "question": "Is the archive transition triggered by a timer from publish time only, or can the author manually archive? What happens to archived documents (terminal state, or can be restored)?"
+    },
+    {
+      "requirement_id": "R7",
+      "phrase": "오래 publish 하지 않으면",
+      "kind": "missing_quantification",
+      "question": "What is the TTL for publish-pending before auto-expiry to draft (e.g., 24h, 7 days)?"
+    },
+    {
+      "requirement_id": "R7",
+      "phrase": "자동으로 expire",
+      "kind": "missing_case",
+      "question": "Does the expiry counter / rejection counter reset when returning to draft via expiry? Are notifications sent?"
+    },
+    {
+      "requirement_id": "R2",
+      "phrase": "reviewer 에게 전달된다",
+      "kind": "underspecified_criteria",
+      "question": "How is a reviewer assigned (auto-routing, author picks, pool)? Can the same document have multiple reviewers concurrently?"
+    },
+    {
+      "requirement_id": "R2",
+      "phrase": "검토를 요청할 수 있다",
+      "kind": "missing_case",
+      "question": "Is there an explicit 'under review' state distinct from draft and publish-pending? The spec implies one but does not name it."
+    },
+    {
+      "requirement_id": "R6a",
+      "phrase": "수정할 수 있으나",
+      "kind": "missing_case",
+      "question": "When a document under review or in another non-editable state is edited (attempted), is the action rejected silently, with an error, or does it move the doc back to draft?"
+    },
+    {
+      "requirement_id": "R1",
+      "phrase": "새 문서를 만들면",
+      "kind": "missing_case",
+      "question": "Can a document be deleted/cancelled by the author at any state? The spec is silent on deletion."
+    }
+  ],
+  "resolved_assumptions": [
+    {
+      "ambiguity_id": "AMB-1",
+      "assumption": "'Rejected' is a distinct state separate from 'draft'. Documents enter 'rejected' on reviewer rejection and can be edited; editing or resubmitting moves them back to draft or under-review."
+    },
+    {
+      "ambiguity_id": "AMB-2",
+      "assumption": "Escalation to manager review occurs after the 3rd rejection (rejection_count >= 3)."
+    },
+    {
+      "ambiguity_id": "AMB-3",
+      "assumption": "Manager review has two outcomes: manager-approve → publish-pending; manager-reject → terminal 'killed' state. Rejection counter does not reset."
+    },
+    {
+      "ambiguity_id": "AMB-4",
+      "assumption": "'Under manager review' is a distinct state. The document is not editable during manager review."
+    },
+    {
+      "ambiguity_id": "AMB-5",
+      "assumption": "Published documents are auto-archived 30 days after publish."
+    },
+    {
+      "ambiguity_id": "AMB-6",
+      "assumption": "Auto-archive is timer-driven from publish time only. Archive is a terminal state; no restore."
+    },
+    {
+      "ambiguity_id": "AMB-7",
+      "assumption": "Publish-pending TTL is 7 days; if author does not publish within 7 days, the document auto-expires back to draft."
+    },
+    {
+      "ambiguity_id": "AMB-8",
+      "assumption": "On expiry back to draft, the rejection counter is preserved (not reset). An expiry notification is sent to the author."
+    },
+    {
+      "ambiguity_id": "AMB-9",
+      "assumption": "On review request, exactly one reviewer is auto-assigned from a reviewer pool. No concurrent multi-reviewer flow."
+    },
+    {
+      "ambiguity_id": "AMB-10",
+      "assumption": "An explicit 'under_review' state exists between draft and approve/reject decisions."
+    },
+    {
+      "ambiguity_id": "AMB-11",
+      "assumption": "Edit attempts on non-editable states (under_review, publish_pending, published, archived, under_manager_review) are rejected with an error and do not change state."
+    },
+    {
+      "ambiguity_id": "AMB-12",
+      "assumption": "Document deletion is out of scope for this FSM; no delete event modeled."
+    }
+  ]
+}

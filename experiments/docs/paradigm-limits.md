@@ -10,10 +10,12 @@
 
 | 도메인 | Spec→FSM | Test paths | Coverage | Pass rate | **Detection rate** |
 |---|---|---|---|---|---|
-| `password/reset` | 5 states · 7 events · 19 transitions | 19 | 100% | 53% (10/19) | **2/3 = 67%** ✅ |
-| `document/approval` | 6 states · 9 events · 20 transitions | 17 | 95% | 76% (13/17) | **0/2 = 0%** ⚠ |
+| `password/reset` | 5 states · 7 events · 21 transitions | 21 | 100% | 48% (10/21) | **2/3 = 67%** ✅ |
+| `document/approval` | 6 states · 9 events · 17 transitions | 19 | 88% | 68% (13/19) | **1/2 = 50%** ⚠ |
 
-두 도메인 모두 **transition coverage 95%↑** 인데 detection rate 차이가 67% vs 0%.
+(Phase 9 적용 후 측정. 이전에는 password 도 19 path, document 0/2.)
+
+두 도메인 모두 **transition coverage 88%↑** 인데 detection rate 차이 67% vs 50%.
 이 격차가 paradigm 의 진단 지점이다.
 
 ## 2. 무엇이 풀렸는가 — `sutEventHints` 의 효과
@@ -34,17 +36,29 @@ pendingPublish -- TICK --> draft          (guard: ticks >= publishDeadline)
 
 ## 3. 그래도 0/2 인 이유 — 세 가지 구조적 한계
 
-### L1 — Path generator 가 누적 임계 cover 안 함
+### L1 — Path generator 가 누적 임계 cover 안 함 — **[Phase 9 에서 해결]**
 
 BUG-A1 trigger 는 `REQUEST_REVIEW → REJECT × 3 → REQUEST_REVIEW → REJECT × 3 ...` 누적.
 `@xstate/graph` 의 `getShortestPaths + getSimplePaths` 는 각 transition 을 **최소 1회**
 밟는 path 만 생성. guard 양쪽 boundary value 를 모두 cover 한다는 보장이 없다.
 
-실제로 마지막 run 의 17 paths 중 **REJECT 가 한 번이라도 등장하는 path 가 0개**.
+Phase 8 까지 마지막 run 의 17 paths 중 **REJECT 가 한 번이라도 등장하는 path 가 0개**였다.
 → BUG-A1 시그너처를 아무리 잘 짜도 **평가할 path 자체가 없는** 상태.
 
-이건 paradigm 의 **I 단계 (Integrate)** 가 algorithmic 인 점에서 오는 한계.
-"guard 가 N 인 boundary 를 N-1, N, N+1 모두 cover" 같은 정책이 path generator 에 없다.
+이건 paradigm 의 **I 단계 (Integrate)** 가 algorithmic 인 점에서 오는 한계 — *였다*.
+
+**Phase 9 의 fix**: `prism/src/agents/integrate.ts` 에 *sibling-cycle boundary path
+expansion* 을 추가. 각 transition T 의 guard 텍스트에서 정수 임계 N 을 정규식으로 추출,
+T 의 자매 transition (같은 from + event) 의 target 으로 갔다가 T.from 으로 돌아오는
+짧은 path 를 cycle 로 잡고, cycle 을 (N-1)회 / N회 돌린 두 boundary path 를 자동 생성.
+
+자매 기반 cycle 의 의미: 자매 transition 의 event = T.event 자체이므로 cycle 안에서
+T.event 가 발화 → 카운터를 의미적으로 누적시킨다고 가정. (v1 의 단순 BFS shortest cycle
+은 의미 없는 self-loop `CREATE`/`EDIT` 을 잡아 fail.)
+
+결과 (document/approval, 2026-06-21 run): `T16 = REQUEST_REVIEW → REJECT → REQUEST_REVIEW
+→ REJECT → REQUEST_REVIEW`, expected `managerReview`, actual `inReview` → BUG-A1 hypothesize
+발화 → **detection 0/2 → 1/2 = 50%**.
 
 ### L2 — FSM 의 시간 추상화 ≠ SUT 의 이벤트 시간
 
@@ -90,7 +104,8 @@ managerReview 로 두면, **정상 SUT 도 실패**한다 (정책 차이로). �
 | Phase 4 (DomainProfile 분리만) | 어휘 미스매치 silent drop → 거짓 BUG-1/2 라벨 | 63% | **2/3 false positive** |
 | Phase 7 (sutEventHints 주입) | LLM 이 REJECT 누적/TICK 시간 가드 정확히 모델링 | 69% | 0/2 (진짜 negative) |
 | Phase 8-A (knownEvents + signature 완화) | TICK/CREATE/EDIT silent drop 해소, 시그너처가 path 만 있으면 대응 가능 | 65% | 0/2 |
-| Phase 8-A + state alias | `publishPending` ↔ `pendingPublish` word-order 흡수 | **76%** | 0/2 |
+| Phase 8-A + state alias | `publishPending` ↔ `pendingPublish` word-order 흡수 | 76% | 0/2 |
+| **Phase 9 (sibling-cycle boundary)** | guard 의 정수 임계로 cumulative path 자동 생성 → BUG-A1 trigger 만들어짐 | **68%** | **1/2 = 50%** ✅ |
 
 → pass rate 는 단조 회복하는데 detection 만 0 으로 멈춤. 이게 §3 의 L1–L3 가 **단순 어휘
 fix 로는 안 풀리는 본질적 한계** 라는 증거.
@@ -105,11 +120,11 @@ fix 로는 안 풀리는 본질적 한계** 라는 증거.
 | 시간 boundary-cross event 모델링 | **L2 — 미해결** | sutEventHints 강화로 일부 가능 |
 | 정책 임계 정합 | hypothesizeDefect 시그너처 완화로 흡수 가능 | 시그너처 작성 |
 
-→ **L1, L2 는 paradigm 측에서 풀어야 한다.** 후속 작업 후보:
+→ **L1 은 Phase 9 에서 해결됨.** L2, L3 후속 작업 후보:
 
-- (B) `@xstate/graph` path 생성에 guard boundary 정책 추가
-- (C) FSM 어휘에 boundary-cross abstract event (e.g. `*_AFTER_*`) 자동 도입 규칙
-- (D) Refine 단계에 SUT 의 reference policy 값(임계, TTL) 도 hints 로 주입
+- ~~(B) `@xstate/graph` path 생성에 guard boundary 정책 추가~~ → **Phase 9 완료**
+- (C) FSM 어휘에 boundary-cross abstract event (e.g. `*_AFTER_*`) 자동 도입 규칙 — L2 대응
+- (D) Refine 단계에 SUT 의 reference policy 값(임계, TTL) 도 hints 로 주입 — L3 정합성 강화
 
 ## 7. 발표/논문에서의 활용
 

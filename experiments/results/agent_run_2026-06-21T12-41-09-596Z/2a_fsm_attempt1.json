@@ -1,0 +1,186 @@
+{
+  "fsm": {
+    "states": [
+      "draft",
+      "underReview",
+      "managerReview",
+      "publishPending",
+      "published",
+      "archived"
+    ],
+    "events": [
+      "CREATE",
+      "EDIT",
+      "REQUEST_REVIEW",
+      "APPROVE",
+      "REJECT",
+      "MANAGER_APPROVE",
+      "MANAGER_REJECT",
+      "PUBLISH",
+      "TICK"
+    ],
+    "initial": "draft",
+    "finals": [
+      "archived"
+    ],
+    "transitions": [
+      {
+        "from": "draft",
+        "event": "CREATE",
+        "to": "draft",
+        "guard": null,
+        "satisfies_requirements": [
+          "R1"
+        ]
+      },
+      {
+        "from": "draft",
+        "event": "EDIT",
+        "to": "draft",
+        "guard": null,
+        "satisfies_requirements": [
+          "R6a"
+        ]
+      },
+      {
+        "from": "draft",
+        "event": "REQUEST_REVIEW",
+        "to": "underReview",
+        "guard": "rejectCount < 3",
+        "satisfies_requirements": [
+          "R2"
+        ]
+      },
+      {
+        "from": "draft",
+        "event": "REQUEST_REVIEW",
+        "to": "managerReview",
+        "guard": "rejectCount >= 3",
+        "satisfies_requirements": [
+          "R4"
+        ]
+      },
+      {
+        "from": "underReview",
+        "event": "APPROVE",
+        "to": "publishPending",
+        "guard": null,
+        "satisfies_requirements": [
+          "R3a"
+        ]
+      },
+      {
+        "from": "underReview",
+        "event": "REJECT",
+        "to": "draft",
+        "guard": "rejectCount + 1 < 3",
+        "satisfies_requirements": [
+          "R3b"
+        ]
+      },
+      {
+        "from": "underReview",
+        "event": "REJECT",
+        "to": "draft",
+        "guard": "rejectCount + 1 >= 3",
+        "satisfies_requirements": [
+          "R3b",
+          "R4"
+        ]
+      },
+      {
+        "from": "draft",
+        "event": "EDIT",
+        "to": "draft",
+        "guard": "rejectCount > 0",
+        "satisfies_requirements": [
+          "R6a"
+        ]
+      },
+      {
+        "from": "managerReview",
+        "event": "MANAGER_APPROVE",
+        "to": "publishPending",
+        "guard": null,
+        "satisfies_requirements": [
+          "R4",
+          "R3a"
+        ]
+      },
+      {
+        "from": "managerReview",
+        "event": "MANAGER_REJECT",
+        "to": "draft",
+        "guard": null,
+        "satisfies_requirements": [
+          "R4",
+          "R3b"
+        ]
+      },
+      {
+        "from": "publishPending",
+        "event": "PUBLISH",
+        "to": "published",
+        "guard": "ticksSincePending <= publishDeadline",
+        "satisfies_requirements": [
+          "R5a"
+        ]
+      },
+      {
+        "from": "publishPending",
+        "event": "PUBLISH",
+        "to": "draft",
+        "guard": "ticksSincePending > publishDeadline",
+        "satisfies_requirements": [
+          "R7"
+        ]
+      },
+      {
+        "from": "publishPending",
+        "event": "TICK",
+        "to": "publishPending",
+        "guard": "ticksSincePending + 1 <= publishDeadline",
+        "satisfies_requirements": [
+          "R5a"
+        ]
+      },
+      {
+        "from": "publishPending",
+        "event": "TICK",
+        "to": "draft",
+        "guard": "ticksSincePending + 1 > publishDeadline",
+        "satisfies_requirements": [
+          "R7"
+        ]
+      },
+      {
+        "from": "published",
+        "event": "TICK",
+        "to": "published",
+        "guard": "ticksSincePublished + 1 <= archiveTimeout",
+        "satisfies_requirements": [
+          "R5b"
+        ]
+      },
+      {
+        "from": "published",
+        "event": "TICK",
+        "to": "archived",
+        "guard": "ticksSincePublished + 1 > archiveTimeout",
+        "satisfies_requirements": [
+          "R5b"
+        ]
+      },
+      {
+        "from": "archived",
+        "event": "TICK",
+        "to": "archived",
+        "guard": null,
+        "satisfies_requirements": [
+          "R6b"
+        ]
+      }
+    ]
+  },
+  "reasons": []
+}
