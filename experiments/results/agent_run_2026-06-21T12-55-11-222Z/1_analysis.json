@@ -1,0 +1,158 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "When an author creates a new document, it starts in the draft state."
+    },
+    {
+      "id": "R2",
+      "text": "An author can request review on a draft document; the requested document is delivered to a reviewer."
+    },
+    {
+      "id": "R3a",
+      "text": "A reviewer can approve a document under review, in which case it moves to the pending-publish (게시 대기) state."
+    },
+    {
+      "id": "R3b",
+      "text": "A reviewer can reject a document under review, in which case it returns to the draft state."
+    },
+    {
+      "id": "R4",
+      "text": "If the same document is rejected multiple times, it is escalated; a normal reviewer can no longer handle it and a manager review is required."
+    },
+    {
+      "id": "R5a",
+      "text": "A document in the pending-publish state is published directly by the author."
+    },
+    {
+      "id": "R5b",
+      "text": "A published document is archived after a certain period of time."
+    },
+    {
+      "id": "R6a",
+      "text": "Documents in the draft or rejected state can be edited."
+    },
+    {
+      "id": "R6b",
+      "text": "Documents in the pending-publish, published, or archived state cannot be edited."
+    },
+    {
+      "id": "R7",
+      "text": "If a document in the pending-publish state is not published by the author for a long time, it automatically expires and returns to the draft state."
+    }
+  ],
+  "ambiguities": [
+    {
+      "requirement_id": "R3b",
+      "phrase": "반려된 문서는 다시 초안으로 돌아간다",
+      "kind": "missing_case",
+      "question": "When a rejected document returns to draft, is the rejection counter preserved across the draft→review cycle, and does it accumulate only on this specific document or across versions/edits?"
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "여러 번 반려되면 escalation",
+      "kind": "missing_quantification",
+      "question": "How many rejections trigger escalation (e.g. 2, 3, N)? Is the threshold counted per document lifetime or per review cycle?"
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "manager 검토가 필요하다",
+      "kind": "underspecified_criteria",
+      "question": "After escalation, what are the manager's possible outcomes (approve / reject / send back to author / terminate)? Does manager approval go to pending-publish directly?"
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "escalation",
+      "kind": "missing_case",
+      "question": "Is 'escalated' a distinct state, or does the document remain in 'under review' but routed to a manager? Can the author edit while escalated?"
+    },
+    {
+      "requirement_id": "R5b",
+      "phrase": "일정 시간 후 archive",
+      "kind": "missing_quantification",
+      "question": "What is the exact archival delay after publish (e.g. 30 days)?"
+    },
+    {
+      "requirement_id": "R5b",
+      "phrase": "archive",
+      "kind": "missing_case",
+      "question": "Is archive a terminal state, or can an archived document be restored / re-published / deleted?"
+    },
+    {
+      "requirement_id": "R6a",
+      "phrase": "수정할 수 있으나",
+      "kind": "missing_case",
+      "question": "When a draft is edited after rejection, does that reset the rejection count? Does editing during 'under review' get blocked or cancel the review?"
+    },
+    {
+      "requirement_id": "R7",
+      "phrase": "오래 publish 하지 않으면",
+      "kind": "missing_quantification",
+      "question": "What is the exact expiration timeout for pending-publish (e.g. 7 days)?"
+    },
+    {
+      "requirement_id": "R7",
+      "phrase": "자동으로 expire 되어 초안으로 돌아간다",
+      "kind": "missing_case",
+      "question": "On expiration back to draft, is the prior approval invalidated and rejection counter reset? Is the author notified?"
+    },
+    {
+      "requirement_id": "R2",
+      "phrase": "reviewer 에게 전달된다",
+      "kind": "underspecified_criteria",
+      "question": "How is the reviewer assigned (specific user, role, pool)? Can the author choose? What happens if no reviewer is available?"
+    },
+    {
+      "requirement_id": "R5a",
+      "phrase": "작성자가 직접 publish",
+      "kind": "missing_case",
+      "question": "Can anyone other than the original author publish (e.g. delegate, manager)? What if the author is unavailable?"
+    }
+  ],
+  "resolved_assumptions": [
+    {
+      "ambiguity_id": "AMB-1",
+      "assumption": "Rejection counter is preserved on the document across draft↔review cycles and is not reset by edits; it resets only on successful approval or expiration."
+    },
+    {
+      "ambiguity_id": "AMB-2",
+      "assumption": "Escalation threshold = 3 rejections (configurable). Counted per document lifetime."
+    },
+    {
+      "ambiguity_id": "AMB-3",
+      "assumption": "Manager can approve (→ pending-publish) or reject (→ draft, terminal-style with author notification). No further escalation."
+    },
+    {
+      "ambiguity_id": "AMB-4",
+      "assumption": "'Escalated / manager-review' is a distinct state; author cannot edit while in this state."
+    },
+    {
+      "ambiguity_id": "AMB-5",
+      "assumption": "Archive delay after publish = 30 days."
+    },
+    {
+      "ambiguity_id": "AMB-6",
+      "assumption": "Archive is terminal; no restore/re-publish transitions modeled in v1."
+    },
+    {
+      "ambiguity_id": "AMB-7",
+      "assumption": "Editing a draft does not reset the rejection counter. Editing is disallowed while 'under review'; the author must cancel review first (out of scope for v1, assume not allowed)."
+    },
+    {
+      "ambiguity_id": "AMB-8",
+      "assumption": "Pending-publish expiration timeout = 7 days."
+    },
+    {
+      "ambiguity_id": "AMB-9",
+      "assumption": "On expiration, the document returns to draft, the prior approval is invalidated, but the rejection counter is NOT reset; the author is notified."
+    },
+    {
+      "ambiguity_id": "AMB-10",
+      "assumption": "Reviewer is assigned from a reviewer pool by the system at review-request time; reviewer availability is assumed."
+    },
+    {
+      "ambiguity_id": "AMB-11",
+      "assumption": "Only the original author can publish a pending-publish document in v1."
+    }
+  ]
+}
