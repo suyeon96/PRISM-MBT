@@ -30,7 +30,7 @@
 
 ## 3. Coverage (algorithmic MBT)
 
-- Test paths generated: **17**
+- Test paths generated: **20**
 - Transition coverage: **95%** (19/20)
 - States covered: draft, underReview, publishPending, published, archived
 
@@ -38,14 +38,14 @@
 
 | Requirement | Transitions | Test paths covering it |
 |---|---|---|
-| R1 | 1 | T4 |
-| R2 | 1 | T1, T2, T3, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17 |
+| R1 | 1 | T4, T18, T19 |
+| R2 | 1 | T1, T2, T3, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19, T20 |
 | R3a | 2 | T2, T3, T10, T11, T12, T13, T14, T15, T16, T17 |
-| R3b | 3 | T6 |
-| R4 | 6 | T1, T2, T3, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17 |
+| R3b | 3 | T6, T20 |
+| R4 | 6 | T1, T2, T3, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19, T20 |
 | R5a | 2 | T3, T10, T11, T13, T14, T15, T16, T17 |
 | R5b | 3 | T13, T14, T16, T17 |
-| R6a | 2 | T5, T7 |
+| R6a | 2 | T5, T7, T20 |
 | R6b | 3 | T12, T15, T16 |
 | R7 | 2 | (none) |
 
@@ -59,7 +59,7 @@
 | BUG-A2 | PUBLISH 시 deadline 검증 누락. 만료된 pendingPublish 도 publish 됨. | ❌ |
 
 **Defect detection rate**: 0/2 = 0%
-**Path pass rate**: 76%  (mismatches = potential defect signals or vocabulary mismatch)
+**Path pass rate**: 75%  (mismatches = potential defect signals or vocabulary mismatch)
 
 ## 6. Failing paths (defect evidence)
 
@@ -69,3 +69,4 @@
 | T9 | `REQUEST_REVIEW → MANAGER_REJECT` | `draft` | `inReview` | (unknown) | — |
 | T10 | `REQUEST_REVIEW → APPROVE → TICK` | `pendingPublish` | `draft` | (unknown) | — |
 | T13 | `REQUEST_REVIEW → APPROVE → PUBLISH → TICK` | `published` | `archived` | (unknown) | — |
+| T19 | `CREATE → CREATE → CREATE → REQUEST_REVIEW` | `managerReview` | `inReview` | (unknown) | — |

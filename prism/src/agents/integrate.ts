@@ -125,6 +125,89 @@ export function runMBTGenerator(fsm: FSMCandidate): TestPlan {
     statesCovered.add(t.to);
   }
 
+  // 3) Guard boundary expansion — guard 텍스트에 정수 임계 N 이 있고
+  //    "자매 transition" (같은 from+event, 다른 가드) 을 통과하는 사이클이 존재하면,
+  //    사이클 (N-1)회 / N회 후 t.event 발화하는 boundary path 를 추가.
+  //
+  //    자매 기반 사이클의 의미: 자매 transition 의 target 으로 갔다가 다시 t.from 으로
+  //    돌아오는 동안 카운터가 누적된다고 가정 (의미 없는 self-loop 인 CREATE/EDIT 회피).
+  //    누적 카운터 결함 (BUG-A1 류) 과 시간 임계 결함 탐지가 목적.
+  function shortestPathBetween(from: string, to: string): string[] | null {
+    if (from === to) return [];
+    const visited = new Map<string, string[]>();
+    visited.set(from, []);
+    const queue: string[] = [from];
+    while (queue.length > 0) {
+      const cur = queue.shift()!;
+      for (const { event, to: next } of adj.get(cur) ?? []) {
+        if (next === to) return [...visited.get(cur)!, event];
+        if (!visited.has(next)) {
+          visited.set(next, [...visited.get(cur)!, event]);
+          queue.push(next);
+        }
+      }
+    }
+    return null;
+  }
+  function extractThreshold(guard: string | null | undefined): number | null {
+    if (!guard) return null;
+    const m = guard.match(/(?:>=|>|<=|<|==|=)\s*(\d+)|(\d+)\s*(?:or more|이상|회)/i);
+    if (!m) return null;
+    const n = Number(m[1] ?? m[2]);
+    return Number.isFinite(n) && n >= 1 && n <= 20 ? n : null;
+  }
+  const boundaryPathsAdded: string[] = [];
+  for (const t of fsm.transitions) {
+    const N = extractThreshold(t.guard);
+    if (N === null || N < 2) continue;
+    const prefix = shortestTo.get(t.from);
+    if (!prefix) continue;
+    // 자매: 같은 (from, event), 다른 target 또는 다른 (작은) 임계
+    const siblings = fsm.transitions.filter(
+      (x) => x !== t && x.from === t.from && x.event === t.event,
+    );
+    // 자매: 다른 target 으로 가는 같은 (from, event). 임계가 같아도 (< N vs >= N) 자매.
+    const sibling = siblings.find((s) => s.to !== t.from || siblings.length === 1) ?? siblings[0];
+    if (!sibling) continue;
+    // 사이클 = [t.event, ...sibling.to → t.from 의 back-path]
+    const back = shortestPathBetween(sibling.to, t.from);
+    if (back === null) continue;
+    const cycleBody = [t.event, ...back];
+
+    // (a) "exact" boundary — t.event 가 정확히 N 번 발화. FSM 가드 통과 → t.to.
+    const exactEvents = [...prefix];
+    for (let k = 0; k < N - 1; k++) exactEvents.push(...cycleBody);
+    exactEvents.push(t.event); // N 번째
+    const exactKey = exactEvents.join("|") + "::" + t.to;
+    if (!seen.has(exactKey)) {
+      seen.add(exactKey);
+      paths.push({
+        id: `T${++i}`,
+        events: exactEvents,
+        expected_final_state: t.to,
+        rationale: `boundary @ N=${N} via sibling cycle (covers guard "${t.guard}")`,
+      });
+      boundaryPathsAdded.push(`${t.from} -- ${t.event} --> ${t.to} @ ${N}`);
+    }
+
+    // (b) "below" boundary — t.event 가 N-1 번 발화. FSM 가드 미달 → sibling.to.
+    if (N >= 2) {
+      const belowEvents = [...prefix];
+      for (let k = 0; k < N - 2; k++) belowEvents.push(...cycleBody);
+      belowEvents.push(t.event); // N-1 번째
+      const belowKey = belowEvents.join("|") + "::" + sibling.to;
+      if (!seen.has(belowKey)) {
+        seen.add(belowKey);
+        paths.push({
+          id: `T${++i}`,
+          events: belowEvents,
+          expected_final_state: sibling.to,
+          rationale: `boundary @ N=${N - 1} via sibling cycle (below threshold)`,
+        });
+      }
+    }
+  }
+
   return {
     paths,
     coverage_summary: {
@@ -132,6 +215,7 @@ export function runMBTGenerator(fsm: FSMCandidate): TestPlan {
       transitions_covered: [...covered],
       transitions_total: fsm.transitions.length,
       coverage_ratio: covered.size / Math.max(1, fsm.transitions.length),
+      boundary_paths_added: boundaryPathsAdded,
     },
   };
 }

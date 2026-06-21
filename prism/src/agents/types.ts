@@ -61,6 +61,9 @@ export const TestPlanZ = z.object({
     transitions_covered: z.array(z.string()),
     transitions_total: z.number(),
     coverage_ratio: z.number(),
+    // Phase 9 (B): guard 텍스트의 정수 임계 + cycle 으로 boundary path 자동 추가된 목록.
+    // 누적 카운터/시간 임계 결함 탐지를 위해 transition coverage 위에 얹는 추가 정책.
+    boundary_paths_added: z.array(z.string()).optional(),
   }),
 });
 
