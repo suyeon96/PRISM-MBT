@@ -2,7 +2,7 @@
 
 > 이 문서는 **PRISM** Agent 5단계 paradigm 과 `commands/` 슬래시 커맨드 진입점, 그 산출물 (`pipeline/{feature}/`) 의 스키마/흐름을 정리한다.
 > PRISM = **P**arse · **R**efine · **I**ntegrate · **S**imulate · **M**atrix — 자연어 spec 을 측정 가능한 evidence 로 분해한다는 비유.
-> 발표 슬라이드 16 ("Agent 의 가치는 정수치 향상이 아니라 traceability · saga · plug-in") 의 plug-in 주장을 코드로 구현한 결과물.
+> Agent 의 가치는 단순한 정수치 향상이 아니라 traceability · saga compensation · plug-in 가능성이며, 이 문서는 그 plug-in 주장을 코드로 구현한 결과물을 기술한다.
 
 ---
 
@@ -196,7 +196,7 @@ $ echo '{"feature":"password/reset"}' | npx tsx scripts/pipeline/cli.ts metrics
 생성된 `pipeline/password/reset/5_traceability.md` 는 원본 `results/agent_run_*/5_traceability.md` 와 cost 행 1줄을 제외하고 완전 동일 — replay 가 evidence 동등성을 보존함을 확인.
 
 ### 발견
-지표 4 (test coverage) 와 5 (defect detection) 의 낮은 값은 LLM 이 생성한 event 이름 (`SUBMIT_TOKEN` + `TOKEN_VALID` 2단계 분리) 과 B1 의 canonical event (`SUBMIT_TOKEN_VALID` 단일) 의 불일치에서 온다. 발표 슬라이드 14 의 "**모델이 transition 을 빠뜨리거나 event 를 혼동**" 주장의 정량적 증거.
+지표 4 (test coverage) 와 5 (defect detection) 의 낮은 값은 LLM 이 생성한 event 이름 (`SUBMIT_TOKEN` + `TOKEN_VALID` 2단계 분리) 과 B1 의 canonical event (`SUBMIT_TOKEN_VALID` 단일) 의 불일치에서 온다. 즉 **모델이 transition 을 빠뜨리거나 event 를 혼동** 한다는 가설의 정량적 증거다.
 
 ---
 

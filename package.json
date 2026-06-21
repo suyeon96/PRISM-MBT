@@ -1,27 +1,27 @@
 {
-  "name": "mbt-project",
+  "name": "prism-mbt-monorepo",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "LLM-assisted MBT for Requirement-Code Trust (SE 3.0 research)",
+  "description": "PRISM — 5-stage paradigm (Parse · Refine · Integrate · Simulate · Matrix) for grounding natural-language requirements in measurable evidence via FSM + Model-Based Testing.",
+  "license": "Apache-2.0",
   "scripts": {
     "test": "vitest run",
     "test:b1": "vitest run experiments/baselines/b1_human",
-    "experiments": "tsx experiments/evaluation/run_experiments.ts",
-    "experiments:5way": "tsx experiments/evaluation/run_5way.ts",
-    "mutation": "stryker run",
+    "typecheck": "tsc --noEmit",
     "agent:demo": "tsx prism/src/agents/orchestrator.ts",
     "agent:replay": "tsx prism/src/agents/replay.ts",
     "agent:repeated": "tsx experiments/scripts/run_repeated.ts",
+    "experiments": "tsx experiments/evaluation/run_experiments.ts",
+    "experiments:5way": "tsx experiments/evaluation/run_5way.ts",
     "analyze:pr": "tsx experiments/evaluation/defect_analysis_pr.ts",
     "analyze:da": "tsx experiments/evaluation/defect_analysis_da.ts",
-    "build:pptx": "tsx experiments/scripts/build_pptx.ts"
+    "mutation": "stryker run"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.40.0",
     "@xstate/graph": "^3.0.0",
     "dotenv": "^17.4.2",
-    "pptxgenjs": "^4.0.1",
     "xstate": "^5.18.0",
     "zod": "^3.23.0"
   },

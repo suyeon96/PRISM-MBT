@@ -4,5 +4,8 @@ node_modules/
 experiments/results/raw/
 experiments/pipeline/run_*/
 prism/dist/
+coverage/
+.stryker-tmp/
+.tsbuildinfo
 *.log
 .DS_Store

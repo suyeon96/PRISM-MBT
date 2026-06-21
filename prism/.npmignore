@@ -1,0 +1,13 @@
+# When prism-mbt is published via npm pack/publish from prism/,
+# only the OSS surface should ship — not the research artifacts.
+
+# Build / IDE
+dist/
+.DS_Store
+*.log
+
+# Tests do not need to ship (sources of truth are the .ts files themselves)
+tests/
+
+# Anything outside prism/ is the monorepo's research tree
+../experiments/

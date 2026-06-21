@@ -65,7 +65,7 @@ visible as evidence rather than silently hidden.
 ## What lives outside `prism/`
 
 The [`experiments/`](../../experiments) tree contains the research artifacts:
-two domains, six baselines, evaluation metrics, and the presentation. None of
+two domains, six baselines, evaluation metrics, and the study's paper. None of
 it is required by PRISM itself; it serves only as a working example of the
 paradigm applied to two real domains.
 

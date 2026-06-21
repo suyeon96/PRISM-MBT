@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test & type-check (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Run vitest
+        run: npm test
+        env:
+          # No real API key needed for vitest — the suites that hit Anthropic
+          # are guarded and skipped when ANTHROPIC_API_KEY is absent.
+          CI: 'true'
+
+  lint-structure:
+    name: Domain isolation guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ensure prism/src/ does not import experiments domain code directly
+        # The only allowed coupling is the documented side-effect import of
+        # DomainProfile modules from orchestrator.ts / replay.ts / pipeline/cli.ts.
+        # Any other reach from prism/src/ into experiments/domains/{password-reset,document-approval}/
+        # would break the OSS contract.
+        run: |
+          set -eu
+          violations=$(grep -rn 'experiments/domains' prism/src/ \
+            | grep -v 'profile.ts' \
+            || true)
+          if [ -n "$violations" ]; then
+            echo "::error::prism/src/ leaks into experiments/domains/ outside of profile.ts:"
+            echo "$violations"
+            exit 1
+          fi
+          echo "OK: prism/src/ stays domain-agnostic."

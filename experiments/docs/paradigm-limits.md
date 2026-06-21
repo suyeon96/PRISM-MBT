@@ -198,34 +198,35 @@ fix 로는 안 풀리는 본질적 한계** 라는 증거.
 - (F) 3번째 도메인 검증 — paradigm 의 transferability 정량화
 - (I) Validator 단계에 "SUT event 전수 등장" 검증 — saga 재시도 trigger (12b 의 시그너처 완화보다 더 근본적 해법)
 
-## 7. 발표/논문에서의 활용
+## 7. 종합 narrative
 
-처음 도메인 격차(67% vs 0%)는 paradigm 의 약점을 *정량적으로* 진단해주었고, 그 진단을 따라
-Phase 7 → 8 → 9 → 10 에서 약점을 단계별로 풀어 두 도메인 모두 **100% detection** 으로 도달했다.
+처음 도메인 격차 (67% vs 0%) 는 paradigm 의 약점을 *정량적으로* 진단해 주었고, 그 진단을 따라
+Phase 7 → 8 → 9 → 10 → 12 에서 약점을 단계별로 풀어 두 도메인 모두 **100% detection** 으로 도달했다.
 
-이 trajectory 자체가 발표/논문의 핵심 narrative 다:
+이 trajectory 자체가 본 연구의 핵심 narrative 다:
 
-1. **paradigm 의 첫 작동 (Phase 4–7)**: 67% / 0%. 두 도메인 격차 자체가 진단 evidence.
-2. **L1 해결 (Phase 9, sibling-cycle boundary)**: 누적 카운터 결함을 cover. DA 0/2 → 1/2.
-3. **L2/L3 해결 (Phase 10, policyValues + smarter mapping)**: 시간 boundary 결함도 cover.
-   두 도메인 모두 100%.
-4. **여전한 trade-off**: paradigm 의 약점이 사라진 게 아니라 **도메인 profile 작성 부담**으로
+1. **Paradigm 의 첫 작동 (Phase 4–7)** — 67% / 0%. 두 도메인 격차 자체가 진단 evidence.
+2. **L1 해결 (Phase 9, sibling-cycle boundary)** — 누적 카운터 결함을 cover. DA 0/2 → 1/2.
+3. **L2/L3 해결 (Phase 10, policyValues + smarter mapping)** — 시간 boundary 결함도 cover.
+   두 도메인 모두 single-run 100%.
+4. **L4 발견 + 해결 (Phase 11–12)** — 5-run 측정이 PR 의 single-run 100% 가 lucky outlier
+   였음을 0.53 ± 0.18 로 정정. multi-line sutEventHints + signature relax 로 5/5 안정.
+5. **여전한 trade-off** — paradigm 의 약점이 사라진 게 아니라 **도메인 profile 작성 부담** 으로
    이전. 외부 사용자는 자기 SUT 의 policyValues / counterEvents / sutEventHints 를 명시해야 한다.
-   이 부담을 어떻게 줄이느냐가 다음 paradigm 단계 (D, E, F) 의 과제.
+   이 부담을 어떻게 줄이느냐가 다음 paradigm 단계 (D, F, I) 의 과제.
 
-따라서 발표 메시지 (Phase 12 통합 버전):
+핵심 메시지 요약:
 
-- "PRISM 의 5 단계 paradigm 은 **5 결함 타입 모두 100% ± 0% 안정 탐지** — 두 도메인 ×
-  5 run × 5 BUG = 25/25 매 run 잡힌다 (Phase 12b). 누적 임계, 시간 boundary, 단발 negative,
-  Boolean policy invariant, 그리고 그 조합."
-- "이 안정성은 처음부터 있었던 게 아니라 **paradigm 의 진단 evidence 가 단계적으로 약점을
-  드러내고 단계적으로 풀린 결과** 다. Phase 4 false positive → Phase 7 진짜 0/2 → Phase 9
-  L1 해결 → Phase 10 L2 해결 → Phase 11 L4 발견 → Phase 12 L4 + BUG-1 해결."
-- "**PRISM 의 진짜 메타 가치**: paradigm 의 약점이 *측정 가능* 하고 *진단 가능* 하다는 것.
-  single-run 결과가 lucky outlier 인 경우도 5-run 측정으로 드러나며 (Phase 11 의 PR
-  0.53 ± 0.18 발견), 어떤 단계의 어떤 기능 추가로 풀릴지 파일 단위로 정의 가능."
-- "남은 paradigm 과제 (D, F, I) — 도메인 profile 작성 부담 자동화, 3번째 도메인 검증,
-  Validator 의 SUT event 전수 검증 — 는 §6 에 박제. 모두 incremental 한 단계적 작업."
+- PRISM 의 5 단계 paradigm 은 **5 결함 타입 모두 1.00 ± 0.00 안정 탐지** —
+  두 도메인 × 5 run × 5 BUG = 25/25 매 run 잡힌다 (Phase 12). 누적 임계, 시간 boundary,
+  단발 negative, Boolean policy invariant, 그리고 그 조합.
+- 이 안정성은 처음부터 있었던 게 아니라 **paradigm 의 진단 evidence 가 단계적으로 약점을
+  드러내고 단계적으로 풀린 결과** 다.
+- **PRISM 의 메타 가치**: paradigm 의 약점이 *측정 가능* 하고 *진단 가능* 하다는 것.
+  single-run 결과가 lucky outlier 인 경우도 5-run 측정으로 드러나며, 어떤 단계의 어떤 기능
+  추가로 풀릴지 파일 단위로 정의 가능.
+- 남은 paradigm 과제 (D, F, I) — 도메인 profile 작성 부담 자동화, 3 번째 도메인 검증,
+  Validator 의 SUT event 전수 검증 — 는 §6 에 박제. 모두 incremental 한 단계적 작업.
 
 ## 8. 결함 타입별 paradigm 적합성 (Phase 11 발견)
 

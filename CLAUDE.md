@@ -18,14 +18,14 @@
 - `prism/src/pipeline/` — CLI + zod schema (`SCHEMA_VERSION` SSOT).
 - `prism/examples/` · `prism/docs/` — 외부 사용자용 reference & onboarding.
 
-**`experiments/`** — 본 졸업과제의 연구 산출물.
+**`experiments/`** — 본 프로젝트의 연구 산출물.
 - `experiments/domains/{password-reset,document-approval}/` — 각 도메인의 `spec.md` + `sut.ts` (의도 결함 `// BUG-{id}:` 주입) + `profile.ts` (DomainProfile 구현).
 - `experiments/baselines/{b1_human,b1_human_da,b2_llm_fsm,b3_llm_full,b3a_llm_tests,b3b_vibe}/` — 6개 baseline. b1 은 사람이 직접 쓴 ground-truth FSM + MBT.
 - `experiments/evaluation/` — `defect_catalog_{pr,da}.ts`, `metrics.ts`, `consistency.ts`, `run_*.ts`, `vibe_runner.ts`.
 - `experiments/pipeline/{feature}/` — PRISM stage 1-5 산출물 (각 step JSON + manifest).
-- `experiments/results/` — comparison 표/CSV, fsm 다이어그램, 발표 직결 데이터.
+- `experiments/results/` — comparison 표/CSV, fsm 다이어그램, agent run / repeated 측정 산출물.
 - `experiments/commands/` — FDD 슬래시 커맨드.
-- `experiments/presentation/`, `experiments/docs/` (GOALS / PIPELINE / PRISM_GUIDE / presentation_outline).
+- `experiments/docs/` — GOALS / PIPELINE / PRISM_GUIDE / paradigm-limits / paper 등.
 
 ## 4. 스택
 - **Node 22 (LTS)** + **TypeScript 5**
@@ -46,10 +46,13 @@
 - 비교 시점 모델/온도/시스템 프롬프트는 `results/run_{timestamp}/manifest.json` 에 기록.
 - 사람 개입 (B2/B3 fix) 은 "human correction effort = edited tokens / total tokens" 로 정량화.
 
-## 7. 발표용 산출물
-- `results/comparison.md` — B1/B2/B3 vs 6개 지표 비교표.
-- `results/fsm_diagrams/` — 각 FSM mermaid 다이어그램.
-- `results/traceability.md` — 요구사항 항목 → FSM 상태/전이 → 테스트 경로 → SUT 라인 매핑.
+## 7. 핵심 산출물
+- `experiments/results/comparison.md` — B1/B2/B3 vs 6개 지표 비교표.
+- `experiments/results/fsm_diagrams/` — 각 FSM mermaid 다이어그램.
+- `experiments/results/traceability.md` — 요구사항 항목 → FSM 상태/전이 → 테스트 경로 → SUT 라인 매핑.
+- `experiments/results/repeated_*/` — N-run 반복 측정 (`npm run agent:repeated`) 산출물.
+- `experiments/docs/paper.md` — 연구 결과 종합 보고.
+- `experiments/docs/paradigm-limits.md` — paradigm 의 작동 범위와 trajectory 박제.
 
 ## 8. PRISM Agent ↔ commands 대응 (paradigm plug-in)
 
