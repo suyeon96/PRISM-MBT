@@ -12,6 +12,7 @@
     "mutation": "stryker run",
     "agent:demo": "tsx prism/src/agents/orchestrator.ts",
     "agent:replay": "tsx prism/src/agents/replay.ts",
+    "agent:repeated": "tsx experiments/scripts/run_repeated.ts",
     "analyze:pr": "tsx experiments/evaluation/defect_analysis_pr.ts",
     "analyze:da": "tsx experiments/evaluation/defect_analysis_da.ts",
     "build:pptx": "tsx experiments/scripts/build_pptx.ts"
