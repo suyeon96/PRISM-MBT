@@ -93,9 +93,22 @@ export const passwordResetProfile: DomainProfile = {
     MAX_FAIL: "SUBMIT_TOKEN_INVALID",
     failCount: "SUBMIT_TOKEN_INVALID",
   },
-  sutEventHints:
-    "SUT events: REQUEST_RESET, SUBMIT_TOKEN(valid/invalid/expired), SUBMIT_PASSWORD(strong/weak), TICK. " +
-    "Lockout fires after MAX_FAIL failed tokens; token TTL applies to SUBMIT_TOKEN_EXPIRED.",
+  sutEventHints: [
+    "SUT events: REQUEST_RESET, SUBMIT_TOKEN_VALID, SUBMIT_TOKEN_INVALID, SUBMIT_TOKEN_EXPIRED, SUBMIT_PASSWORD_VALID, SUBMIT_PASSWORD_INVALID, LOCK_TIMEOUT.",
+    "",
+    "Modeling conventions:",
+    "- EVERY listed event MUST appear in at least one transition. Missing any of them",
+    "  collapses a defect class out of the test surface.",
+    "- Single-step negatives are DISTINCT failure modes — each gets its own branch:",
+    "  · SUBMIT_TOKEN_EXPIRED: token TTL elapsed before submission. Model it explicitly",
+    "    as a separate branch from the token-pending state (NOT as a derived effect of",
+    "    TICK followed by SUBMIT_TOKEN_VALID, and NOT collapsed into SUBMIT_TOKEN_INVALID).",
+    "  · SUBMIT_PASSWORD_INVALID: password policy violation (weak password). A separate",
+    "    branch from the password-entry state.",
+    "- Cumulative counter: SUBMIT_TOKEN_INVALID accumulates failCount; an integer threshold",
+    "  (e.g. MAX_FAIL=5) escalates to a locked state with a guard like 'failCount >= MAX_FAIL'.",
+    "- Time bound: LOCK_TIMEOUT auto-recovers from locked back to the entry state.",
+  ].join("\n"),
 };
 
 registerDomainProfile(passwordResetProfile);
