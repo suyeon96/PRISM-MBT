@@ -1,0 +1,193 @@
+{
+  "n_runs": 5,
+  "features": [
+    "password/reset",
+    "document/approval"
+  ],
+  "model": "claude-opus-4-7",
+  "generated_at": "2026-06-21T13:12:00.124Z",
+  "runs": {
+    "password/reset": [
+      {
+        "feature": "password/reset",
+        "outDir": "experiments/results/repeated_2026-06-21T13-05-03-156Z/runs/agent_run_2026-06-21T13-05-03-157Z_password_reset_run1",
+        "fsmAttempts": 1,
+        "totalCostUsd": 0.28089,
+        "paths": 22,
+        "transitionsTotal": 18,
+        "coverageRatio": 1,
+        "passRate": 0.36363636363636365,
+        "defectsDetected": [
+          "BUG-2",
+          "BUG-1"
+        ],
+        "paths_unique": 22,
+        "run": 1,
+        "ok": true,
+        "elapsedMs": 35837
+      },
+      {
+        "feature": "password/reset",
+        "outDir": "experiments/results/repeated_2026-06-21T13-05-03-156Z/runs/agent_run_2026-06-21T13-05-38-994Z_password_reset_run2",
+        "fsmAttempts": 1,
+        "totalCostUsd": 0.351,
+        "paths": 25,
+        "transitionsTotal": 22,
+        "coverageRatio": 1,
+        "passRate": 0.4,
+        "defectsDetected": [
+          "BUG-2"
+        ],
+        "paths_unique": 25,
+        "run": 2,
+        "ok": true,
+        "elapsedMs": 44945
+      },
+      {
+        "feature": "password/reset",
+        "outDir": "experiments/results/repeated_2026-06-21T13-05-03-156Z/runs/agent_run_2026-06-21T13-06-23-939Z_password_reset_run3",
+        "fsmAttempts": 1,
+        "totalCostUsd": 0.31738500000000003,
+        "paths": 20,
+        "transitionsTotal": 16,
+        "coverageRatio": 1,
+        "passRate": 0.5,
+        "defectsDetected": [
+          "BUG-2"
+        ],
+        "paths_unique": 20,
+        "run": 3,
+        "ok": true,
+        "elapsedMs": 43876
+      },
+      {
+        "feature": "password/reset",
+        "outDir": "experiments/results/repeated_2026-06-21T13-05-03-156Z/runs/agent_run_2026-06-21T13-07-07-816Z_password_reset_run4",
+        "fsmAttempts": 1,
+        "totalCostUsd": 0.34098,
+        "paths": 24,
+        "transitionsTotal": 20,
+        "coverageRatio": 1,
+        "passRate": 0.4583333333333333,
+        "defectsDetected": [
+          "BUG-1",
+          "BUG-2"
+        ],
+        "paths_unique": 24,
+        "run": 4,
+        "ok": true,
+        "elapsedMs": 46406
+      },
+      {
+        "feature": "password/reset",
+        "outDir": "experiments/results/repeated_2026-06-21T13-05-03-156Z/runs/agent_run_2026-06-21T13-07-54-222Z_password_reset_run5",
+        "fsmAttempts": 1,
+        "totalCostUsd": 0.335445,
+        "paths": 20,
+        "transitionsTotal": 16,
+        "coverageRatio": 1,
+        "passRate": 0.5,
+        "defectsDetected": [
+          "BUG-2",
+          "BUG-1"
+        ],
+        "paths_unique": 20,
+        "run": 5,
+        "ok": true,
+        "elapsedMs": 45392
+      }
+    ],
+    "document/approval": [
+      {
+        "feature": "document/approval",
+        "outDir": "experiments/results/repeated_2026-06-21T13-05-03-156Z/runs/agent_run_2026-06-21T13-08-39-615Z_document_approval_run1",
+        "fsmAttempts": 1,
+        "totalCostUsd": 0.280725,
+        "paths": 31,
+        "transitionsTotal": 16,
+        "coverageRatio": 1,
+        "passRate": 0.5483870967741935,
+        "defectsDetected": [
+          "BUG-A1",
+          "BUG-A2"
+        ],
+        "paths_unique": 31,
+        "run": 1,
+        "ok": true,
+        "elapsedMs": 35035
+      },
+      {
+        "feature": "document/approval",
+        "outDir": "experiments/results/repeated_2026-06-21T13-05-03-156Z/runs/agent_run_2026-06-21T13-09-14-650Z_document_approval_run2",
+        "fsmAttempts": 1,
+        "totalCostUsd": 0.254685,
+        "paths": 28,
+        "transitionsTotal": 13,
+        "coverageRatio": 0.9230769230769231,
+        "passRate": 0.5714285714285714,
+        "defectsDetected": [
+          "BUG-A1",
+          "BUG-A2"
+        ],
+        "paths_unique": 28,
+        "run": 2,
+        "ok": true,
+        "elapsedMs": 32850
+      },
+      {
+        "feature": "document/approval",
+        "outDir": "experiments/results/repeated_2026-06-21T13-05-03-156Z/runs/agent_run_2026-06-21T13-09-47-500Z_document_approval_run3",
+        "fsmAttempts": 1,
+        "totalCostUsd": 0.29016,
+        "paths": 34,
+        "transitionsTotal": 19,
+        "coverageRatio": 1,
+        "passRate": 0.5882352941176471,
+        "defectsDetected": [
+          "BUG-A1",
+          "BUG-A2"
+        ],
+        "paths_unique": 34,
+        "run": 3,
+        "ok": true,
+        "elapsedMs": 37885
+      },
+      {
+        "feature": "document/approval",
+        "outDir": "experiments/results/repeated_2026-06-21T13-05-03-156Z/runs/agent_run_2026-06-21T13-10-25-385Z_document_approval_run4",
+        "fsmAttempts": 1,
+        "totalCostUsd": 0.23691,
+        "paths": 28,
+        "transitionsTotal": 13,
+        "coverageRatio": 0.9230769230769231,
+        "passRate": 0.5714285714285714,
+        "defectsDetected": [
+          "BUG-A1",
+          "BUG-A2"
+        ],
+        "paths_unique": 28,
+        "run": 4,
+        "ok": true,
+        "elapsedMs": 59879
+      },
+      {
+        "feature": "document/approval",
+        "outDir": "experiments/results/repeated_2026-06-21T13-05-03-156Z/runs/agent_run_2026-06-21T13-11-25-264Z_document_approval_run5",
+        "fsmAttempts": 1,
+        "totalCostUsd": 0.27822,
+        "paths": 28,
+        "transitionsTotal": 13,
+        "coverageRatio": 0.9230769230769231,
+        "passRate": 0.5714285714285714,
+        "defectsDetected": [
+          "BUG-A1",
+          "BUG-A2"
+        ],
+        "paths_unique": 28,
+        "run": 5,
+        "ok": true,
+        "elapsedMs": 34860
+      }
+    ]
+  }
+}

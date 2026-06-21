@@ -1,0 +1,164 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "When an author creates a new document, it starts in the draft state."
+    },
+    {
+      "id": "R2",
+      "text": "An author can request review on a draft document; the requested document is forwarded to a reviewer."
+    },
+    {
+      "id": "R3a",
+      "text": "A reviewer can approve a document under review; approved documents move to the pending-publish (게시 대기) state."
+    },
+    {
+      "id": "R3b",
+      "text": "A reviewer can reject a document under review; rejected documents return to the draft state."
+    },
+    {
+      "id": "R4",
+      "text": "If the same document is rejected multiple times, it is escalated and must be reviewed by a manager instead of a regular reviewer."
+    },
+    {
+      "id": "R5a",
+      "text": "A document in the pending-publish state is published by the author directly."
+    },
+    {
+      "id": "R5b",
+      "text": "A published document is automatically archived after a certain period of time."
+    },
+    {
+      "id": "R6",
+      "text": "Documents in draft or rejected state are editable; documents in pending-publish, published, or archived state are not editable."
+    },
+    {
+      "id": "R7",
+      "text": "If a document remains in the pending-publish state too long without being published by the author, it automatically expires and returns to the draft state."
+    }
+  ],
+  "ambiguities": [
+    {
+      "requirement_id": "R2",
+      "phrase": "reviewer 에게 전달된다",
+      "kind": "underspecified_criteria",
+      "question": "How is the specific reviewer chosen? Is there a single assigned reviewer, a pool, or round-robin assignment?"
+    },
+    {
+      "requirement_id": "R2",
+      "phrase": "검토를 요청할 수 있다",
+      "kind": "missing_case",
+      "question": "Can the author cancel a review request and pull the document back to draft before the reviewer acts?"
+    },
+    {
+      "requirement_id": "R3a",
+      "phrase": "승인된 문서는 게시 대기 상태로 가고",
+      "kind": "missing_case",
+      "question": "After escalation to manager review (R4), does manager approval also send the document to pending-publish, or is there a separate state?"
+    },
+    {
+      "requirement_id": "R3b",
+      "phrase": "반려된 문서는 다시 초안으로 돌아간다",
+      "kind": "missing_case",
+      "question": "Does a rejection carry reviewer comments/metadata, and does the rejected-draft differ from a fresh draft (e.g., for edit semantics in R6)?"
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "여러 번 반려되면",
+      "kind": "missing_quantification",
+      "question": "How many rejections trigger escalation? (e.g., 2, 3, configurable threshold?)"
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "manager 검토가 필요하다",
+      "kind": "underspecified_criteria",
+      "question": "What outcomes can a manager produce — approve, reject, or also send-back-to-reviewer? And does manager rejection also return the document to draft or to a terminal state?"
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "escalation",
+      "kind": "missing_case",
+      "question": "After escalation, can the rejection counter reset, or does it persist across the document's lifetime?"
+    },
+    {
+      "requirement_id": "R5b",
+      "phrase": "일정 시간 후 archive 된다",
+      "kind": "missing_quantification",
+      "question": "What is the exact time-to-archive after publish (e.g., 30 days)? Is it configurable?"
+    },
+    {
+      "requirement_id": "R5a",
+      "phrase": "작성자가 직접 publish 한다",
+      "kind": "missing_case",
+      "question": "Can someone other than the original author (e.g., delegate, manager) publish? What happens if the author is unavailable?"
+    },
+    {
+      "requirement_id": "R6",
+      "phrase": "편집 불가",
+      "kind": "missing_case",
+      "question": "Is there any 'unpublish' or 'recall to draft' action allowed from published/archived states, or are those truly terminal for edits?"
+    },
+    {
+      "requirement_id": "R7",
+      "phrase": "오래 publish 하지 않으면",
+      "kind": "missing_quantification",
+      "question": "What is the exact expiration timeout for the pending-publish state (e.g., 7 days)?"
+    },
+    {
+      "requirement_id": "R7",
+      "phrase": "자동으로 expire 되어 초안으로 돌아간다",
+      "kind": "missing_case",
+      "question": "Does expiration reset the rejection counter from R4, and is the author notified before expiry?"
+    }
+  ],
+  "resolved_assumptions": [
+    {
+      "ambiguity_id": "AMB-1",
+      "assumption": "A single reviewer is assigned per review request (1:1 assignment); reviewer selection mechanism is out of FSM scope."
+    },
+    {
+      "ambiguity_id": "AMB-2",
+      "assumption": "The author cannot cancel a review request once submitted; the reviewer must act (approve/reject) to change state."
+    },
+    {
+      "ambiguity_id": "AMB-3",
+      "assumption": "Manager approval (post-escalation) also transitions the document to pending-publish, same as reviewer approval."
+    },
+    {
+      "ambiguity_id": "AMB-4",
+      "assumption": "A rejected document returns to the draft state with no structural difference from a fresh draft, but retains a rejection counter."
+    },
+    {
+      "ambiguity_id": "AMB-5",
+      "assumption": "Escalation threshold = 3 rejections (i.e., on the 3rd rejection, the document moves to manager review instead of draft)."
+    },
+    {
+      "ambiguity_id": "AMB-6",
+      "assumption": "Manager can approve or reject only. Manager rejection sends the document to a terminal 'rejected_final' state (no further review)."
+    },
+    {
+      "ambiguity_id": "AMB-7",
+      "assumption": "The rejection counter persists for the lifetime of the document and does not reset after escalation."
+    },
+    {
+      "ambiguity_id": "AMB-8",
+      "assumption": "Time-to-archive after publish = 30 days."
+    },
+    {
+      "ambiguity_id": "AMB-9",
+      "assumption": "Only the original author can publish; no delegation in v1."
+    },
+    {
+      "ambiguity_id": "AMB-10",
+      "assumption": "Published and archived states are terminal with respect to editing; no recall/unpublish action exists in v1."
+    },
+    {
+      "ambiguity_id": "AMB-11",
+      "assumption": "Pending-publish expiration timeout = 7 days."
+    },
+    {
+      "ambiguity_id": "AMB-12",
+      "assumption": "Expiration does NOT reset the rejection counter; no pre-expiry notification is modeled in the FSM."
+    }
+  ]
+}

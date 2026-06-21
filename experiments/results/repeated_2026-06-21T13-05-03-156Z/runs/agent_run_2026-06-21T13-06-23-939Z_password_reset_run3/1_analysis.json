@@ -1,0 +1,170 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "When a user requests a password reset using their email, the system shall generate a one-time reset token and deliver it to the user's email."
+    },
+    {
+      "id": "R2",
+      "text": "The reset token shall expire after a defined period of time; expired tokens shall not be usable."
+    },
+    {
+      "id": "R3",
+      "text": "The user shall input the received token to verify their identity; if the token is valid, the flow advances to the new-password entry step."
+    },
+    {
+      "id": "R4",
+      "text": "If the user enters an incorrect token more than the allowed number of attempts, the account shall be locked."
+    },
+    {
+      "id": "R5",
+      "text": "A locked account shall become available for retry after a defined period."
+    },
+    {
+      "id": "R6",
+      "text": "The new password must satisfy a security policy; passwords that do not meet the policy shall be rejected."
+    },
+    {
+      "id": "R7",
+      "text": "When the new password passes the policy, it shall be stored, the user shall be notified of completion, and the same token shall not be reusable."
+    },
+    {
+      "id": "R8",
+      "text": "If a new password reset request arrives while the user already has a reset in progress, the previous token shall be invalidated."
+    }
+  ],
+  "ambiguities": [
+    {
+      "requirement_id": "R1",
+      "phrase": "사용자가 자신의 이메일로 비밀번호 재설정을 요청하면",
+      "kind": "missing_case",
+      "question": "What should happen if the submitted email does not correspond to any registered account? Should the system silently succeed (to prevent account enumeration), return an error, or behave differently?"
+    },
+    {
+      "requirement_id": "R1",
+      "phrase": "1회용 재설정 토큰을 생성하여 이메일로 전달한다",
+      "kind": "missing_case",
+      "question": "What should the system do if email delivery fails (e.g., SMTP error)? Should the token still be persisted, retried, or discarded?"
+    },
+    {
+      "requirement_id": "R2",
+      "phrase": "일정 시간이 지나면 만료된다",
+      "kind": "missing_quantification",
+      "question": "What is the exact TTL (time-to-live) of the reset token?"
+    },
+    {
+      "requirement_id": "R3",
+      "phrase": "토큰이 올바르면",
+      "kind": "underspecified_criteria",
+      "question": "What constitutes a 'valid' token — must it match exactly, be unexpired, unused, and bound to the requesting user/session?"
+    },
+    {
+      "requirement_id": "R3",
+      "phrase": "본인 확인을 한다",
+      "kind": "missing_case",
+      "question": "Is there a separate timeout or attempt limit between successful token verification and submitting the new password?"
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "여러 번 잘못 입력하면",
+      "kind": "missing_quantification",
+      "question": "What is the exact maximum number of failed token attempts before the account is locked?"
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "계정을 잠근다",
+      "kind": "underspecified_criteria",
+      "question": "Does 'locking the account' block only password reset attempts, or also login and other actions? Is the failed-attempt counter scoped to a single token or across tokens?"
+    },
+    {
+      "requirement_id": "R5",
+      "phrase": "얼마 후",
+      "kind": "missing_quantification",
+      "question": "What is the exact lockout duration before the user may retry?"
+    },
+    {
+      "requirement_id": "R5",
+      "phrase": "다시 시도할 수 있다",
+      "kind": "missing_case",
+      "question": "After auto-unlock, is the failed-attempt counter reset to zero? Is any manual admin unlock path also supported?"
+    },
+    {
+      "requirement_id": "R6",
+      "phrase": "충분히 안전해야",
+      "kind": "underspecified_criteria",
+      "question": "What are the concrete password policy rules (minimum length, character classes, disallowed/common passwords, history checks)?"
+    },
+    {
+      "requirement_id": "R6",
+      "phrase": "정책에 맞지 않으면 거부한다",
+      "kind": "missing_case",
+      "question": "After a policy rejection, can the user retry indefinitely within the same session, or is there a retry limit and does the token remain valid?"
+    },
+    {
+      "requirement_id": "R7",
+      "phrase": "사용자에게 완료를 알린다",
+      "kind": "underspecified_criteria",
+      "question": "How is the user notified — in-app UI, email, both? Are existing sessions invalidated upon password change?"
+    },
+    {
+      "requirement_id": "R8",
+      "phrase": "재설정을 진행 중일 때",
+      "kind": "underspecified_criteria",
+      "question": "What defines 'in progress' — token issued but unused, token verified but new password not yet submitted, or both? Does invalidation occur immediately on the new request, or only after the new token is successfully delivered?"
+    }
+  ],
+  "resolved_assumptions": [
+    {
+      "ambiguity_id": "AMB-1",
+      "assumption": "If the submitted email does not match a registered account, the system returns a generic success response without sending any email (to avoid account enumeration)."
+    },
+    {
+      "ambiguity_id": "AMB-2",
+      "assumption": "If email delivery fails, the generated token is discarded and the user is shown a generic success message; no automatic retry is performed."
+    },
+    {
+      "ambiguity_id": "AMB-3",
+      "assumption": "Reset token TTL = 15 minutes from issuance."
+    },
+    {
+      "ambiguity_id": "AMB-4",
+      "assumption": "A token is 'valid' iff it matches the stored token exactly, has not expired, has not been used, and is bound to the account that initiated the request."
+    },
+    {
+      "ambiguity_id": "AMB-5",
+      "assumption": "No additional timeout exists between successful token verification and new-password submission, beyond the original token TTL."
+    },
+    {
+      "ambiguity_id": "AMB-6",
+      "assumption": "Maximum failed token attempts = 5 before the account is locked."
+    },
+    {
+      "ambiguity_id": "AMB-7",
+      "assumption": "Locking blocks only password reset attempts (not general login). The failed-attempt counter is tracked per account across tokens within the lockout window."
+    },
+    {
+      "ambiguity_id": "AMB-8",
+      "assumption": "Lockout duration = 30 minutes, after which the account is automatically unlocked."
+    },
+    {
+      "ambiguity_id": "AMB-9",
+      "assumption": "Upon auto-unlock, the failed-attempt counter is reset to zero. No manual admin unlock path is in scope for this FSM."
+    },
+    {
+      "ambiguity_id": "AMB-10",
+      "assumption": "Password policy: minimum length 8, must include at least one letter and one digit; no history or dictionary check in scope."
+    },
+    {
+      "ambiguity_id": "AMB-11",
+      "assumption": "Policy rejection allows unlimited retries within the same session as long as the verified token has not expired; the token remains valid until TTL."
+    },
+    {
+      "ambiguity_id": "AMB-12",
+      "assumption": "Completion is notified via in-app UI message; existing sessions are invalidated on successful password change. Confirmation email is out of scope."
+    },
+    {
+      "ambiguity_id": "AMB-13",
+      "assumption": "'In progress' means any state in which a previously issued token exists and is not yet used or expired. On a new reset request, the previous token is invalidated immediately when the new token is issued."
+    }
+  ]
+}

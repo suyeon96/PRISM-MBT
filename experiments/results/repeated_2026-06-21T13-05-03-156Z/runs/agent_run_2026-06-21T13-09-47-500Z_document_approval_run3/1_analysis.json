@@ -1,0 +1,158 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "When an author creates a new document, it starts in the draft state."
+    },
+    {
+      "id": "R2",
+      "text": "An author can request review on a draft document; the requested document is delivered to a reviewer."
+    },
+    {
+      "id": "R3a",
+      "text": "A reviewer can approve a document under review; an approved document moves to the publish-pending state."
+    },
+    {
+      "id": "R3b",
+      "text": "A reviewer can reject a document under review; a rejected document returns to the draft state."
+    },
+    {
+      "id": "R4",
+      "text": "If the same document is rejected multiple times, it is escalated and can no longer be processed by a regular reviewer; manager review is required."
+    },
+    {
+      "id": "R5a",
+      "text": "A document in the publish-pending state is published directly by the author."
+    },
+    {
+      "id": "R5b",
+      "text": "A published document is archived after a certain period of time."
+    },
+    {
+      "id": "R6a",
+      "text": "Documents in draft or rejected state can be edited."
+    },
+    {
+      "id": "R6b",
+      "text": "Documents in publish-pending, published, or archived state cannot be edited."
+    },
+    {
+      "id": "R7",
+      "text": "If a document in publish-pending state is not published by the author for a long time, it automatically expires and returns to draft."
+    }
+  ],
+  "ambiguities": [
+    {
+      "requirement_id": "R2",
+      "phrase": "reviewer 에게 전달된다",
+      "kind": "underspecified_criteria",
+      "question": "How is the reviewer assigned? Is there a single reviewer, a pool, or is the reviewer chosen by the author? Can a document have multiple reviewers concurrently?"
+    },
+    {
+      "requirement_id": "R3b",
+      "phrase": "반려된 문서는 다시 초안으로 돌아간다",
+      "kind": "missing_case",
+      "question": "Does a rejected document carry over the rejection count and reviewer comments when returning to draft? Is the author notified?"
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "여러 번 반려되면",
+      "kind": "missing_quantification",
+      "question": "What is the exact rejection threshold that triggers escalation (e.g. 2, 3, N rejections)? Are these cumulative across the document's lifetime or only consecutive?"
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "manager 검토가 필요하다",
+      "kind": "underspecified_criteria",
+      "question": "After manager review, what states are reachable? Can a manager approve (→ publish-pending), reject (→ ?), or send back to a regular reviewer? What happens if a manager also rejects?"
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "escalation",
+      "kind": "missing_case",
+      "question": "Is 'escalated' a distinct state, or just a flag on the existing under-review state? Can the author still edit while escalated?"
+    },
+    {
+      "requirement_id": "R5a",
+      "phrase": "작성자가 직접 publish 한다",
+      "kind": "missing_case",
+      "question": "Can anyone other than the original author publish (e.g. a co-author, manager)? What happens if the author is unavailable?"
+    },
+    {
+      "requirement_id": "R5b",
+      "phrase": "일정 시간 후 archive 된다",
+      "kind": "missing_quantification",
+      "question": "What is the exact time-to-archive after publish (e.g. 30 days, 90 days)? Is it configurable?"
+    },
+    {
+      "requirement_id": "R5b",
+      "phrase": "archive 된다",
+      "kind": "missing_case",
+      "question": "Can an archived document be restored (un-archived) or re-published? Is archive a terminal state?"
+    },
+    {
+      "requirement_id": "R6b",
+      "phrase": "편집 불가",
+      "kind": "missing_case",
+      "question": "Is there any administrative override (e.g. manager force-edit)? What about correcting typos on a published document?"
+    },
+    {
+      "requirement_id": "R7",
+      "phrase": "오래 publish 하지 않으면",
+      "kind": "missing_quantification",
+      "question": "What is the exact expiration timeout (e.g. 7 days, 15 days) for publish-pending → draft?"
+    },
+    {
+      "requirement_id": "R7",
+      "phrase": "자동으로 expire 되어 초안으로 돌아간다",
+      "kind": "missing_case",
+      "question": "Upon expiration, is the rejection count reset? Does the author receive a notification? Does expiration apply to escalated/manager-pending documents too?"
+    }
+  ],
+  "resolved_assumptions": [
+    {
+      "ambiguity_id": "AMB-1",
+      "assumption": "R2: Each document is assigned exactly one reviewer at a time, selected by the author at the time of review request."
+    },
+    {
+      "ambiguity_id": "AMB-2",
+      "assumption": "R3b: On rejection, the document returns to draft but retains a cumulative rejection counter; the author is notified."
+    },
+    {
+      "ambiguity_id": "AMB-3",
+      "assumption": "R4: Escalation is triggered when cumulative rejection count reaches 3."
+    },
+    {
+      "ambiguity_id": "AMB-4",
+      "assumption": "R4: After escalation, a manager can either approve (→ publish-pending) or finally reject (→ terminal 'rejected_final' state). Manager rejection is terminal."
+    },
+    {
+      "ambiguity_id": "AMB-5",
+      "assumption": "R4: Escalation is represented as a distinct 'manager_review' state; editing is not allowed while in this state."
+    },
+    {
+      "ambiguity_id": "AMB-6",
+      "assumption": "R5a: Only the original author may publish a publish-pending document."
+    },
+    {
+      "ambiguity_id": "AMB-7",
+      "assumption": "R5b: Published documents are automatically archived 30 days after publication."
+    },
+    {
+      "ambiguity_id": "AMB-8",
+      "assumption": "R5b: Archive is a terminal state; archived documents cannot be re-edited or re-published."
+    },
+    {
+      "ambiguity_id": "AMB-9",
+      "assumption": "R6b: No edit override exists; publish-pending, published, and archived states are strictly read-only."
+    },
+    {
+      "ambiguity_id": "AMB-10",
+      "assumption": "R7: Publish-pending documents expire to draft after 15 days of inactivity."
+    },
+    {
+      "ambiguity_id": "AMB-11",
+      "assumption": "R7: On expiration, the rejection counter is preserved; the author is notified; expiration applies only to publish-pending state, not to manager_review."
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+{
+  "fsm": {
+    "states": [
+      "draft",
+      "underReview",
+      "publishPending",
+      "published",
+      "archived",
+      "managerReview"
+    ],
+    "events": [
+      "REQUEST_REVIEW",
+      "APPROVE",
+      "REJECT",
+      "PUBLISH",
+      "MANAGER_APPROVE",
+      "MANAGER_REJECT",
+      "TICK"
+    ],
+    "initial": "draft",
+    "finals": [
+      "archived"
+    ],
+    "transitions": [
+      {
+        "from": "draft",
+        "event": "REQUEST_REVIEW",
+        "to": "underReview",
+        "guard": null,
+        "satisfies_requirements": [
+          "R2.1",
+          "R2.2"
+        ]
+      },
+      {
+        "from": "underReview",
+        "event": "APPROVE",
+        "to": "publishPending",
+        "guard": null,
+        "satisfies_requirements": [
+          "R3.1",
+          "R3.2"
+        ]
+      },
+      {
+        "from": "underReview",
+        "event": "REJECT",
+        "to": "draft",
+        "guard": "rejectCount < 3",
+        "satisfies_requirements": [
+          "R3.1",
+          "R3.3"
+        ]
+      },
+      {
+        "from": "underReview",
+        "event": "REJECT",
+        "to": "managerReview",
+        "guard": "rejectCount >= 3",
+        "satisfies_requirements": [
+          "R4.1",
+          "R4.2"
+        ]
+      },
+      {
+        "from": "managerReview",
+        "event": "MANAGER_APPROVE",
+        "to": "publishPending",
+        "guard": null,
+        "satisfies_requirements": [
+          "R4.2",
+          "R3.2"
+        ]
+      },
+      {
+        "from": "managerReview",
+        "event": "MANAGER_REJECT",
+        "to": "draft",
+        "guard": null,
+        "satisfies_requirements": [
+          "R4.2",
+          "R3.3"
+        ]
+      },
+      {
+        "from": "managerReview",
+        "event": "APPROVE",
+        "to": "managerReview",
+        "guard": "regularReviewerBlocked",
+        "satisfies_requirements": [
+          "R4.2"
+        ]
+      },
+      {
+        "from": "managerReview",
+        "event": "REJECT",
+        "to": "managerReview",
+        "guard": "regularReviewerBlocked",
+        "satisfies_requirements": [
+          "R4.2"
+        ]
+      },
+      {
+        "from": "publishPending",
+        "event": "PUBLISH",
+        "to": "published",
+        "guard": "ticks <= publishDeadline",
+        "satisfies_requirements": [
+          "R5.1"
+        ]
+      },
+      {
+        "from": "publishPending",
+        "event": "PUBLISH",
+        "to": "draft",
+        "guard": "ticks > publishDeadline",
+        "satisfies_requirements": [
+          "R7"
+        ]
+      },
+      {
+        "from": "publishPending",
+        "event": "TICK",
+        "to": "publishPending",
+        "guard": "ticks < publishDeadline",
+        "satisfies_requirements": [
+          "R7"
+        ]
+      },
+      {
+        "from": "publishPending",
+        "event": "TICK",
+        "to": "draft",
+        "guard": "ticks >= publishDeadline",
+        "satisfies_requirements": [
+          "R7"
+        ]
+      },
+      {
+        "from": "published",
+        "event": "TICK",
+        "to": "published",
+        "guard": "ticks < archiveTimeout",
+        "satisfies_requirements": [
+          "R5.2"
+        ]
+      },
+      {
+        "from": "published",
+        "event": "TICK",
+        "to": "archived",
+        "guard": "ticks >= archiveTimeout",
+        "satisfies_requirements": [
+          "R5.2"
+        ]
+      },
+      {
+        "from": "published",
+        "event": "PUBLISH",
+        "to": "published",
+        "guard": "noEditAllowed",
+        "satisfies_requirements": [
+          "R6.2"
+        ]
+      },
+      {
+        "from": "archived",
+        "event": "TICK",
+        "to": "archived",
+        "guard": "noEditAllowed",
+        "satisfies_requirements": [
+          "R6.2"
+        ]
+      }
+    ]
+  },
+  "reasons": []
+}

@@ -1,0 +1,195 @@
+{
+  "fsm": {
+    "states": [
+      "idle",
+      "tokenIssued",
+      "awaitingPassword",
+      "locked",
+      "completed"
+    ],
+    "events": [
+      "REQUEST_RESET",
+      "SUBMIT_TOKEN_VALID",
+      "SUBMIT_TOKEN_INVALID",
+      "SUBMIT_TOKEN_EXPIRED",
+      "SUBMIT_PASSWORD_STRONG",
+      "SUBMIT_PASSWORD_WEAK",
+      "TICK"
+    ],
+    "initial": "idle",
+    "finals": [
+      "completed"
+    ],
+    "transitions": [
+      {
+        "from": "idle",
+        "event": "REQUEST_RESET",
+        "to": "tokenIssued",
+        "guard": null,
+        "satisfies_requirements": [
+          "R1"
+        ]
+      },
+      {
+        "from": "tokenIssued",
+        "event": "REQUEST_RESET",
+        "to": "tokenIssued",
+        "guard": "invalidatePreviousToken",
+        "satisfies_requirements": [
+          "R8",
+          "R1"
+        ]
+      },
+      {
+        "from": "tokenIssued",
+        "event": "SUBMIT_TOKEN_VALID",
+        "to": "awaitingPassword",
+        "guard": null,
+        "satisfies_requirements": [
+          "R3"
+        ]
+      },
+      {
+        "from": "tokenIssued",
+        "event": "SUBMIT_TOKEN_INVALID",
+        "to": "tokenIssued",
+        "guard": "failCount < MAX_FAIL",
+        "satisfies_requirements": [
+          "R4"
+        ]
+      },
+      {
+        "from": "tokenIssued",
+        "event": "SUBMIT_TOKEN_INVALID",
+        "to": "locked",
+        "guard": "failCount >= MAX_FAIL",
+        "satisfies_requirements": [
+          "R4"
+        ]
+      },
+      {
+        "from": "tokenIssued",
+        "event": "SUBMIT_TOKEN_EXPIRED",
+        "to": "idle",
+        "guard": null,
+        "satisfies_requirements": [
+          "R2"
+        ]
+      },
+      {
+        "from": "tokenIssued",
+        "event": "TICK",
+        "to": "idle",
+        "guard": "tokenTtlElapsed",
+        "satisfies_requirements": [
+          "R2"
+        ]
+      },
+      {
+        "from": "tokenIssued",
+        "event": "TICK",
+        "to": "tokenIssued",
+        "guard": "tokenTtlNotElapsed",
+        "satisfies_requirements": [
+          "R2"
+        ]
+      },
+      {
+        "from": "awaitingPassword",
+        "event": "SUBMIT_PASSWORD_STRONG",
+        "to": "completed",
+        "guard": null,
+        "satisfies_requirements": [
+          "R6",
+          "R7"
+        ]
+      },
+      {
+        "from": "awaitingPassword",
+        "event": "SUBMIT_PASSWORD_WEAK",
+        "to": "awaitingPassword",
+        "guard": null,
+        "satisfies_requirements": [
+          "R6"
+        ]
+      },
+      {
+        "from": "awaitingPassword",
+        "event": "REQUEST_RESET",
+        "to": "tokenIssued",
+        "guard": "invalidatePreviousToken",
+        "satisfies_requirements": [
+          "R8",
+          "R1"
+        ]
+      },
+      {
+        "from": "awaitingPassword",
+        "event": "SUBMIT_TOKEN_VALID",
+        "to": "awaitingPassword",
+        "guard": "tokenAlreadyConsumed",
+        "satisfies_requirements": [
+          "R7"
+        ]
+      },
+      {
+        "from": "locked",
+        "event": "TICK",
+        "to": "locked",
+        "guard": "lockoutNotElapsed",
+        "satisfies_requirements": [
+          "R5"
+        ]
+      },
+      {
+        "from": "locked",
+        "event": "TICK",
+        "to": "idle",
+        "guard": "lockoutElapsed",
+        "satisfies_requirements": [
+          "R5"
+        ]
+      },
+      {
+        "from": "locked",
+        "event": "SUBMIT_TOKEN_INVALID",
+        "to": "locked",
+        "guard": null,
+        "satisfies_requirements": [
+          "R4",
+          "R5"
+        ]
+      },
+      {
+        "from": "locked",
+        "event": "SUBMIT_TOKEN_VALID",
+        "to": "locked",
+        "guard": null,
+        "satisfies_requirements": [
+          "R4",
+          "R5"
+        ]
+      },
+      {
+        "from": "locked",
+        "event": "SUBMIT_TOKEN_EXPIRED",
+        "to": "locked",
+        "guard": null,
+        "satisfies_requirements": [
+          "R2",
+          "R5"
+        ]
+      },
+      {
+        "from": "locked",
+        "event": "REQUEST_RESET",
+        "to": "locked",
+        "guard": null,
+        "satisfies_requirements": [
+          "R5"
+        ]
+      }
+    ]
+  },
+  "reasons": []
+}

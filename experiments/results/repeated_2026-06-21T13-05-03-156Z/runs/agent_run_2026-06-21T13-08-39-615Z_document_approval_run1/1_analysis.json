@@ -1,0 +1,170 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "When an author creates a new document, it starts in the draft state."
+    },
+    {
+      "id": "R2.1",
+      "text": "An author can request review on a draft document."
+    },
+    {
+      "id": "R2.2",
+      "text": "A document for which review has been requested is delivered to a reviewer."
+    },
+    {
+      "id": "R3.1",
+      "text": "A reviewer can approve or reject a document under review."
+    },
+    {
+      "id": "R3.2",
+      "text": "An approved document transitions to the publish-pending state."
+    },
+    {
+      "id": "R3.3",
+      "text": "A rejected document returns to the draft state."
+    },
+    {
+      "id": "R4.1",
+      "text": "If the same document is rejected multiple times, it is escalated."
+    },
+    {
+      "id": "R4.2",
+      "text": "Once escalated, the document can no longer be handled by a regular reviewer and requires manager review."
+    },
+    {
+      "id": "R5.1",
+      "text": "A document in publish-pending state is published directly by the author."
+    },
+    {
+      "id": "R5.2",
+      "text": "A published document is archived after a certain period of time."
+    },
+    {
+      "id": "R6.1",
+      "text": "Documents in draft or rejected state can be edited."
+    },
+    {
+      "id": "R6.2",
+      "text": "Documents in publish-pending, published, or archived state cannot be edited."
+    },
+    {
+      "id": "R7",
+      "text": "If the author does not publish a publish-pending document for too long, it automatically expires and returns to draft state."
+    }
+  ],
+  "ambiguities": [
+    {
+      "requirement_id": "R2.2",
+      "phrase": "reviewer 에게 전달된다",
+      "kind": "underspecified_criteria",
+      "question": "How is the reviewer chosen? Is it a single assigned reviewer, a pool, or round-robin? Is reviewer assignment in-scope for the FSM?"
+    },
+    {
+      "requirement_id": "R3.3",
+      "phrase": "반려된 문서는 다시 초안으로 돌아간다",
+      "kind": "missing_case",
+      "question": "Is 'rejected' a distinct state, or does the document immediately re-enter 'draft'? R6.1 mentions both draft and rejected as editable, implying 'rejected' is a separate state."
+    },
+    {
+      "requirement_id": "R4.1",
+      "phrase": "여러 번 반려되면",
+      "kind": "missing_quantification",
+      "question": "How many rejections trigger escalation? 2, 3, or some other configurable threshold?"
+    },
+    {
+      "requirement_id": "R4.2",
+      "phrase": "manager 검토가 필요하다",
+      "kind": "underspecified_criteria",
+      "question": "After manager review, what are the possible outcomes (approve / reject / send back to author)? What state does the document transition to in each case?"
+    },
+    {
+      "requirement_id": "R4.2",
+      "phrase": "escalation",
+      "kind": "missing_case",
+      "question": "Does escalation reset the rejection counter once handled? Can a document be escalated more than once?"
+    },
+    {
+      "requirement_id": "R5.2",
+      "phrase": "일정 시간 후 archive 된다",
+      "kind": "missing_quantification",
+      "question": "What is the exact time-to-archive after publishing?"
+    },
+    {
+      "requirement_id": "R6.2",
+      "phrase": "편집 불가",
+      "kind": "missing_case",
+      "question": "If an edit is attempted on a non-editable state, should the FSM reject the event silently, raise an error event, or be undefined?"
+    },
+    {
+      "requirement_id": "R7",
+      "phrase": "오래 publish 하지 않으면",
+      "kind": "missing_quantification",
+      "question": "What is the exact expiration timeout for publish-pending documents?"
+    },
+    {
+      "requirement_id": "R7",
+      "phrase": "자동으로 expire 되어 초안으로 돌아간다",
+      "kind": "missing_case",
+      "question": "Does expiration reset the rejection counter? Does it preserve reviewer assignment history?"
+    },
+    {
+      "requirement_id": "R5.2",
+      "phrase": "archive",
+      "kind": "missing_case",
+      "question": "Is the archived state terminal, or can an archived document be unarchived/restored?"
+    },
+    {
+      "requirement_id": "R1",
+      "phrase": "작성자",
+      "kind": "missing_case",
+      "question": "Can authorship be transferred? The spec implies a single author throughout the lifecycle."
+    }
+  ],
+  "resolved_assumptions": [
+    {
+      "ambiguity_id": "AMB-1",
+      "assumption": "Reviewer assignment is out of FSM scope; the FSM treats 'reviewer' as a single abstract role and only models state transitions, not assignment logic."
+    },
+    {
+      "ambiguity_id": "AMB-2",
+      "assumption": "'Rejected' is a distinct state separate from 'draft', because R6.1 enumerates them separately as editable states."
+    },
+    {
+      "ambiguity_id": "AMB-3",
+      "assumption": "Escalation threshold = 3 cumulative rejections on the same document."
+    },
+    {
+      "ambiguity_id": "AMB-4",
+      "assumption": "Manager review outcomes mirror reviewer outcomes: manager_approve -> publish-pending, manager_reject -> draft (terminal rejection cycle restarts)."
+    },
+    {
+      "ambiguity_id": "AMB-5",
+      "assumption": "A document can be escalated at most once per lifecycle; the rejection counter is reset to 0 after manager handling."
+    },
+    {
+      "ambiguity_id": "AMB-6",
+      "assumption": "Time-to-archive after publish = 30 days."
+    },
+    {
+      "ambiguity_id": "AMB-7",
+      "assumption": "Edit events in non-editable states are rejected (no-op / guarded transition) rather than causing an error state."
+    },
+    {
+      "ambiguity_id": "AMB-8",
+      "assumption": "Publish-pending expiration timeout = 7 days."
+    },
+    {
+      "ambiguity_id": "AMB-9",
+      "assumption": "On expiration, the rejection counter is preserved (expiration is not a reviewer rejection)."
+    },
+    {
+      "ambiguity_id": "AMB-10",
+      "assumption": "Archived is a terminal state; no unarchive transition is modeled."
+    },
+    {
+      "ambiguity_id": "AMB-11",
+      "assumption": "Author is fixed at document creation; authorship transfer is out of scope."
+    }
+  ]
+}

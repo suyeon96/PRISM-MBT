@@ -1,0 +1,160 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "사용자가 자신의 이메일로 비밀번호 재설정을 요청하면, 시스템은 1회용 재설정 토큰을 생성하여 이메일로 전달한다."
+    },
+    {
+      "id": "R2",
+      "text": "재설정 토큰은 일정 시간이 지나면 만료된다. 만료된 토큰은 사용할 수 없다."
+    },
+    {
+      "id": "R3",
+      "text": "사용자는 전달받은 토큰을 입력하여 본인 확인을 한다. 토큰이 올바르면 새 비밀번호를 입력하는 단계로 진행한다."
+    },
+    {
+      "id": "R4",
+      "text": "토큰을 여러 번 잘못 입력하면 계정을 잠근다."
+    },
+    {
+      "id": "R5",
+      "text": "잠긴 계정은 얼마 후 다시 시도할 수 있다."
+    },
+    {
+      "id": "R6",
+      "text": "새 비밀번호는 충분히 안전해야 한다. 정책에 맞지 않으면 거부한다."
+    },
+    {
+      "id": "R7",
+      "text": "새 비밀번호가 정책을 통과하면 저장하고, 사용자에게 완료를 알린다. 이후 같은 토큰은 재사용할 수 없다."
+    },
+    {
+      "id": "R8",
+      "text": "사용자가 재설정을 진행 중일 때 새로운 재설정 요청이 들어오면, 이전 토큰은 무효화된다."
+    }
+  ],
+  "ambiguities": [
+    {
+      "requirement_id": "R1",
+      "phrase": "자신의 이메일",
+      "kind": "missing_case",
+      "question": "존재하지 않거나 미등록된 이메일로 재설정 요청이 들어오면 시스템은 어떻게 동작해야 하는가? (오류 반환? 동일한 응답으로 enumeration 방지?)"
+    },
+    {
+      "requirement_id": "R1",
+      "phrase": "1회용 재설정 토큰을 생성하여 이메일로 전달한다",
+      "kind": "missing_case",
+      "question": "이메일 전송 실패 시 동작은? 재시도하는가, 실패 상태로 종료하는가?"
+    },
+    {
+      "requirement_id": "R2",
+      "phrase": "일정 시간이 지나면 만료된다",
+      "kind": "missing_quantification",
+      "question": "토큰의 정확한 유효 시간(TTL)은 몇 분/시간인가?"
+    },
+    {
+      "requirement_id": "R3",
+      "phrase": "토큰이 올바르면",
+      "kind": "missing_case",
+      "question": "이미 만료된 토큰, 이미 사용된 토큰, 무효화된 토큰을 입력한 경우 각각 어떤 상태로 전이하는가? (단순 거부인지, 실패 횟수에 카운트되는지)"
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "여러 번",
+      "kind": "missing_quantification",
+      "question": "허용되는 잘못된 토큰 입력 횟수의 정확한 임계값은 몇 회인가?"
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "계정을 잠근다",
+      "kind": "underspecified_criteria",
+      "question": "잠금의 범위는? (재설정 흐름만 잠금인지, 로그인 등 계정 전체 잠금인지)"
+    },
+    {
+      "requirement_id": "R5",
+      "phrase": "얼마 후",
+      "kind": "missing_quantification",
+      "question": "잠금 해제까지의 정확한 대기 시간은 얼마인가?"
+    },
+    {
+      "requirement_id": "R5",
+      "phrase": "다시 시도할 수 있다",
+      "kind": "underspecified_criteria",
+      "question": "잠금 해제는 시간 경과 시 자동인가, 관리자 개입 또는 사용자 액션이 필요한가?"
+    },
+    {
+      "requirement_id": "R6",
+      "phrase": "충분히 안전해야",
+      "kind": "underspecified_criteria",
+      "question": "비밀번호 정책의 구체적 기준(최소 길이, 문자 종류, 금지어 등)은 무엇인가?"
+    },
+    {
+      "requirement_id": "R6",
+      "phrase": "정책에 맞지 않으면 거부한다",
+      "kind": "missing_case",
+      "question": "정책 위반 시 동일 토큰으로 재시도 가능한가? 재시도 횟수 제한이 있는가?"
+    },
+    {
+      "requirement_id": "R8",
+      "phrase": "재설정을 진행 중일 때",
+      "kind": "underspecified_criteria",
+      "question": "'진행 중'의 정의는? (토큰 발급 후 만료 전 모든 상태인지, 토큰 검증 통과 후 새 비밀번호 입력 대기 상태만인지)"
+    },
+    {
+      "requirement_id": "R8",
+      "phrase": "이전 토큰은 무효화된다",
+      "kind": "missing_case",
+      "question": "새 토큰 발급으로 인해 무효화된 이전 토큰을 사용자가 입력하면 만료와 동일하게 처리하는가, 별도 오류로 처리하는가?"
+    }
+  ],
+  "resolved_assumptions": [
+    {
+      "ambiguity_id": "AMB-1",
+      "assumption": "미등록 이메일에 대해서도 동일한 성공 응답을 반환하여 계정 enumeration을 방지한다 (실제 메일은 발송하지 않음)."
+    },
+    {
+      "ambiguity_id": "AMB-2",
+      "assumption": "이메일 전송 실패 시 토큰을 폐기하고 사용자에게 일반적 오류를 표시하며 재시도를 유도한다."
+    },
+    {
+      "ambiguity_id": "AMB-3",
+      "assumption": "토큰 TTL = 15분."
+    },
+    {
+      "ambiguity_id": "AMB-4",
+      "assumption": "만료/사용됨/무효화된 토큰은 모두 '유효하지 않은 토큰'으로 동일하게 거부되며, 실패 횟수에는 카운트되지 않는다 (오직 형식상 올바르나 잘못된 토큰만 카운트)."
+    },
+    {
+      "ambiguity_id": "AMB-5",
+      "assumption": "잘못된 토큰 입력 허용 횟수 = 5회."
+    },
+    {
+      "ambiguity_id": "AMB-6",
+      "assumption": "잠금은 비밀번호 재설정 흐름에만 적용된다 (일반 로그인은 별도 정책)."
+    },
+    {
+      "ambiguity_id": "AMB-7",
+      "assumption": "잠금 해제 대기 시간 = 30분."
+    },
+    {
+      "ambiguity_id": "AMB-8",
+      "assumption": "잠금 해제는 시간 경과 시 자동으로 이루어진다."
+    },
+    {
+      "ambiguity_id": "AMB-9",
+      "assumption": "비밀번호 정책: 최소 8자, 영문 대/소문자 + 숫자 + 특수문자 중 3종 이상 포함."
+    },
+    {
+      "ambiguity_id": "AMB-10",
+      "assumption": "정책 위반 시 동일 토큰으로 재입력 가능하며, 비밀번호 설정 시도는 별도 카운트로 제한하지 않는다 (단, 토큰 TTL 내에서만)."
+    },
+    {
+      "ambiguity_id": "AMB-11",
+      "assumption": "'진행 중'은 토큰 발급 후 만료/사용/무효화되기 전까지의 모든 상태를 의미한다."
+    },
+    {
+      "ambiguity_id": "AMB-12",
+      "assumption": "무효화된 이전 토큰 입력은 만료된 토큰과 동일하게 '유효하지 않은 토큰' 오류로 처리한다."
+    }
+  ]
+}

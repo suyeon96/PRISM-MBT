@@ -1,0 +1,144 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "A new document created by an author starts in the draft state."
+    },
+    {
+      "id": "R2",
+      "text": "The author can request review on a draft document; the requested document is delivered to a reviewer."
+    },
+    {
+      "id": "R3a",
+      "text": "A reviewer can approve a document under review; approved documents move to a pending-publish state."
+    },
+    {
+      "id": "R3b",
+      "text": "A reviewer can reject a document under review; rejected documents return to draft state."
+    },
+    {
+      "id": "R4",
+      "text": "If the same document is rejected multiple times, it is escalated and requires manager review instead of regular reviewer handling."
+    },
+    {
+      "id": "R5a",
+      "text": "A document in pending-publish state is published directly by the author."
+    },
+    {
+      "id": "R5b",
+      "text": "A published document is archived after a certain period of time."
+    },
+    {
+      "id": "R6",
+      "text": "Documents in draft or rejected state can be edited; documents in pending-publish, published, or archived state cannot be edited."
+    },
+    {
+      "id": "R7",
+      "text": "If a document in pending-publish state is not published by the author for a long time, it automatically expires and returns to draft state."
+    }
+  ],
+  "ambiguities": [
+    {
+      "requirement_id": "R2",
+      "phrase": "reviewer 에게 전달된다",
+      "kind": "underspecified_criteria",
+      "question": "How is the reviewer assigned? Is there a single reviewer per document, a pool, or is it explicitly chosen by the author?"
+    },
+    {
+      "requirement_id": "R3b",
+      "phrase": "다시 초안으로 돌아간다",
+      "kind": "missing_case",
+      "question": "When a rejected document returns to draft, is the rejection count preserved across edits and re-submissions for the R4 escalation threshold?"
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "여러 번",
+      "kind": "missing_quantification",
+      "question": "What is the exact rejection count threshold that triggers escalation to manager review?"
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "manager 검토가 필요하다",
+      "kind": "missing_case",
+      "question": "What are the possible outcomes of manager review (approve, reject, send back to draft, terminate)? Does manager approval also lead to pending-publish?"
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "escalation",
+      "kind": "missing_case",
+      "question": "Is 'escalated' a distinct state, or just a flag/sub-state of under-review? Can the document be edited while escalated?"
+    },
+    {
+      "requirement_id": "R5b",
+      "phrase": "일정 시간 후",
+      "kind": "missing_quantification",
+      "question": "What is the exact duration after publish before auto-archive occurs?"
+    },
+    {
+      "requirement_id": "R5b",
+      "phrase": "archive 된다",
+      "kind": "missing_case",
+      "question": "Can an archived document be unarchived, republished, or otherwise transitioned, or is archive a terminal state?"
+    },
+    {
+      "requirement_id": "R6",
+      "phrase": "수정할 수 있으나",
+      "kind": "missing_case",
+      "question": "When a draft is edited, does it remain in draft state (no transition), or is there an 'editing' sub-state? Does editing a rejected document automatically move it back to draft?"
+    },
+    {
+      "requirement_id": "R7",
+      "phrase": "오래 publish 하지 않으면",
+      "kind": "missing_quantification",
+      "question": "What is the exact TTL/timeout duration in pending-publish before auto-expiry to draft?"
+    },
+    {
+      "requirement_id": "R7",
+      "phrase": "expire 되어 초안으로 돌아간다",
+      "kind": "missing_case",
+      "question": "Does expiry reset the rejection count? Does an expired-then-redrafted document need a fresh review request?"
+    }
+  ],
+  "resolved_assumptions": [
+    {
+      "ambiguity_id": "AMB-1",
+      "assumption": "Each document has exactly one assigned reviewer at a time, chosen/assigned at the moment of review request; reviewer assignment mechanism is out of FSM scope."
+    },
+    {
+      "ambiguity_id": "AMB-2",
+      "assumption": "Rejection count is a persistent counter on the document, incremented on each rejection and not reset by edits or re-submission."
+    },
+    {
+      "ambiguity_id": "AMB-3",
+      "assumption": "Escalation threshold = 3 rejections (i.e., on the 3rd rejection the document is escalated instead of returning to plain draft)."
+    },
+    {
+      "ambiguity_id": "AMB-4",
+      "assumption": "Manager review has two outcomes: approve (→ pending-publish) or reject (→ terminal 'rejected_final' state). No further escalation."
+    },
+    {
+      "ambiguity_id": "AMB-5",
+      "assumption": "'Escalated / under manager review' is a distinct state; the document cannot be edited while in this state."
+    },
+    {
+      "ambiguity_id": "AMB-6",
+      "assumption": "Auto-archive occurs 30 days after publish."
+    },
+    {
+      "ambiguity_id": "AMB-7",
+      "assumption": "Archive is a terminal state; no transitions out of archive are supported in v1.0."
+    },
+    {
+      "ambiguity_id": "AMB-8",
+      "assumption": "Editing a draft or rejected document is a self-loop that keeps the document in its current state (draft stays draft, rejected stays rejected); content updates do not change FSM state."
+    },
+    {
+      "ambiguity_id": "AMB-9",
+      "assumption": "Pending-publish TTL = 7 days; after that the document auto-expires to draft."
+    },
+    {
+      "ambiguity_id": "AMB-10",
+      "assumption": "Expiry from pending-publish to draft does NOT reset the rejection count; the author must explicitly request review again to re-enter the review cycle."
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "When a user requests a password reset using their email, the system generates a one-time reset token and delivers it via email."
+    },
+    {
+      "id": "R2",
+      "text": "The reset token expires after a certain period of time; expired tokens cannot be used."
+    },
+    {
+      "id": "R3",
+      "text": "The user inputs the received token for identity verification; if the token is valid, the user proceeds to the new-password input step."
+    },
+    {
+      "id": "R4",
+      "text": "If the token is entered incorrectly multiple times, the account is locked."
+    },
+    {
+      "id": "R5",
+      "text": "A locked account can be retried after some period of time."
+    },
+    {
+      "id": "R6",
+      "text": "The new password must be sufficiently secure; if it does not meet policy, it is rejected."
+    },
+    {
+      "id": "R7",
+      "text": "When the new password passes the policy, it is saved, the user is notified of completion, and the same token cannot be reused thereafter."
+    },
+    {
+      "id": "R8",
+      "text": "If a new reset request arrives while the user is already in the middle of a reset flow, the previous token is invalidated."
+    }
+  ],
+  "ambiguities": [
+    {
+      "requirement_id": "R1",
+      "phrase": "사용자가 자신의 이메일로 비밀번호 재설정을 요청하면",
+      "kind": "missing_case",
+      "question": "What should happen if the requested email does not belong to any existing account? Should the system silently succeed (to prevent user enumeration), or return an error?"
+    },
+    {
+      "requirement_id": "R1",
+      "phrase": "1회용 재설정 토큰을 생성하여 이메일로 전달한다",
+      "kind": "missing_case",
+      "question": "What happens if email delivery fails (bounce, SMTP error)? Is the token still considered issued and active?"
+    },
+    {
+      "requirement_id": "R2",
+      "phrase": "일정 시간이 지나면 만료된다",
+      "kind": "missing_quantification",
+      "question": "What is the exact TTL of the reset token?"
+    },
+    {
+      "requirement_id": "R3",
+      "phrase": "토큰이 올바르면",
+      "kind": "underspecified_criteria",
+      "question": "Does 'correct token' include checking both token value match AND non-expiry AND not-yet-used in the same step?"
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "여러 번 잘못 입력하면",
+      "kind": "missing_quantification",
+      "question": "Exactly how many failed token attempts trigger an account lock? Are attempts counted per token, per session, or per account?"
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "계정을 잠근다",
+      "kind": "underspecified_criteria",
+      "question": "Does account lock affect only the password-reset flow, or does it also block normal login? Is the current reset token also invalidated upon lock?"
+    },
+    {
+      "requirement_id": "R5",
+      "phrase": "얼마 후",
+      "kind": "missing_quantification",
+      "question": "What is the exact lockout duration before retry is allowed? Is unlock automatic (time-based) or does it require admin/manual intervention?"
+    },
+    {
+      "requirement_id": "R6",
+      "phrase": "충분히 안전해야",
+      "kind": "underspecified_criteria",
+      "question": "What is the concrete password policy (min length, character classes, blacklist, history check)?"
+    },
+    {
+      "requirement_id": "R7",
+      "phrase": "사용자에게 완료를 알린다",
+      "kind": "underspecified_criteria",
+      "question": "Through which channel is the completion notification sent (in-app UI only, or also an email confirmation)?"
+    },
+    {
+      "requirement_id": "R8",
+      "phrase": "재설정을 진행 중일 때",
+      "kind": "underspecified_criteria",
+      "question": "How is 'in progress' defined? Any non-expired unused token, or only after the user has already validated the token and is at the new-password step?"
+    }
+  ],
+  "resolved_assumptions": [
+    {
+      "ambiguity_id": "AMB-1",
+      "assumption": "For a nonexistent email, the system returns a generic success response without issuing a token (to prevent account enumeration)."
+    },
+    {
+      "ambiguity_id": "AMB-2",
+      "assumption": "If email delivery fails, the token is invalidated server-side and the request is treated as failed."
+    },
+    {
+      "ambiguity_id": "AMB-3",
+      "assumption": "Token TTL = 15 minutes from issuance."
+    },
+    {
+      "ambiguity_id": "AMB-4",
+      "assumption": "'Correct token' means the token value matches an active record AND it is not expired AND it has not already been consumed."
+    },
+    {
+      "ambiguity_id": "AMB-5",
+      "assumption": "5 failed token entry attempts within the same reset session trigger account lock; counter is per account."
+    },
+    {
+      "ambiguity_id": "AMB-6",
+      "assumption": "Account lock blocks both password reset and normal login; the active reset token is invalidated when the account becomes locked."
+    },
+    {
+      "ambiguity_id": "AMB-7",
+      "assumption": "Lockout duration = 30 minutes, after which the account is automatically unlocked."
+    },
+    {
+      "ambiguity_id": "AMB-8",
+      "assumption": "Password policy: minimum 8 characters including at least one letter and one digit; must differ from the previous password."
+    },
+    {
+      "ambiguity_id": "AMB-9",
+      "assumption": "Completion is notified via in-app UI message and a confirmation email."
+    },
+    {
+      "ambiguity_id": "AMB-10",
+      "assumption": "'In progress' means any previously issued, non-expired, unused token exists; issuing a new request invalidates all such prior tokens."
+    }
+  ]
+}

@@ -1,0 +1,560 @@
+{
+  "paths": [
+    {
+      "id": "T1",
+      "events": [
+        "REQUEST_REVIEW"
+      ],
+      "expected_final_state": "underReview",
+      "rationale": "xstate-graph (shortest/simple)"
+    },
+    {
+      "id": "T2",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE"
+      ],
+      "expected_final_state": "publishPending",
+      "rationale": "xstate-graph (shortest/simple)"
+    },
+    {
+      "id": "T3",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "PUBLISH"
+      ],
+      "expected_final_state": "published",
+      "rationale": "xstate-graph (shortest/simple)"
+    },
+    {
+      "id": "T4",
+      "events": [
+        "CREATE"
+      ],
+      "expected_final_state": "draft",
+      "rationale": "supplementary (covers missing draft -- CREATE --> draft)"
+    },
+    {
+      "id": "T5",
+      "events": [
+        "EDIT"
+      ],
+      "expected_final_state": "draft",
+      "rationale": "supplementary (covers missing draft -- EDIT --> draft)"
+    },
+    {
+      "id": "T6",
+      "events": [
+        "REQUEST_REVIEW",
+        "REJECT"
+      ],
+      "expected_final_state": "draft",
+      "rationale": "supplementary (covers missing underReview -- REJECT --> draft)"
+    },
+    {
+      "id": "T7",
+      "events": [
+        "REQUEST_REVIEW",
+        "REJECT"
+      ],
+      "expected_final_state": "managerReview",
+      "rationale": "supplementary (covers missing underReview -- REJECT --> managerReview)"
+    },
+    {
+      "id": "T8",
+      "events": [
+        "REQUEST_REVIEW",
+        "REJECT",
+        "MANAGER_APPROVE"
+      ],
+      "expected_final_state": "publishPending",
+      "rationale": "supplementary (covers missing managerReview -- MANAGER_APPROVE --> publishPending)"
+    },
+    {
+      "id": "T9",
+      "events": [
+        "REQUEST_REVIEW",
+        "REJECT",
+        "MANAGER_REJECT"
+      ],
+      "expected_final_state": "draft",
+      "rationale": "supplementary (covers missing managerReview -- MANAGER_REJECT --> draft)"
+    },
+    {
+      "id": "T10",
+      "events": [
+        "REQUEST_REVIEW",
+        "REJECT",
+        "APPROVE"
+      ],
+      "expected_final_state": "managerReview",
+      "rationale": "supplementary (covers missing managerReview -- APPROVE --> managerReview)"
+    },
+    {
+      "id": "T11",
+      "events": [
+        "REQUEST_REVIEW",
+        "REJECT",
+        "REJECT"
+      ],
+      "expected_final_state": "managerReview",
+      "rationale": "supplementary (covers missing managerReview -- REJECT --> managerReview)"
+    },
+    {
+      "id": "T12",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "TICK"
+      ],
+      "expected_final_state": "publishPending",
+      "rationale": "supplementary (covers missing publishPending -- TICK --> publishPending)"
+    },
+    {
+      "id": "T13",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "TICK"
+      ],
+      "expected_final_state": "draft",
+      "rationale": "supplementary (covers missing publishPending -- TICK --> draft)"
+    },
+    {
+      "id": "T14",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "EDIT"
+      ],
+      "expected_final_state": "publishPending",
+      "rationale": "supplementary (covers missing publishPending -- EDIT --> publishPending)"
+    },
+    {
+      "id": "T15",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "PUBLISH",
+        "TICK"
+      ],
+      "expected_final_state": "published",
+      "rationale": "supplementary (covers missing published -- TICK --> published)"
+    },
+    {
+      "id": "T16",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "PUBLISH",
+        "TICK"
+      ],
+      "expected_final_state": "archived",
+      "rationale": "supplementary (covers missing published -- TICK --> archived)"
+    },
+    {
+      "id": "T17",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "PUBLISH",
+        "EDIT"
+      ],
+      "expected_final_state": "published",
+      "rationale": "supplementary (covers missing published -- EDIT --> published)"
+    },
+    {
+      "id": "T18",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "PUBLISH",
+        "TICK",
+        "EDIT"
+      ],
+      "expected_final_state": "archived",
+      "rationale": "supplementary (covers missing archived -- EDIT --> archived)"
+    },
+    {
+      "id": "T19",
+      "events": [
+        "REQUEST_REVIEW",
+        "REJECT",
+        "MANAGER_REJECT",
+        "REQUEST_REVIEW",
+        "REJECT",
+        "MANAGER_REJECT",
+        "REQUEST_REVIEW",
+        "REJECT"
+      ],
+      "expected_final_state": "draft",
+      "rationale": "boundary @ N=3 via sibling cycle (covers \"rejectCount < 3\")"
+    },
+    {
+      "id": "T20",
+      "events": [
+        "REQUEST_REVIEW",
+        "REJECT",
+        "MANAGER_REJECT",
+        "REQUEST_REVIEW",
+        "REJECT"
+      ],
+      "expected_final_state": "managerReview",
+      "rationale": "boundary @ N=2 via sibling cycle (below threshold)"
+    },
+    {
+      "id": "T21",
+      "events": [
+        "REQUEST_REVIEW",
+        "REJECT",
+        "REQUEST_REVIEW",
+        "REJECT",
+        "REQUEST_REVIEW",
+        "REJECT"
+      ],
+      "expected_final_state": "managerReview",
+      "rationale": "boundary @ N=3 via sibling cycle (covers \"rejectCount >= 3\")"
+    },
+    {
+      "id": "T22",
+      "events": [
+        "REQUEST_REVIEW",
+        "REJECT",
+        "REQUEST_REVIEW",
+        "REJECT"
+      ],
+      "expected_final_state": "draft",
+      "rationale": "boundary @ N=2 via sibling cycle (below threshold)"
+    },
+    {
+      "id": "T23",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "PUBLISH"
+      ],
+      "expected_final_state": "published",
+      "rationale": "boundary @ N=7 via counter cycle via TICK (for publishDeadline=7) (covers \"ticks <= publishDeadline\")"
+    },
+    {
+      "id": "T24",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "PUBLISH"
+      ],
+      "expected_final_state": "draft",
+      "rationale": "boundary @ N=6 via counter cycle via TICK (for publishDeadline=7) (below threshold)"
+    },
+    {
+      "id": "T25",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "PUBLISH"
+      ],
+      "expected_final_state": "draft",
+      "rationale": "boundary @ N=7 via counter cycle via TICK (for publishDeadline=7) (covers \"ticks > publishDeadline\")"
+    },
+    {
+      "id": "T26",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "PUBLISH"
+      ],
+      "expected_final_state": "published",
+      "rationale": "boundary @ N=6 via counter cycle via TICK (for publishDeadline=7) (below threshold)"
+    },
+    {
+      "id": "T27",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK"
+      ],
+      "expected_final_state": "publishPending",
+      "rationale": "boundary @ N=7 via counter cycle via TICK (for publishDeadline=7) (covers \"ticks < publishDeadline\")"
+    },
+    {
+      "id": "T28",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK"
+      ],
+      "expected_final_state": "draft",
+      "rationale": "boundary @ N=6 via counter cycle via TICK (for publishDeadline=7) (below threshold)"
+    },
+    {
+      "id": "T29",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK"
+      ],
+      "expected_final_state": "draft",
+      "rationale": "boundary @ N=7 via counter cycle via TICK (for publishDeadline=7) (covers \"ticks >= publishDeadline\")"
+    },
+    {
+      "id": "T30",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK"
+      ],
+      "expected_final_state": "publishPending",
+      "rationale": "boundary @ N=6 via counter cycle via TICK (for publishDeadline=7) (below threshold)"
+    },
+    {
+      "id": "T31",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "PUBLISH",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK"
+      ],
+      "expected_final_state": "published",
+      "rationale": "boundary @ N=30 via counter cycle via TICK (for archiveTimeout=30) (covers \"ticks < archiveTimeout\")"
+    },
+    {
+      "id": "T32",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "PUBLISH",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK"
+      ],
+      "expected_final_state": "archived",
+      "rationale": "boundary @ N=29 via counter cycle via TICK (for archiveTimeout=30) (below threshold)"
+    },
+    {
+      "id": "T33",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "PUBLISH",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK"
+      ],
+      "expected_final_state": "archived",
+      "rationale": "boundary @ N=30 via counter cycle via TICK (for archiveTimeout=30) (covers \"ticks >= archiveTimeout\")"
+    },
+    {
+      "id": "T34",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "PUBLISH",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK",
+        "TICK"
+      ],
+      "expected_final_state": "published",
+      "rationale": "boundary @ N=29 via counter cycle via TICK (for archiveTimeout=30) (below threshold)"
+    }
+  ],
+  "coverage_summary": {
+    "states_covered": [
+      "draft",
+      "underReview",
+      "publishPending",
+      "published",
+      "managerReview",
+      "archived"
+    ],
+    "transitions_covered": [
+      "draft -- REQUEST_REVIEW --> underReview",
+      "underReview -- APPROVE --> publishPending",
+      "publishPending -- PUBLISH --> published",
+      "publishPending -- PUBLISH --> draft",
+      "draft -- CREATE --> draft",
+      "draft -- EDIT --> draft",
+      "underReview -- REJECT --> draft",
+      "underReview -- REJECT --> managerReview",
+      "managerReview -- MANAGER_APPROVE --> publishPending",
+      "managerReview -- MANAGER_REJECT --> draft",
+      "managerReview -- APPROVE --> managerReview",
+      "managerReview -- REJECT --> managerReview",
+      "publishPending -- TICK --> publishPending",
+      "publishPending -- TICK --> draft",
+      "publishPending -- EDIT --> publishPending",
+      "published -- TICK --> published",
+      "published -- TICK --> archived",
+      "published -- EDIT --> published",
+      "archived -- EDIT --> archived"
+    ],
+    "transitions_total": 19,
+    "coverage_ratio": 1,
+    "boundary_paths_added": [
+      "underReview -- REJECT --> draft @ 3",
+      "underReview -- REJECT --> managerReview @ 3",
+      "publishPending -- PUBLISH --> published @ 7",
+      "publishPending -- PUBLISH --> draft @ 7",
+      "publishPending -- TICK --> publishPending @ 7",
+      "publishPending -- TICK --> draft @ 7",
+      "published -- TICK --> published @ 30",
+      "published -- TICK --> archived @ 30"
+    ]
+  }
+}

@@ -8,16 +8,28 @@
 
 `AGENT_FEATURE=<feature> npm run agent:demo` (Opus 4.7, single run).
 
-| 도메인 | Spec→FSM | Test paths | Coverage | Pass rate | **Detection rate** |
+**Single-run 측정** (Phase 10):
+
+| 도메인 | Spec→FSM | Test paths | Coverage | Pass rate | Detection rate |
 |---|---|---|---|---|---|
-| `password/reset` | 5 states · 7 events · 19 transitions | 23 | 100% | 48% (11/23) | **3/3 = 100%** ✅ |
-| `document/approval` | 6 states · 8 events · 14 transitions | 32 | 100% | 53% (17/32) | **2/2 = 100%** ✅ |
+| `password/reset` | 5 states · 7 events · 19 transitions | 23 | 100% | 48% | 3/3 = 100% |
+| `document/approval` | 6 states · 8 events · 14 transitions | 32 | 100% | 53% | 2/2 = 100% |
 
-(Phase 10 적용 후 측정. 이전 phase 들의 차도는 §5 참조.)
+**5-run 반복 측정** (Phase 11, mean ± std):
 
-두 도메인 모두 **detection 100%** 도달. 다음 단락의 §3 L1, L2 가 모두 해결됐기 때문 —
-하지만 paradigm 의 한계는 사라진 게 아니라 **도메인 profile 작성 부담으로 이전**했다.
-이 trade-off 자체가 §6 의 정직한 평가 항목.
+| 도메인 | n_ok | paths | coverage | pass_rate | **detection_rate** | cost / run |
+|---|---|---|---|---|---|---|
+| `password/reset` | 5/5 | 22.2 ± 2.3 | 1.00 ± 0.00 | 0.44 ± 0.06 | **0.53 ± 0.18** ⚠ | $0.33 |
+| `document/approval` | 5/5 | 29.8 ± 2.7 | 0.95 ± 0.04 | 0.57 ± 0.01 | **1.00 ± 0.00** ✅ | $0.27 |
+
+**핵심 발견**:
+- **`document/approval` 은 완벽한 안정성** — 5/5 매 run BUG-A1 + BUG-A2 모두 잡힘.
+  policyValues 가 LLM 출력 변동을 흡수.
+- **`password/reset` 의 100% 는 single-run 운빨 outlier** — 실제 평균은 53%.
+  BUG-1: 3/5 (60%), BUG-2: 5/5 (100%), **BUG-3: 0/5 (0%)**.
+- 즉 BUG-3 (대문자 정책) 는 Phase 10 의 1회 lucky run 외에는 한 번도 안 잡혔다.
+
+이 비대칭이 **결함 타입별 paradigm 적합성** 의 정량 evidence — §8 참조.
 
 ## 2. 무엇이 풀렸는가 — `sutEventHints` 의 효과
 
@@ -116,21 +128,27 @@ Phase 10 의 부분 해결:
 | document-approval run (Phase 8-A) | `experiments/results/agent_run_2026-06-16T07-31-17-459Z/` |
 | password-reset run (Phase 9) | `experiments/results/agent_run_2026-06-21T12-40-13-914Z/` |
 | document-approval run (Phase 9) | `experiments/results/agent_run_2026-06-21T12-41-09-596Z/` |
-| **password-reset run (Phase 10, 3/3)** | `experiments/results/agent_run_2026-06-21T12-54-18-071Z/` |
-| **document-approval run (Phase 10, 2/2)** | `experiments/results/agent_run_2026-06-21T12-55-11-222Z/` |
+| password-reset run (Phase 10, 3/3) | `experiments/results/agent_run_2026-06-21T12-54-18-071Z/` |
+| document-approval run (Phase 10, 2/2) | `experiments/results/agent_run_2026-06-21T12-55-11-222Z/` |
+| **Phase 11 5-run × 2-domain 측정** | `experiments/results/repeated_2026-06-21T13-05-03-156Z/` (summary.md, summary.json, runs/) |
 
 ## 5. 회복 단계별 차도 (document/approval)
+
+document/approval 의 single-run detection rate 만 추적:
 
 | 단계 | 변화 | Pass | Detection |
 |:-:|---|:-:|:-:|
 | Phase 4 (DomainProfile 분리만) | 어휘 미스매치 silent drop → 거짓 BUG-1/2 라벨 | 63% | **2/3 false positive** |
 | Phase 7 (sutEventHints 주입) | LLM 이 REJECT 누적/TICK 시간 가드 정확히 모델링 | 69% | 0/2 (진짜 negative) |
-| Phase 8-A (knownEvents + signature 완화) | TICK/CREATE/EDIT silent drop 해소, 시그너처가 path 만 있으면 대응 가능 | 65% | 0/2 |
+| Phase 8-A (knownEvents + signature 완화) | TICK/CREATE/EDIT silent drop 해소 | 65% | 0/2 |
 | Phase 8-A + state alias | `publishPending` ↔ `pendingPublish` word-order 흡수 | 76% | 0/2 |
-| Phase 9 (sibling-cycle boundary) | guard 의 정수 임계로 cumulative path 자동 생성 → BUG-A1 trigger 만들어짐 | 68% | 1/2 = 50% |
-| **Phase 10 (policyValues + smarter TICK)** | guard 변수명 → 정수 lookup, TICK+PUBLISH 시퀀스 → PUBLISH_AFTER_EXPIRY 변환 | **53%** | **2/2 = 100%** ✅ |
+| Phase 9 (sibling-cycle boundary) | guard 의 정수 임계로 cumulative path → BUG-A1 trigger | 68% | 1/2 = 50% |
+| Phase 10 (policyValues + smarter TICK) | guard 변수명 lookup, TICK+PUBLISH → PUBLISH_AFTER_EXPIRY | 53% | 2/2 = 100% (single-run) |
+| **Phase 11 (5-run 반복 측정)** | 동일 코드, n=5 통계 | 0.57 ± 0.01 | **1.00 ± 0.00** ✅ |
 
-Phase 10 의 pass rate 가 떨어진 이유: boundary expansion 이 생성한 추가 path 들이 *FSM 의 정책 추정과 SUT 실제 정책 불일치 영역* 을 적극적으로 cover 하면서 mismatch 가 늘었기 때문. mismatch 수 증가가 곧 detection signal 의 풍부함과 직결 — pass rate 하락은 paradigm 의 약점이 아니라 진단 깊이의 증가 표지다.
+Phase 10–11 의 pass rate 가 떨어진 이유: boundary expansion 이 생성한 추가 path 들이 *FSM 의 정책 추정과 SUT 실제 정책 불일치 영역* 을 적극적으로 cover 하면서 mismatch 가 늘었기 때문. mismatch 수 증가가 곧 detection signal 의 풍부함과 직결 — pass rate 하락은 paradigm 의 약점이 아니라 진단 깊이의 증가 표지다.
+
+password/reset 은 Phase 10 single-run 에서 운빨로 3/3 = 100% 가 나왔으나, Phase 11 의 5-run 평균은 0.53 ± 0.18 (BUG-3 0/5). 결함 타입별 분석은 §8 참조.
 
 → pass rate 는 단조 회복하는데 detection 만 0 으로 멈춤. 이게 §3 의 L1–L3 가 **단순 어휘
 fix 로는 안 풀리는 본질적 한계** 라는 증거.
@@ -151,9 +169,12 @@ fix 로는 안 풀리는 본질적 한계** 라는 증거.
 
 - ~~(B) `@xstate/graph` path 생성에 guard boundary 정책 추가~~ → **Phase 9 완료**
 - ~~(C) FSM 어휘에 boundary-cross abstract event 자동 도입 규칙~~ → **Phase 10 완료**
-- (D) Refine 단계에 SUT 의 reference policy 값도 hints 로 주입 — L3 의 LLM-side 정합 (현재는 사용자가 policyValues 로 우회)
-- (E) 반복 측정 (5 runs/domain × 2 domains) — single-run 결과의 분산 측정. CLAUDE.md §6 의 정량 보고 원칙.
-- (F) 3번째 도메인 검증 — paradigm 의 transferability 정량화.
+- ~~(E) 반복 측정 (5 runs/domain × 2 domains)~~ → **Phase 11 완료** — §8 발견 도출
+- (D) Refine 단계에 SUT 의 reference policy 값도 hints 로 주입 — L3 의 LLM-side 정합
+- (F) 3번째 도메인 검증 — paradigm 의 transferability 정량화
+- (G) Boolean policy invariant 결함 대응 — L4 해결 (BUG-3 류, §8 참조)
+- (H) sutEventHints 에 단발 negative event 의 의무 분기 명시 — BUG-1 안정화
+- (I) Validator 단계에 "SUT event 전수 등장" 검증 — saga 재시도 trigger
 
 ## 7. 발표/논문에서의 활용
 
@@ -170,11 +191,63 @@ Phase 7 → 8 → 9 → 10 에서 약점을 단계별로 풀어 두 도메인 �
    이전. 외부 사용자는 자기 SUT 의 policyValues / counterEvents / sutEventHints 를 명시해야 한다.
    이 부담을 어떻게 줄이느냐가 다음 paradigm 단계 (D, E, F) 의 과제.
 
-따라서 발표 메시지:
+따라서 발표 메시지 (Phase 11 정직 버전):
 
-- "PRISM 의 5 단계 paradigm 은 두 도메인 모두 결함 100% 탐지 — 단, 도메인 profile 의 명시적
-  작성 효과로 가능."
-- "L1, L2 같은 paradigm-level 약점은 5 단계 사이의 *진단 evidence* 가 드러나 단계적 fix 가 가능했다.
-  이 자체가 PRISM 의 메타 가치 — **약점이 측정 가능하다**."
-- "남은 paradigm 과제 (D, E, F) 는 정의되어 있으며, 도메인 profile 작성 부담을 추가 자동화로
-  점진적으로 흡수해나갈 수 있다."
+- "PRISM 의 5 단계 paradigm 은 **누적 임계 + 시간 boundary 결함을 100% ± 0% 안정 탐지** —
+  document/approval 의 BUG-A1, BUG-A2 가 5/5 매 run 잡힌다."
+- "**단발 negative 와 boolean policy invariant 결함은 paradigm 의 약한 영역** —
+  password/reset 의 BUG-1 은 3/5 (60%), BUG-3 는 0/5 (0%).
+  Phase 10 single-run 의 PR 3/3 = 100% 는 single-run lucky outlier 였다."
+- "이 비대칭이 **결함 타입별 paradigm 적합성** 의 정량 evidence — §8 참조.
+  PRISM 의 진짜 메타 가치는 5 단계 사이의 *진단 evidence* 가 paradigm 의 약점을
+  **측정 가능한 형태로** 드러낸다는 점."
+- "남은 paradigm 과제 (D, F, G, H, I) 는 정의되어 있으며, 각 약점이 어느 단계의 어떤
+  기능 추가로 풀릴지 §6, §8 에 박제."
+
+## 8. 결함 타입별 paradigm 적합성 (Phase 11 발견)
+
+5-run 측정 결과를 BUG 별로 쪼개면 **PRISM 이 어떤 결함 타입에 강하고 약한지** 가 정량적으로 드러난다.
+
+| BUG | 도메인 | 타입 | trigger | 탐지율 (5-run) | 메커니즘 |
+|---|---|---|---|---|---|
+| BUG-2 | PR | **누적 임계** (failCount ≥ 5) | INVALID × N | **5/5 = 100%** | hypothesizeDefect 시그너처가 단발 INVALID mismatch 만으로도 발화 (lockout 가드 안 만들어도 잡힘) |
+| BUG-A1 | DA | **누적 임계** (rejectCount ≥ 3) | REJECT × N | **5/5 = 100%** | Phase 9 sibling-cycle boundary expansion |
+| BUG-A2 | DA | **시간 boundary** (deadline 후 PUBLISH) | TICK × N → PUBLISH | **5/5 = 100%** | Phase 10 policyValues + smarter TICK 매핑 |
+| BUG-1 | PR | **단발 negative** (TTL 만료 검증 누락) | TOKEN_EXPIRED | **3/5 = 60%** ⚠ | LLM-FSM 이 TOKEN_EXPIRED 분기를 매번 만들지는 않음 (spec 의 ambiguity 흡수 변동) |
+| BUG-3 | PR | **Boolean policy invariant** (대문자 규칙 누락) | INVALID password 형태 | **0/5 = 0%** ❌ | INVALID path 자체가 매 run 생성되지만 LLM-FSM 의 invalid 정의 ≠ SUT 의 invalid 정의 — adapter 가 보내는 "password1" 이 LLM 의 VALID 분류로 매핑되면 mismatch 안 됨 |
+
+→ **PRISM 의 강한 영역**: 누적 임계 결함 (cumulative N-counter), 시간 boundary 결함.
+   policyValues 인프라가 정합을 보장하면 5/5 안정.
+
+→ **PRISM 의 약한 영역**:
+   1) **단발 negative (BUG-1)** — LLM 의 분기 선택 변동에 의존. saga compensation 없이는 60%.
+   2) **Boolean policy invariant (BUG-3)** — 정책 규칙 자체의 정합. FSM 가드는 boolean
+      ("valid / invalid") 인데 SUT 의 valid 판정 로직 (대문자 포함 여부) 이 LLM 어휘에 없음.
+      adapter 의 "password1" 같은 specific instance 가 LLM 의 분기 어디로 떨어질지 결정.
+
+### L4 — Boolean policy invariant (BUG-3 류) — **미해결**
+
+이건 **L1/L2 와 다른 종류의 한계**다. L1/L2 는 path 구조 (cycle, boundary) 의 문제였고
+profile 의 정수 인프라로 풀렸다. BUG-3 는 가드의 *논리식 자체* 가 잘못된 결함 — N-counter
+boundary 가 아니라 invariant 위반.
+
+해결 방향 (가설):
+- (G1) adapter 의 보낸 input 의 *형태* 를 LLM-FSM 의 가드에 통보하는 protocol. 예: profile 이
+  "password1" 같은 instance 의 정책 분류 (uppercase=false, length=9) 를 가드와 매칭.
+- (G2) Validator 단계에 "정책 규칙 enumeration" 강제. spec 에 명시된 정책 (대문자/숫자/특수문자/길이)
+  마다 별도 가드 분기를 만들도록 prompt.
+- (G3) 또는 hypothesizeDefect 에 weaker signal — INVALID 인데도 done 으로 간 모든 path 를
+  BUG-3 후보로. 현재 시그너처는 expected="resetting" 만 매칭.
+
+(G) 는 후속 paradigm 과제로 박제. (D, E, F) 와 함께 §6 후속 후보에 추가.
+
+### 단발 negative (BUG-1) 의 불안정성
+
+5 run 중 2 run 은 BUG-1 안 잡힘. 그 run 의 LLM-FSM 을 보면 TOKEN_EXPIRED 분기가 누락
+또는 다른 의미로 사용됨. **CLAUDE.md §6 의 "5회 반복" 원칙이 작동한 사례** — single-run
+결과는 이런 분기 누락을 못 본다.
+
+해결 방향:
+- (H) sutEventHints 에 단발 negative event 들 (EXPIRED, TIMEOUT, REVOKED 등) 의 의무 분기를
+  열거. 현재 sutEventHints 는 cumulative 와 time 위주.
+- (I) Validator 단계에 "모든 SUT event 가 적어도 한 transition 에 등장" 검증. 누락 시 saga 재시도.
