@@ -1,0 +1,170 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "사용자가 자신의 이메일로 비밀번호 재설정을 요청하면, 시스템은 1회용 재설정 토큰을 생성하여 이메일로 전달한다."
+    },
+    {
+      "id": "R2",
+      "text": "재설정 토큰은 일정 시간이 지나면 만료되며, 만료된 토큰은 사용할 수 없다."
+    },
+    {
+      "id": "R3",
+      "text": "사용자가 전달받은 토큰을 입력하여 본인 확인을 하고, 토큰이 올바르면 새 비밀번호를 입력하는 단계로 진행한다."
+    },
+    {
+      "id": "R4",
+      "text": "토큰을 여러 번 잘못 입력하면 계정을 잠근다."
+    },
+    {
+      "id": "R5",
+      "text": "잠긴 계정은 얼마 후 다시 시도할 수 있다."
+    },
+    {
+      "id": "R6",
+      "text": "새 비밀번호는 충분히 안전해야 하며, 정책에 맞지 않으면 거부한다."
+    },
+    {
+      "id": "R7",
+      "text": "새 비밀번호가 정책을 통과하면 저장하고, 사용자에게 완료를 알리며, 이후 같은 토큰은 재사용할 수 없다."
+    },
+    {
+      "id": "R8",
+      "text": "사용자가 재설정을 진행 중일 때 새로운 재설정 요청이 들어오면, 이전 토큰은 무효화된다."
+    }
+  ],
+  "ambiguities": [
+    {
+      "requirement_id": "R1",
+      "phrase": "자신의 이메일",
+      "kind": "missing_case",
+      "question": "존재하지 않거나 미등록된 이메일로 재설정을 요청한 경우 시스템은 어떻게 동작해야 하는가? (오류 노출 vs. 사용자 열거 방지를 위한 동일 응답)"
+    },
+    {
+      "requirement_id": "R1",
+      "phrase": "1회용 재설정 토큰",
+      "kind": "underspecified_criteria",
+      "question": "토큰의 형식/길이/엔트로피 요구사항은 무엇인가? (예: 6자리 숫자 코드 vs. URL 임베디드 서명 토큰)"
+    },
+    {
+      "requirement_id": "R2",
+      "phrase": "일정 시간이 지나면 만료된다",
+      "kind": "missing_quantification",
+      "question": "토큰의 TTL(유효기간)은 정확히 몇 분/시간인가?"
+    },
+    {
+      "requirement_id": "R2",
+      "phrase": "만료된 토큰은 사용할 수 없다",
+      "kind": "missing_case",
+      "question": "만료된 토큰으로 시도 시 사용자에게 보여줄 응답과 후속 흐름은? (재요청 안내 등)"
+    },
+    {
+      "requirement_id": "R3",
+      "phrase": "토큰이 올바르면",
+      "kind": "underspecified_criteria",
+      "question": "토큰 검증 단계에서 잘못된 토큰 입력 시 즉시 거부되는가, 시도 카운터가 증가하는가? R4의 카운터와 연동되는가?"
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "여러 번",
+      "kind": "missing_quantification",
+      "question": "정확히 몇 회 실패 시 잠금이 발동되는가? (예: 5회 연속 실패)"
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "여러 번 잘못 입력",
+      "kind": "underspecified_criteria",
+      "question": "실패 카운터는 어떤 단위로 누적되는가? (토큰 단위, 세션 단위, 계정 단위, 시간 윈도우 내 누적)"
+    },
+    {
+      "requirement_id": "R5",
+      "phrase": "얼마 후",
+      "kind": "missing_quantification",
+      "question": "잠금 해제까지의 정확한 시간은? (예: 30분) 또한 자동 해제인가 관리자 개입이 필요한가?"
+    },
+    {
+      "requirement_id": "R5",
+      "phrase": "다시 시도",
+      "kind": "missing_case",
+      "question": "잠금 기간 중 신규 재설정 요청이 들어온 경우는 어떻게 처리되는가? (무시 / 잠금 유지 / 카운터 리셋)"
+    },
+    {
+      "requirement_id": "R6",
+      "phrase": "충분히 안전해야",
+      "kind": "underspecified_criteria",
+      "question": "비밀번호 정책의 구체적 기준은? (최소 길이, 문자 종류 조합, 이전 비밀번호와의 차별성, 사전 단어 금지 등)"
+    },
+    {
+      "requirement_id": "R7",
+      "phrase": "사용자에게 완료를 알린다",
+      "kind": "underspecified_criteria",
+      "question": "완료 알림 채널은 무엇인가? (화면 메시지만 vs. 이메일 알림 동반) 그리고 기존 세션은 모두 무효화되는가?"
+    },
+    {
+      "requirement_id": "R8",
+      "phrase": "재설정을 진행 중",
+      "kind": "underspecified_criteria",
+      "question": "'진행 중'의 정의는 무엇인가? (토큰 발급 후 만료 전까지 vs. 검증 완료 후 비밀번호 입력 단계까지)"
+    },
+    {
+      "requirement_id": "R8",
+      "phrase": "이전 토큰은 무효화된다",
+      "kind": "missing_case",
+      "question": "사용자가 이미 검증을 통과해 비밀번호 입력 단계에 있을 때 신규 요청이 오면, 현재 세션도 강제 종료되는가?"
+    }
+  ],
+  "resolved_assumptions": [
+    {
+      "ambiguity_id": "AMB-1",
+      "assumption": "R1: 미등록 이메일에 대해서도 동일한 성공 응답을 반환하여 사용자 열거(enumeration)를 방지한다. 실제 메일은 발송하지 않는다."
+    },
+    {
+      "ambiguity_id": "AMB-2",
+      "assumption": "R1: 토큰은 128비트 이상 엔트로피의 URL-safe 랜덤 문자열로 생성한다."
+    },
+    {
+      "ambiguity_id": "AMB-3",
+      "assumption": "R2: 토큰 TTL은 15분으로 설정한다."
+    },
+    {
+      "ambiguity_id": "AMB-4",
+      "assumption": "R2: 만료된 토큰 사용 시 'expired' 상태로 거부하고, 사용자에게 재요청 안내 메시지를 표시한다."
+    },
+    {
+      "ambiguity_id": "AMB-5",
+      "assumption": "R3: 잘못된 토큰 입력 시 R4의 실패 카운터가 1 증가한다."
+    },
+    {
+      "ambiguity_id": "AMB-6",
+      "assumption": "R4: 5회 연속 실패 시 계정을 잠근다."
+    },
+    {
+      "ambiguity_id": "AMB-7",
+      "assumption": "R4: 실패 카운터는 계정 단위로 누적되며, 성공 검증 또는 잠금 해제 시 0으로 초기화된다."
+    },
+    {
+      "ambiguity_id": "AMB-8",
+      "assumption": "R5: 잠금 후 30분이 경과하면 자동으로 잠금이 해제된다."
+    },
+    {
+      "ambiguity_id": "AMB-9",
+      "assumption": "R5: 잠금 기간 중 신규 재설정 요청은 거부되며, 잠금 상태와 카운터는 유지된다."
+    },
+    {
+      "ambiguity_id": "AMB-10",
+      "assumption": "R6: 비밀번호는 최소 8자 이상, 영문 대소문자/숫자/특수문자 중 3종 이상 조합을 요구하며, 직전 비밀번호와 동일해서는 안 된다."
+    },
+    {
+      "ambiguity_id": "AMB-11",
+      "assumption": "R7: 완료 시 화면 안내와 더불어 등록된 이메일로 완료 알림을 발송하고, 해당 계정의 기존 로그인 세션을 모두 무효화한다."
+    },
+    {
+      "ambiguity_id": "AMB-12",
+      "assumption": "R8: '진행 중'은 토큰 발급 시점부터 만료 또는 비밀번호 저장 완료 전까지로 정의한다."
+    },
+    {
+      "ambiguity_id": "AMB-13",
+      "assumption": "R8: 신규 재설정 요청 시 이전 토큰은 즉시 무효화되고, 진행 중이던 비밀번호 입력 세션도 강제 종료된다."
+    }
+  ]
+}

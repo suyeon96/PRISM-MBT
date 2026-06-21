@@ -63,7 +63,13 @@ function hypothesizeDefect(
   expected: string,
   actual: string,
 ): string | null {
-  if (events.includes("SUBMIT_TOKEN_EXPIRED") && expected === "idle" && actual !== "idle") {
+  // BUG-1: TOKEN_EXPIRED 가 path 에 있는데 SUT 가 만료 토큰을 valid 처리해서
+  // resetting/done 으로 진행한 경우. (LLM-FSM 이 TOKEN_EXPIRED 를 self-loop 으로
+  // 모델링하면 expected 가 idle 이 아니라 tokenPending(=requested) 가 됨. 그래도
+  // actual 이 resetting/done 자체가 SUT 결함의 직접 신호이므로 시그너처는 그것을 본다.)
+  if (events.includes("SUBMIT_TOKEN_EXPIRED") &&
+      (actual === "resetting" || actual === "done") &&
+      expected !== actual) {
     return "BUG-1";
   }
   if (events.includes("SUBMIT_TOKEN_INVALID")) {
@@ -103,6 +109,8 @@ export const passwordResetProfile: DomainProfile = {
     "  · SUBMIT_TOKEN_EXPIRED: token TTL elapsed before submission. Model it explicitly",
     "    as a separate branch from the token-pending state (NOT as a derived effect of",
     "    TICK followed by SUBMIT_TOKEN_VALID, and NOT collapsed into SUBMIT_TOKEN_INVALID).",
+    "    The transition MUST return to the initial/idle state (so the user must start over),",
+    "    NOT self-loop back to the token-pending state.",
     "  · SUBMIT_PASSWORD_INVALID: password policy violation (weak password). A separate",
     "    branch from the password-entry state.",
     "- Cumulative counter: SUBMIT_TOKEN_INVALID accumulates failCount; an integer threshold",

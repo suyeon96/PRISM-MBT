@@ -1,0 +1,105 @@
+{
+  "n_runs": 5,
+  "features": [
+    "password/reset"
+  ],
+  "model": "claude-opus-4-7",
+  "generated_at": "2026-06-21T13:24:25.351Z",
+  "runs": {
+    "password/reset": [
+      {
+        "feature": "password/reset",
+        "outDir": "experiments/results/repeated_2026-06-21T13-20-54-572Z/runs/agent_run_2026-06-21T13-20-54-573Z_password_reset_run1",
+        "fsmAttempts": 1,
+        "totalCostUsd": 0.29949,
+        "paths": 15,
+        "transitionsTotal": 11,
+        "coverageRatio": 1,
+        "passRate": 0.6,
+        "defectsDetected": [
+          "BUG-2",
+          "BUG-1",
+          "BUG-3"
+        ],
+        "paths_unique": 15,
+        "run": 1,
+        "ok": true,
+        "elapsedMs": 40208
+      },
+      {
+        "feature": "password/reset",
+        "outDir": "experiments/results/repeated_2026-06-21T13-20-54-572Z/runs/agent_run_2026-06-21T13-21-34-781Z_password_reset_run2",
+        "fsmAttempts": 1,
+        "totalCostUsd": 0.30672,
+        "paths": 14,
+        "transitionsTotal": 10,
+        "coverageRatio": 1,
+        "passRate": 0.5714285714285714,
+        "defectsDetected": [
+          "BUG-2",
+          "BUG-1",
+          "BUG-3"
+        ],
+        "paths_unique": 14,
+        "run": 2,
+        "ok": true,
+        "elapsedMs": 40642
+      },
+      {
+        "feature": "password/reset",
+        "outDir": "experiments/results/repeated_2026-06-21T13-20-54-572Z/runs/agent_run_2026-06-21T13-22-15-424Z_password_reset_run3",
+        "fsmAttempts": 1,
+        "totalCostUsd": 0.327225,
+        "paths": 14,
+        "transitionsTotal": 10,
+        "coverageRatio": 1,
+        "passRate": 0.5714285714285714,
+        "defectsDetected": [
+          "BUG-2",
+          "BUG-3"
+        ],
+        "paths_unique": 14,
+        "run": 3,
+        "ok": true,
+        "elapsedMs": 43928
+      },
+      {
+        "feature": "password/reset",
+        "outDir": "experiments/results/repeated_2026-06-21T13-20-54-572Z/runs/agent_run_2026-06-21T13-22-59-352Z_password_reset_run4",
+        "fsmAttempts": 1,
+        "totalCostUsd": 0.279435,
+        "paths": 14,
+        "transitionsTotal": 10,
+        "coverageRatio": 1,
+        "passRate": 0.5714285714285714,
+        "defectsDetected": [
+          "BUG-2",
+          "BUG-1",
+          "BUG-3"
+        ],
+        "paths_unique": 14,
+        "run": 4,
+        "ok": true,
+        "elapsedMs": 40696
+      },
+      {
+        "feature": "password/reset",
+        "outDir": "experiments/results/repeated_2026-06-21T13-20-54-572Z/runs/agent_run_2026-06-21T13-23-40-048Z_password_reset_run5",
+        "fsmAttempts": 1,
+        "totalCostUsd": 0.33762,
+        "paths": 16,
+        "transitionsTotal": 12,
+        "coverageRatio": 1,
+        "passRate": 0.5625,
+        "defectsDetected": [
+          "BUG-2",
+          "BUG-3"
+        ],
+        "paths_unique": 16,
+        "run": 5,
+        "ok": true,
+        "elapsedMs": 45303
+      }
+    ]
+  }
+}
