@@ -2,6 +2,9 @@
 
 **우수연, 박영용, 곽필주, 하정원, 송준석**
 
+> Reference implementation: Apache-2.0, repository root. See Appendix A.
+> 모든 측정 데이터는 `experiments/results/repeated_*/` 에 보존되어 있으며, `npm run agent:repeated` 로 재현 가능.
+
 ---
 
 ## Abstract
@@ -647,27 +650,75 @@ PRISM 의 reference implementation 은 Apache-2.0 라이센스로 공개되어 �
 
 ## Appendix A. Reference Implementation
 
-본 논문의 실험 코드와 측정 데이터는 다음 위치에서 재현 가능하다:
+본 논문의 실험 코드와 측정 데이터는 Apache-2.0 라이센스의 단일 monorepo 로 공개되어 있으며, 두 트리로 명확히 분리된다.
+
+### A.1 디렉토리 구조
 
 ```
-prism/                           # OSS 코어 (Apache-2.0)
-├── src/agents/                  # Parse, Refine, Integrate, Simulate, Matrix
-├── src/domain/                  # DomainProfile interface + registry
-├── docs/adding-a-domain.md      # 외부 사용자 onboarding 가이드
-└── examples/password-reset/     # 참조 구현
-
-experiments/                     # 본 연구 산출물
-├── domains/password-reset/      # spec.md + sut.ts (BUG 주입) + profile.ts
-├── domains/document-approval/   # 두 번째 도메인
-├── docs/paradigm-limits.md      # 회복 trajectory + 결함 타입 분석
-└── results/repeated_*/          # 5-run 측정 결과 (summary.{json,md} + runs/)
+.
+├── README.md                       프로젝트 진입점
+├── CONTRIBUTING.md                 기여 가이드 + ground rules
+├── SECURITY.md                     보안 신고 절차
+├── LICENSE                         Apache-2.0
+├── package.json                    워크스페이스 루트
+├── .github/workflows/ci.yml        Node 22/24 × tsc/vitest + 도메인 격리 가드
+│
+├── prism/                          OSS 코어 (도메인-agnostic)
+│   ├── src/
+│   │   ├── agents/                 P/R/I/S/M 5단계 + orchestrator + replay + types
+│   │   ├── domain/                 DomainProfile interface + registry
+│   │   ├── canonical/              이름 매칭 (norm + Jaccard)
+│   │   ├── llm/                    Anthropic SDK wrapper
+│   │   └── pipeline/               CLI + zod 스키마 (SCHEMA_VERSION SSOT)
+│   ├── examples/password-reset/    실전 reference profile (clean SUT)
+│   ├── docs/                       OSS 진입점 + architecture + adding-a-domain
+│   └── package.json                name = prism-mbt, Apache-2.0
+│
+└── experiments/                    본 연구 산출물
+    ├── domains/{password-reset,document-approval}/
+    │       spec.md + sut.ts (BUG 주입) + profile.ts
+    ├── baselines/{b1_human, b1_human_da, b2_llm_fsm, b3_llm_full,
+    │              b3a_llm_tests, b3b_vibe}/
+    ├── evaluation/                 metrics, consistency, defect_catalog_*, run_*
+    ├── scripts/run_repeated.ts     N-run 반복 측정 인프라
+    ├── pipeline/{feature}/         PRISM stage 1-5 산출물 + manifest
+    ├── results/
+    │   ├── agent_run_*/            단발 run 의 5단계 출력
+    │   └── repeated_*/             N-run 통계 (summary.{json,md} + runs/)
+    └── docs/
+        ├── paper.md                본 논문
+        ├── paradigm-limits.md      회복 trajectory + 결함 타입 분석
+        ├── PRISM_GUIDE.md          슬래시 커맨드 사용 가이드
+        └── PIPELINE.md             스테이지 스키마/흐름 상세
 ```
 
-5-run 측정 재현:
+핵심 분리 규약 (CONTRIBUTING.md 의 ground rule 1): **`prism/src/` 에는 도메인 종속 코드를 두지 않는다.** 모든 도메인 결정은 `DomainProfile` 을 거치며, CI 가 이 규약을 자동 검증한다.
+
+### A.2 재현 절차
+
+5-run × 2-domain 측정 (본 논문 §5 의 핵심 evidence):
 ```bash
 npm install
-cp .env.example .env  # ANTHROPIC_API_KEY 설정
-npm run agent:repeated
+cp .env.example .env       # ANTHROPIC_API_KEY 설정
+npm run agent:repeated     # 약 5–10 분, 두 도메인 합쳐 약 $3
 ```
 
-본 reference implementation 은 Apache-2.0 라이센스로 공개되어 있으며, 외부 사용자는 자기 도메인의 `DomainProfile` 을 구현하여 paradigm 을 자기 SUT 에 plug-in 할 수 있다.
+산출물:
+- `experiments/results/repeated_<timestamp>/summary.{json,md}` — mean ± std + per-BUG detection
+- `experiments/results/repeated_<timestamp>/runs/agent_run_*_<feature>_run<N>/` — 각 run 의 5 단계 산출물 (`1_analysis.json` … `5_traceability.md`)
+
+단발 실행:
+```bash
+AGENT_FEATURE=password/reset npm run agent:demo
+AGENT_FEATURE=document/approval npm run agent:demo
+```
+
+검증 (LLM 호출 없음):
+```bash
+npm run typecheck          # tsc --noEmit
+npm test                   # vitest
+```
+
+### A.3 외부 사용자 onboarding
+
+새 도메인을 PRISM 에 붙이는 절차는 `prism/docs/adding-a-domain.md` 에 상세히 기술되어 있으며, `prism/examples/password-reset/` 에 실전 reference 가 포함되어 있다. core 파일 (`prism/src/`) 은 수정하지 않는다 — `DomainProfile` 을 구현하고 `registerDomainProfile()` 로 등록하면 paradigm 전체가 자기 SUT 에 대해 작동한다.
