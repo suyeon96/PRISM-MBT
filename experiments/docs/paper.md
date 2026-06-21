@@ -94,7 +94,7 @@ AI-native 개발 환경에서 자연어 요구사항을 곧바로 코드나 테�
 
 LLM-as-judge 패턴 [7] 은 LLM 출력을 다른 LLM 으로 검증하는 접근이나, 검증자 자체의 편향과 일관성 문제가 보고되어 있다. SagaLLM 스타일 compensation [8] 은 LLM 단계의 실패를 다음 단계로 전파하지 않고 보상 트랜잭션으로 복구하는 패턴이다. PRISM 의 Refine 단계는 saga compensation 의 변형으로, validator 가 실패하면 reason 을 prompt 에 다시 주입해 재시도한다.
 
-ReAct [9] 와 같은 reasoning + acting 패턴은 LLM agent 의 일반적 구조를 제시하지만, 검증 단계가 LLM 자체에 맡겨진다. PRISM 은 이와 달리 검증 단계 (Integrate, Simulate, Matrix) 를 LLM 호출 없이 결정적 알고리즘으로 수행한다.
+ReAct [9] 와 같은 reasoning + acting 패턴은 LLM agent 의 일반적 구조를 제시하지만, 검증 단계가 LLM 자체에 맡겨진다. 최근의 LLM-based multi-agent SE 연구 [11] 도 단일 LLM agent 보다 *역할 분리된 multi-agent pipeline* 의 효과성을 보고하고 있다. PRISM 은 이와 같은 방향에서 검증 단계 (Integrate, Simulate, Matrix) 를 LLM 호출 없이 결정적 알고리즘으로 수행하여 LLM 출력의 확률성이 검증 결과로 전파되지 않도록 한다.
 
 ---
 
@@ -144,7 +144,7 @@ ReAct [9] 와 같은 reasoning + acting 패턴은 LLM agent 의 일반적 구조
 4. **Simulate: TestExecutor** — 생성된 테스트 경로를 실제 SUT 에서 실행. canonical alias 매핑 후 DomainProfile 의 어댑터를 통해 SUT 의 `reduce(state, event)` 함수 호출. 결과의 mismatch 를 hypothesizeDefect 으로 분류. LLM 호출 없음. 출력: `4_execution_report.json` (ExecutionReportZ).
 5. **Matrix: EvidenceCollector** — 요구사항, FSM 전이, 테스트 케이스, 실행 결과, 결함을 연결하는 traceability matrix 를 markdown 으로 출력. LLM 호출 없음. 출력: `5_traceability.md`.
 
-5단계 중 P, R 만 LLM 을 호출하며 (도메인당 평균 $0.27–0.33), I·S·M 은 모두 algorithmic 으로 결정적 수행된다.
+5단계 중 P, R 만 LLM 을 호출하며 (도메인당 평균 $0.27–0.33; Anthropic 의 prompt caching [10] 으로 spec 자체를 시스템 프롬프트에 캐싱하여 반복 호출 비용을 절감), I·S·M 은 모두 algorithmic 으로 결정적 수행된다.
 
 ### 3.5 도메인 적응: DomainProfile
 
@@ -496,29 +496,27 @@ PRISM 의 reference implementation 은 Apache-2.0 라이센스로 공개되어 �
 
 ## References
 
-[1] Carlos E. Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin Pei, Ofir Press, and Karthik Narasimhan. "SWE-bench: Can language models resolve real-world github issues?" *ICLR*, 2024. arXiv:2310.06770.
+[1] Carlos E. Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin Pei, Ofir Press, and Karthik Narasimhan. "SWE-bench: Can language models resolve real-world GitHub issues?" *International Conference on Learning Representations (ICLR)*, 2024. arXiv:2310.06770.
 
-[2] Islem Bouzenia, Premkumar Devanbu, and Michael Pradel. "RepairAgent: An autonomous LLM-based agent for program repair." *ICSE*, 2025. arXiv:2403.17134.
+[2] Islem Bouzenia, Premkumar Devanbu, and Michael Pradel. "RepairAgent: An autonomous, LLM-based agent for program repair." *arXiv preprint*, 2024. arXiv:2403.17134.
 
-[3] Angela Fan, Beliz Gokkaya, Mark Harman, Mitya Lyubarskiy, Shubho Sengupta, Shin Yoo, and Jie M. Zhang. "Large language models for software engineering: Survey and open problems." *2023 IEEE/ACM International Conference on Software Engineering: Future of Software Engineering (ICSE-FoSE)*, pp. 31–53, 2023.
+[3] Angela Fan, Beliz Gokkaya, Mark Harman, Mitya Lyubarskiy, Shubho Sengupta, Shin Yoo, and Jie M. Zhang. "Large language models for software engineering: Survey and open problems." *2023 IEEE/ACM International Conference on Software Engineering: Future of Software Engineering (ICSE-FoSE)*, pp. 31–53, 2023. DOI: 10.1109/ICSE-FoSE59343.2023.00008.
 
-[4] Tsun S. Chow. "Testing software design modeled by finite-state machines." *IEEE Transactions on Software Engineering*, vol. SE-4, no. 3, pp. 178–187, 1978.
+[4] Tsun S. Chow. "Testing software design modeled by finite-state machines." *IEEE Transactions on Software Engineering*, vol. SE-4, no. 3, pp. 178–187, May 1978. DOI: 10.1109/TSE.1978.231496.
 
-[5] David Khourshid et al. "XState: State machines and statecharts for the modern web." Software library, 2024. https://xstate.js.org
+[5] David Khourshid et al. "XState: State machines, statecharts, and actors for the modern web." Stately, software library, 2024. https://stately.ai/docs · https://github.com/statelyai/xstate
 
-[6] Mark Utting, Alexander Pretschner, and Bruno Legeard. "A taxonomy of model-based testing approaches." *Software Testing, Verification and Reliability*, vol. 22, no. 5, pp. 297–312, 2012.
+[6] Mark Utting, Alexander Pretschner, and Bruno Legeard. "A taxonomy of model-based testing approaches." *Software Testing, Verification and Reliability*, vol. 22, no. 5, pp. 297–312, 2012. DOI: 10.1002/stvr.456.
 
-[7] Lianmin Zheng, Wei-Lin Chiang, Ying Sheng, Siyuan Zhuang, Zhanghao Wu, Yonghao Zhuang, Zi Lin, Zhuohan Li, Dacheng Li, Eric P. Xing, Hao Zhang, Joseph E. Gonzalez, and Ion Stoica. "Judging LLM-as-a-judge with MT-Bench and Chatbot Arena." *NeurIPS*, 2023.
+[7] Lianmin Zheng, Wei-Lin Chiang, Ying Sheng, Siyuan Zhuang, Zhanghao Wu, Yonghao Zhuang, Zi Lin, Zhuohan Li, Dacheng Li, Eric P. Xing, Hao Zhang, Joseph E. Gonzalez, and Ion Stoica. "Judging LLM-as-a-judge with MT-Bench and Chatbot Arena." *Advances in Neural Information Processing Systems (NeurIPS)*, Datasets and Benchmarks Track, 2023. arXiv:2306.05685.
 
-[8] Hector Garcia-Molina and Kenneth Salem. "Sagas." *ACM SIGMOD Record*, vol. 16, no. 3, pp. 249–259, 1987.
+[8] Hector Garcia-Molina and Kenneth Salem. "Sagas." *Proceedings of the 1987 ACM SIGMOD International Conference on Management of Data (SIGMOD '87)*, pp. 249–259, 1987. DOI: 10.1145/38713.38742.
 
-[9] Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, and Yuan Cao. "ReAct: Synergizing reasoning and acting in language models." *ICLR*, 2023. arXiv:2210.03629.
+[9] Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, and Yuan Cao. "ReAct: Synergizing reasoning and acting in language models." *International Conference on Learning Representations (ICLR)*, 2023. arXiv:2210.03629.
 
-[10] Anthropic. "Prompt caching with Claude." Technical documentation, 2024. https://docs.anthropic.com/claude/docs/prompt-caching
+[10] Anthropic. "Prompt caching." Claude API documentation, 2024. https://platform.claude.com/docs/en/build-with-claude/prompt-caching
 
-[11] Tianyi Zhang, Mukul Singh, Carolyn Carbery, Allen Loomis, Shubhankar Mishra, Tianyi Liu, Jose Cambronero, Sumit Gulwani, Vu Le, and Yiwen Wang. "AI in software engineering: A survey on project management applications." *arXiv preprint*, 2024. arXiv:2406.05384.
-
-[12] Junda He, Christoph Treude, and David Lo. "LLM-based multi-agent systems for software engineering: Literature review, vision, and the road ahead." *ACM Transactions on Software Engineering and Methodology*, 2024.
+[11] Junda He, Christoph Treude, and David Lo. "LLM-based multi-agent systems for software engineering: Literature review, vision, and the road ahead." *ACM Transactions on Software Engineering and Methodology (TOSEM)*, vol. 34, no. 5, pp. 1–30, 2025. arXiv:2404.04834.
 
 ---
 
