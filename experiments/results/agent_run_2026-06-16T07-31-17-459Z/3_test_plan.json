@@ -1,0 +1,202 @@
+{
+  "paths": [
+    {
+      "id": "T1",
+      "events": [
+        "REQUEST_REVIEW"
+      ],
+      "expected_final_state": "underReview",
+      "rationale": "xstate-graph (shortest/simple)"
+    },
+    {
+      "id": "T2",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE"
+      ],
+      "expected_final_state": "publishPending",
+      "rationale": "xstate-graph (shortest/simple)"
+    },
+    {
+      "id": "T3",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "PUBLISH"
+      ],
+      "expected_final_state": "published",
+      "rationale": "xstate-graph (shortest/simple)"
+    },
+    {
+      "id": "T4",
+      "events": [
+        "CREATE"
+      ],
+      "expected_final_state": "draft",
+      "rationale": "supplementary (covers missing draft -- CREATE --> draft)"
+    },
+    {
+      "id": "T5",
+      "events": [
+        "EDIT"
+      ],
+      "expected_final_state": "draft",
+      "rationale": "supplementary (covers missing draft -- EDIT --> draft)"
+    },
+    {
+      "id": "T6",
+      "events": [
+        "REQUEST_REVIEW",
+        "REJECT"
+      ],
+      "expected_final_state": "draft",
+      "rationale": "supplementary (covers missing underReview -- REJECT --> draft)"
+    },
+    {
+      "id": "T7",
+      "events": [
+        "REQUEST_REVIEW",
+        "EDIT"
+      ],
+      "expected_final_state": "underReview",
+      "rationale": "supplementary (covers missing underReview -- EDIT --> underReview)"
+    },
+    {
+      "id": "T8",
+      "events": [
+        "REQUEST_REVIEW",
+        "MANAGER_APPROVE"
+      ],
+      "expected_final_state": "publishPending",
+      "rationale": "supplementary (covers missing managerReview -- MANAGER_APPROVE --> publishPending)"
+    },
+    {
+      "id": "T9",
+      "events": [
+        "REQUEST_REVIEW",
+        "MANAGER_REJECT"
+      ],
+      "expected_final_state": "draft",
+      "rationale": "supplementary (covers missing managerReview -- MANAGER_REJECT --> draft)"
+    },
+    {
+      "id": "T10",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "TICK"
+      ],
+      "expected_final_state": "publishPending",
+      "rationale": "supplementary (covers missing publishPending -- TICK --> publishPending)"
+    },
+    {
+      "id": "T11",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "TICK"
+      ],
+      "expected_final_state": "draft",
+      "rationale": "supplementary (covers missing publishPending -- TICK --> draft)"
+    },
+    {
+      "id": "T12",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "EDIT"
+      ],
+      "expected_final_state": "publishPending",
+      "rationale": "supplementary (covers missing publishPending -- EDIT --> publishPending)"
+    },
+    {
+      "id": "T13",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "PUBLISH",
+        "TICK"
+      ],
+      "expected_final_state": "published",
+      "rationale": "supplementary (covers missing published -- TICK --> published)"
+    },
+    {
+      "id": "T14",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "PUBLISH",
+        "TICK"
+      ],
+      "expected_final_state": "archived",
+      "rationale": "supplementary (covers missing published -- TICK --> archived)"
+    },
+    {
+      "id": "T15",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "PUBLISH",
+        "EDIT"
+      ],
+      "expected_final_state": "published",
+      "rationale": "supplementary (covers missing published -- EDIT --> published)"
+    },
+    {
+      "id": "T16",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "PUBLISH",
+        "TICK",
+        "EDIT"
+      ],
+      "expected_final_state": "archived",
+      "rationale": "supplementary (covers missing archived -- EDIT --> archived)"
+    },
+    {
+      "id": "T17",
+      "events": [
+        "REQUEST_REVIEW",
+        "APPROVE",
+        "PUBLISH",
+        "TICK",
+        "TICK"
+      ],
+      "expected_final_state": "archived",
+      "rationale": "supplementary (covers missing archived -- TICK --> archived)"
+    }
+  ],
+  "coverage_summary": {
+    "states_covered": [
+      "draft",
+      "underReview",
+      "publishPending",
+      "published",
+      "archived"
+    ],
+    "transitions_covered": [
+      "draft -- REQUEST_REVIEW --> underReview",
+      "draft -- REQUEST_REVIEW --> managerReview",
+      "underReview -- APPROVE --> publishPending",
+      "publishPending -- PUBLISH --> published",
+      "publishPending -- PUBLISH --> publishPending",
+      "draft -- CREATE --> draft",
+      "draft -- EDIT --> draft",
+      "underReview -- REJECT --> draft",
+      "underReview -- EDIT --> underReview",
+      "managerReview -- MANAGER_APPROVE --> publishPending",
+      "managerReview -- MANAGER_REJECT --> draft",
+      "publishPending -- TICK --> publishPending",
+      "publishPending -- TICK --> draft",
+      "publishPending -- EDIT --> publishPending",
+      "published -- TICK --> published",
+      "published -- TICK --> archived",
+      "published -- EDIT --> published",
+      "archived -- EDIT --> archived",
+      "archived -- TICK --> archived"
+    ],
+    "transitions_total": 20,
+    "coverage_ratio": 0.95
+  }
+}

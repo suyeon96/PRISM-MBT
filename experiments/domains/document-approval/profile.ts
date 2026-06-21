@@ -37,8 +37,14 @@ const STATE_ALIASES = {
   draft: ["draft", "initial", "start", "editing", "new"],
   inReview: ["inreview", "reviewing", "review", "underreview", "pendingreview"],
   managerReview: ["managerreview", "escalated", "managerpending", "supervisorreview"],
-  pendingPublish: ["pendingpublish", "approved", "readyforpublish", "publishready", "awaitingpublish"],
-  published: ["published", "live", "released", "active"],
+  // word-order 변형 포함: pendingPublish / publishPending / awaitingPublish 등 LLM 작명 변동 흡수
+  pendingPublish: [
+    "pendingpublish", "publishpending",
+    "approved", "readyforpublish", "publishready",
+    "awaitingpublish", "awaitpublish", "awaitingpublication",
+    "publicationpending", "pendingpublication",
+  ],
+  published: ["published", "live", "released", "active", "publication"],
   archived: ["archived", "retired", "deprecated", "final"],
 } as const;
 

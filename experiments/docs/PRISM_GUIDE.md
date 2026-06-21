@@ -4,6 +4,9 @@
 > 5단계 Agent paradigm 으로 자연어 spec 을 검증된 코드 + traceable evidence 로 분해한다.
 > 이 문서는 PRISM 의 production 진입점 — `commands/` 슬래시 커맨드 — 사용법을 다룬다.
 > 아키텍처/스키마 상세는 `PIPELINE.md`, paradigm 정의는 `CLAUDE.md §8` 참조.
+>
+> **paradigm 의 작동 범위와 한계** 는 [`paradigm-limits.md`](./paradigm-limits.md) 에
+> 두 도메인 실측 evidence 와 함께 박제. 새 도메인 적용 전 필독.
 
 ---
 

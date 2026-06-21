@@ -68,3 +68,11 @@ The [`experiments/`](../../experiments) tree contains the research artifacts:
 two domains, six baselines, evaluation metrics, and the presentation. None of
 it is required by PRISM itself; it serves only as a working example of the
 paradigm applied to two real domains.
+
+## Known limits
+
+PRISM does not catch every class of defect. Two domains have been measured
+end-to-end and the paradigm's working range — what it handles, and what
+requires additional design — is documented in
+[`experiments/docs/paradigm-limits.md`](../../experiments/docs/paradigm-limits.md).
+Read this before applying PRISM to a new domain.

@@ -4,70 +4,68 @@
 
 ## 1. Spec analysis
 
-- Requirements identified: **8**
-- Ambiguities flagged: **11**
-- Resolved assumptions: **11**
+- Requirements identified: **10**
+- Ambiguities flagged: **10**
+- Resolved assumptions: **10**
 
 | AMB | Req | Kind | Question | Assumption |
 |---|---|---|---|---|
-| R1 | R1 | missing_case | 존재하지 않는 이메일로 재설정을 요청한 경우 시스템은 어떻게 동작해야 하는가? 오류를 반환해야 하는가, 아니면 이메일이 존재하는 것처럼 처리(silent success)해야 하는가? | 존재하지 않는 이메일로 요청 시, 보안상 이메일 존재 여부를 노출하지 않기 위해 silent success 처리한다. 즉, 실제 이메일 발송은 하지 않지만 성공 메시지를 반환한다. |
-| R2 | R2 | missing_quantification | 토큰의 유효 기간(TTL)은 정확히 얼마인가? | 토큰 TTL = 15분으로 기본 설정한다. |
-| R3 | R3 | missing_case | 토큰이 만료된 경우와 토큰이 아예 존재하지 않는(잘못된) 경우를 별도의 상태/오류로 구분해야 하는가? | 만료된 토큰과 존재하지 않는 토큰은 동일하게 '유효하지 않은 토큰' 오류로 처리한다. (FSM 단순화를 위해 단일 실패 경로로 통합) |
-| R4 | R4 | missing_quantification | 계정 잠금을 트리거하는 최대 허용 실패 횟수는 몇 회인가? | 최대 허용 실패 횟수는 5회로 기본 설정한다. |
-| R4 | R4 | underspecified_criteria | 잠금 대상이 특정 토큰(재설정 세션)인가, 아니면 사용자 계정 전체(로그인 포함)인가? | 최대 허용 실패 횟수는 5회로 기본 설정한다. |
-| R5 | R5 | missing_quantification | 계정 잠금 해제까지의 대기 시간은 얼마인가? 또한 잠금 해제 후 실패 횟수 카운터는 초기화되는가? | 잠금 해제 대기 시간은 30분으로 기본 설정한다. 잠금 해제 후 실패 횟수 카운터는 초기화된다. |
-| R6 | R6 | underspecified_criteria | 비밀번호 정책의 구체적인 규칙은 무엇인가? (최소 길이, 대/소문자, 숫자, 특수문자 포함 여부 등) | 비밀번호 정책 기본값: 최소 8자 이상, 영문 대문자 1자 이상, 숫자 1자 이상, 특수문자 1자 이상 포함. |
-| R6 | R6 | missing_case | 비밀번호 정책 거부 후 사용자는 동일 토큰으로 재시도할 수 있는가? 재시도 횟수에 제한이 있는가? | 비밀번호 정책 기본값: 최소 8자 이상, 영문 대문자 1자 이상, 숫자 1자 이상, 특수문자 1자 이상 포함. |
-| R7 | R7 | underspecified_criteria | 완료 알림 방식은 무엇인가? (화면 내 메시지, 이메일 발송, 또는 둘 다) | 완료 알림은 화면 내 메시지 표시와 이메일 발송을 모두 수행한다. |
-| R8 | R8 | underspecified_criteria | '재설정 진행 중' 상태의 범위는 어디까지인가? 토큰 발급 후 사용 전 전 기간인가, 아니면 특정 단계(예: 비밀번호 입력 화면 진입 후)부터인가? | '재설정 진행 중' 상태는 토큰이 생성된 후 사용(비밀번호 변경 완료) 또는 만료되기 전까지의 전 기간으로 정의한다. |
-| R8 | R8 | missing_case | 계정이 잠긴 상태에서 새로운 재설정 요청이 들어오면 어떻게 처리해야 하는가? 잠금을 해제하고 새 토큰을 발급하는가, 아니면 요청을 거부하는가? | '재설정 진행 중' 상태는 토큰이 생성된 후 사용(비밀번호 변경 완료) 또는 만료되기 전까지의 전 기간으로 정의한다. |
+| R3b | R3b | missing_case | Is 'rejected' a distinct state, or does the document transition immediately back to 'draft' on rejection? R6a mentions a 'rejected' state explicitly, which conflicts with R3b. | — |
+| R4 | R4 | missing_quantification | Exactly how many rejections trigger escalation to manager review? (e.g., 2, 3, N times?) | — |
+| R4 | R4 | underspecified_criteria | What are the possible outcomes of manager review (approve/reject/other)? On manager approval, does it go to publish-pending? On manager rejection, does it terminate, return to draft, or stay escalated? | — |
+| R4 | R4 | missing_case | After escalation, can the rejection counter reset, or does the document remain permanently under manager review even after edits? | — |
+| R5b | R5b | missing_quantification | What is the exact retention period before a published document is archived? | — |
+| R5b | R5b | missing_case | Is there any transition out of the archived state (e.g., restore, delete), or is archived terminal? | — |
+| R7 | R7 | missing_quantification | What is the exact timeout duration in publish-pending before auto-expiry to draft? | — |
+| R2 | R2 | underspecified_criteria | How is the reviewer assigned (single reviewer, multiple, round-robin)? Does the workflow need to model reviewer assignment as a state? | — |
+| R3a | R3a | missing_case | Can a reviewer take no action (timeout)? What happens if a review request is never acted upon? | — |
+| R6a | R6a | missing_case | When a draft under review is edited, does it automatically cancel the review request and return to plain draft, or is editing blocked while review is pending? | — |
 
 ## 2. FSM
 
-- States (7): idle, tokenSent, tokenValidation, accountLocked, passwordEntry, completed, failed
-- Events (12): REQUEST_RESET, TOKEN_SENT_SUCCESS, SUBMIT_TOKEN, TOKEN_VALID, TOKEN_INVALID, TOKEN_EXPIRED, MAX_ATTEMPTS_REACHED, LOCKOUT_EXPIRED, SUBMIT_PASSWORD, PASSWORD_ACCEPTED, PASSWORD_REJECTED, NEW_RESET_REQUEST
-- Transitions: **15**
-- Initial: `idle` | Finals: completed, failed
+- States (6): draft, underReview, managerReview, publishPending, published, archived
+- Events (9): CREATE, EDIT, REQUEST_REVIEW, APPROVE, REJECT, MANAGER_APPROVE, MANAGER_REJECT, PUBLISH, TICK
+- Transitions: **20**
+- Initial: `draft` | Finals: archived
 
 ## 3. Coverage (algorithmic MBT)
 
-- Test paths generated: **15**
-- Transition coverage: **100%** (15/15)
-- States covered: idle, tokenSent, tokenValidation, passwordEntry, failed, accountLocked, completed
+- Test paths generated: **17**
+- Transition coverage: **95%** (19/20)
+- States covered: draft, underReview, publishPending, published, archived
 
 ## 4. Requirement ↔ Tests matrix
 
 | Requirement | Transitions | Test paths covering it |
 |---|---|---|
-| R1 | 2 | T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15 |
-| R2 | 1 | T4 |
-| R3 | 4 | T3, T4, T6, T7, T8, T11, T12, T15 |
-| R4 | 3 | T5, T7, T8, T9, T10 |
-| R5 | 1 | T9 |
-| R6 | 3 | T6, T11, T12 |
-| R7 | 1 | T6 |
-| R8 | 4 | T10, T13, T14, T15 |
+| R1 | 1 | T4 |
+| R2 | 1 | T1, T2, T3, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17 |
+| R3a | 2 | T2, T3, T10, T11, T12, T13, T14, T15, T16, T17 |
+| R3b | 3 | T6 |
+| R4 | 6 | T1, T2, T3, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17 |
+| R5a | 2 | T3, T10, T11, T13, T14, T15, T16, T17 |
+| R5b | 3 | T13, T14, T16, T17 |
+| R6a | 2 | T5, T7 |
+| R6b | 3 | T12, T15, T16 |
+| R7 | 2 | (none) |
 
 ## 5. Defect detection
 
+> Domain: `document/approval` — catalog: 2 injected defect(s).
+
 | BUG | Description | Detected by Agent pipeline |
 |---|---|---|
-| BUG-1 | 토큰 만료 검증 누락. TTL이 지난 토큰도 valid 로 받아준다. | ❌ |
-| BUG-2 | 실패 임계값이 잘못됨 (5 대신 99). 5회 실패 시 locked 로 가야 하나 requested 유지. | ❌ |
-| BUG-3 | 비밀번호 정책에서 대문자 포함 규칙 검증 누락. | ❌ |
+| BUG-A1 | MAX_REJECTS 가 99 (정책 3). 3회 반려 후 managerReview 가야 하나 draft 유지. | ❌ |
+| BUG-A2 | PUBLISH 시 deadline 검증 누락. 만료된 pendingPublish 도 publish 됨. | ❌ |
 
-**Defect detection rate**: 0/3 = 0%
-**Path pass rate**: 47%  (mismatches = potential defect signals)
+**Defect detection rate**: 0/2 = 0%
+**Path pass rate**: 76%  (mismatches = potential defect signals or vocabulary mismatch)
 
 ## 6. Failing paths (defect evidence)
 
-| path | events | expected | actual | hypothesized BUG |
-|---|---|---|---|---|
-| T2 | `REQUEST_RESET → TOKEN_SENT_SUCCESS` | `tokenValidation` | `requested` | (unknown) |
-| T4 | `REQUEST_RESET → TOKEN_SENT_SUCCESS → SUBMIT_TOKEN_EXPIRED` | `failed` | `resetting` | (unknown) |
-| T5 | `REQUEST_RESET → TOKEN_SENT_SUCCESS → MAX_ATTEMPTS_REACHED` | `locked` | `requested` | (unknown) |
-| T6 | `REQUEST_RESET → TOKEN_SENT_SUCCESS → SUBMIT_TOKEN_VALID → PASSWORD_ACCEPTED` | `done` | `resetting` | (unknown) |
-| T7 | `REQUEST_RESET → TOKEN_SENT_SUCCESS → SUBMIT_TOKEN_VALID` | `tokenValidation` | `resetting` | (unknown) |
-| T8 | `REQUEST_RESET → TOKEN_SENT_SUCCESS → SUBMIT_TOKEN_INVALID` | `tokenValidation` | `requested` | (unknown) |
-| T9 | `REQUEST_RESET → TOKEN_SENT_SUCCESS → MAX_ATTEMPTS_REACHED → LOCK_TIMEOUT` | `tokenValidation` | `requested` | (unknown) |
-| T11 | `REQUEST_RESET → TOKEN_SENT_SUCCESS → SUBMIT_TOKEN_VALID → SUBMIT_PASSWORD_VALID` | `resetting` | `done` | (unknown) |
+| path | events | expected | actual | hypothesized BUG | dropped events |
+|---|---|---|---|---|---|
+| T8 | `REQUEST_REVIEW → MANAGER_APPROVE` | `pendingPublish` | `inReview` | (unknown) | — |
+| T9 | `REQUEST_REVIEW → MANAGER_REJECT` | `draft` | `inReview` | (unknown) | — |
+| T10 | `REQUEST_REVIEW → APPROVE → TICK` | `pendingPublish` | `draft` | (unknown) | — |
+| T13 | `REQUEST_REVIEW → APPROVE → PUBLISH → TICK` | `published` | `archived` | (unknown) | — |

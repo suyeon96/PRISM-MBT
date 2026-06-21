@@ -1,0 +1,148 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "When an author creates a new document, it starts in the draft state."
+    },
+    {
+      "id": "R2",
+      "text": "The author can request review on a draft document; the requested document is delivered to a reviewer."
+    },
+    {
+      "id": "R3a",
+      "text": "A reviewer can approve a document under review; approved documents move to a publish-pending state."
+    },
+    {
+      "id": "R3b",
+      "text": "A reviewer can reject a document under review; rejected documents return to the draft state."
+    },
+    {
+      "id": "R4",
+      "text": "If the same document is rejected multiple times, it is escalated and must be reviewed by a manager instead of a regular reviewer."
+    },
+    {
+      "id": "R5a",
+      "text": "A document in the publish-pending state is published directly by the author."
+    },
+    {
+      "id": "R5b",
+      "text": "A published document is archived automatically after a certain amount of time."
+    },
+    {
+      "id": "R6a",
+      "text": "Documents in the draft or rejected state can be edited."
+    },
+    {
+      "id": "R6b",
+      "text": "Documents in the publish-pending, published, or archived state cannot be edited."
+    },
+    {
+      "id": "R7",
+      "text": "If a document in the publish-pending state is not published by the author for too long, it automatically expires and returns to the draft state."
+    }
+  ],
+  "ambiguities": [
+    {
+      "requirement_id": "R3b",
+      "phrase": "반려된 문서는 다시 초안으로 돌아간다",
+      "kind": "missing_case",
+      "question": "Is 'rejected' a distinct state, or does the document transition immediately back to 'draft' on rejection? R6a mentions a 'rejected' state explicitly, which conflicts with R3b."
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "여러 번 반려되면",
+      "kind": "missing_quantification",
+      "question": "Exactly how many rejections trigger escalation to manager review? (e.g., 2, 3, N times?)"
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "manager 검토가 필요하다",
+      "kind": "underspecified_criteria",
+      "question": "What are the possible outcomes of manager review (approve/reject/other)? On manager approval, does it go to publish-pending? On manager rejection, does it terminate, return to draft, or stay escalated?"
+    },
+    {
+      "requirement_id": "R4",
+      "phrase": "escalation",
+      "kind": "missing_case",
+      "question": "After escalation, can the rejection counter reset, or does the document remain permanently under manager review even after edits?"
+    },
+    {
+      "requirement_id": "R5b",
+      "phrase": "일정 시간 후 archive",
+      "kind": "missing_quantification",
+      "question": "What is the exact retention period before a published document is archived?"
+    },
+    {
+      "requirement_id": "R5b",
+      "phrase": "archive",
+      "kind": "missing_case",
+      "question": "Is there any transition out of the archived state (e.g., restore, delete), or is archived terminal?"
+    },
+    {
+      "requirement_id": "R7",
+      "phrase": "오래 publish 하지 않으면",
+      "kind": "missing_quantification",
+      "question": "What is the exact timeout duration in publish-pending before auto-expiry to draft?"
+    },
+    {
+      "requirement_id": "R2",
+      "phrase": "reviewer 에게 전달된다",
+      "kind": "underspecified_criteria",
+      "question": "How is the reviewer assigned (single reviewer, multiple, round-robin)? Does the workflow need to model reviewer assignment as a state?"
+    },
+    {
+      "requirement_id": "R3a",
+      "phrase": "승인 또는 반려",
+      "kind": "missing_case",
+      "question": "Can a reviewer take no action (timeout)? What happens if a review request is never acted upon?"
+    },
+    {
+      "requirement_id": "R6a",
+      "phrase": "수정할 수 있으나",
+      "kind": "missing_case",
+      "question": "When a draft under review is edited, does it automatically cancel the review request and return to plain draft, or is editing blocked while review is pending?"
+    }
+  ],
+  "resolved_assumptions": [
+    {
+      "ambiguity_id": "AMB-1",
+      "assumption": "Treat 'rejected' as a distinct state separate from 'draft', since R6a explicitly distinguishes them. The document transitions draft -> under_review -> rejected on reviewer rejection, and the author must explicitly edit/resubmit."
+    },
+    {
+      "ambiguity_id": "AMB-2",
+      "assumption": "Escalation to manager review triggers after the 3rd rejection of the same document (rejection_count >= 3)."
+    },
+    {
+      "ambiguity_id": "AMB-3",
+      "assumption": "Manager review has two outcomes: approve -> publish-pending, reject -> terminal 'manager_rejected' state (no further automatic transitions)."
+    },
+    {
+      "ambiguity_id": "AMB-4",
+      "assumption": "The rejection counter persists across edits and is not reset; once escalated, the document stays in the manager-review track."
+    },
+    {
+      "ambiguity_id": "AMB-5",
+      "assumption": "Published documents are auto-archived 30 days after publication."
+    },
+    {
+      "ambiguity_id": "AMB-6",
+      "assumption": "Archived is a terminal state with no outgoing transitions in v1."
+    },
+    {
+      "ambiguity_id": "AMB-7",
+      "assumption": "Publish-pending documents auto-expire to draft after 7 days without a publish action."
+    },
+    {
+      "ambiguity_id": "AMB-8",
+      "assumption": "Reviewer assignment is abstracted: a single 'under_review' state represents the document being with any assigned reviewer; assignment logic is out of FSM scope."
+    },
+    {
+      "ambiguity_id": "AMB-9",
+      "assumption": "Reviewer inaction is not modeled in v1; review has no timeout. Only explicit approve/reject transitions exist from under_review."
+    },
+    {
+      "ambiguity_id": "AMB-10",
+      "assumption": "Editing is only allowed in draft and rejected states (per R6); a document under review cannot be edited until the reviewer acts."
+    }
+  ]
+}

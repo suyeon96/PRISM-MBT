@@ -45,7 +45,8 @@ function main() {
     exec,
     totalCostUsd: 0,
   });
-  const out = join("results", "traceability_replay.md");
+  const resultsRoot = process.env.AGENT_RESULTS_DIR ?? "experiments/results";
+  const out = join(resultsRoot, "traceability_replay.md");
   writeFileSync(out, md);
   console.log(`wrote ${out}`);
 }
