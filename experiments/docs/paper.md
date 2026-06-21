@@ -128,6 +128,32 @@ ReAct [9] 와 같은 reasoning + acting 패턴은 LLM agent 의 일반적 구조
 
 이름의 `I` 는 *Integrate* 다 — algorithmic path enumeration 과 boundary expansion 을 모두 포함하는 단계로, LLM 호출 없이 결정적으로 수행된다.
 
+**Figure 1.** PRISM 5단계 데이터 플로우. 파란 노드는 LLM 호출 단계 (P, R), 회색 노드는 결정적 알고리즘 단계 (I, S, M). 점선 화살표는 saga compensation (Refine 단계의 validator 실패 시 reason 을 prompt 에 다시 주입).
+
+```mermaid
+flowchart LR
+    spec([spec.md<br/>자연어]) --> P
+    P[**P** Parse<br/>RequirementAnalyzer<br/>LLM] --> a1[1_analysis.json<br/>SpecAnalysisZ]
+    a1 --> R[**R** Refine<br/>FSMGenerator + Validator<br/>LLM + saga]
+    R -.->|validator fail| R
+    R --> fsm[2_fsm.json<br/>FSMCandidateZ]
+    fsm --> I[**I** Integrate<br/>MBTGenerator<br/>algorithmic]
+    I --> plan[3_test_plan.json<br/>TestPlanZ]
+    plan --> S[**S** Simulate<br/>TestExecutor<br/>via DomainProfile]
+    S --> exec[4_execution_report.json<br/>ExecutionReportZ]
+    exec --> M[**M** Matrix<br/>EvidenceCollector]
+    fsm --> M
+    a1 --> M
+    M --> trace([5_traceability.md])
+
+    classDef llm fill:#dbeafe,stroke:#1e40af
+    classDef alg fill:#f3f4f6,stroke:#475569
+    classDef artifact fill:#fefce8,stroke:#a16207,stroke-dasharray:3 3
+    class P,R llm
+    class I,S,M alg
+    class a1,fsm,plan,exec artifact
+```
+
 ### 3.3 LLM 의 역할 제한
 
 본 연구에서 LLM 은 자연어 요구사항을 FSM 으로 변환하는 역할(P, R)을 수행하지만, 검증의 최종 주체로 사용되지는 않는다. LLM 이 생성한 FSM 은 Validator 와 Human Review 를 통해 점검되며, 이후 테스트 경로 생성은 MBT 가 수행한다(I). 즉, LLM 은 "자연어를 구조화하는 도구" 이고, 신뢰 검증은 "결정적 소프트웨어 공학 기법" 이 담당한다.
@@ -172,6 +198,41 @@ interface DomainProfile {
 
 `policyValues` 와 `counterEvents` 는 boundary expansion (§3.6) 이 LLM-FSM 의 guard 텍스트 (예: `ticks > publishDeadline`) 에서 변수명을 정수로 풀고 누적 cycle 을 정확히 구성하는 데 사용된다. 이 두 인프라가 paradigm 이 시간 boundary 결함을 cover 하게 만드는 핵심이다.
 
+**Figure 2.** DomainProfile 의 위치. core (도메인-agnostic) 와 사용자의 SUT (도메인-종속) 를 한 인터페이스로 격리. 좌측은 PRISM core 가 제공하는 5단계 + registry, 우측은 외부 사용자가 작성하는 도메인 자산.
+
+```mermaid
+flowchart LR
+    subgraph CORE [PRISM Core - domain-agnostic]
+        direction TB
+        P[Parse]
+        R[Refine]
+        I[Integrate]
+        S[Simulate]
+        M[Matrix]
+        REG[(registry)]
+        P --> R --> I --> S --> M
+        S -.lookup.-> REG
+        M -.lookup.-> REG
+    end
+
+    subgraph DOMAIN [User Domain - per SUT]
+        direction TB
+        SPEC[spec.md]
+        SUT[sut.ts]
+        PROFILE[DomainProfile<br/>· knownEvents<br/>· canonical<br/>· runPathOnSUT<br/>· defectCatalog<br/>· hypothesizeDefect<br/>· sutEventHints<br/>· policyValues<br/>· counterEvents]
+    end
+
+    PROFILE -.register.-> REG
+    PROFILE -.references.-> SUT
+    PROFILE -.references.-> SPEC
+    SPEC --> P
+
+    classDef core fill:#dbeafe,stroke:#1e40af
+    classDef domain fill:#fef3c7,stroke:#a16207
+    class P,R,I,S,M,REG core
+    class SPEC,SUT,PROFILE domain
+```
+
 ### 3.6 Guard Boundary Path Expansion 알고리즘
 
 XState 표준 `getShortestPaths + getSimplePaths` 만으로는 각 transition 을 최소 1 회 밟는 path 만 생성되므로, guard 가 누적 임계인 transition (`underReview -- REJECT (rejectCount >= 3) --> managerReview`) 의 *boundary value* 가 cover 되지 않는다. PRISM 의 `integrate.ts` 는 다음 알고리즘으로 보강한다:
@@ -202,6 +263,35 @@ for each transition T with guard:
 - 해당 전이는 어떤 테스트 케이스로 검증되었는가?
 - 테스트 실행 결과는 성공했는가, 실패했는가?
 - 실패한 경우 어떤 결함과 연결되는가?
+
+**Figure 3.** Traceability chain 의 시각화 — `document/approval` Phase 12 측정 (run 1) 의 실제 예시. 요구사항 R4 ("여러 번 반려 시 escalation") 가 FSM 전이를 거쳐 boundary path T16 으로 검증되고, SUT mismatch 가 BUG-A1 으로 분류되는 경로.
+
+```mermaid
+flowchart LR
+    R4["R4: 여러 번 반려 시<br/>escalation<br/>(missing_quantification)"]
+    AMB["AMB-A1 assumption:<br/>rejectCount >= 3"]
+    T1["transition:<br/>underReview<br/>-- REJECT --><br/>managerReview<br/>(guard: rejectCount >= 3)"]
+    T16["test path T16:<br/>REQUEST_REVIEW<br/>→ REJECT<br/>→ REQUEST_REVIEW<br/>→ REJECT<br/>→ REQUEST_REVIEW"]
+    EXEC["execution result:<br/>expected = managerReview<br/>actual = inReview<br/>match = false"]
+    BUG["BUG-A1:<br/>MAX_REJECTS=99<br/>(정책 3 위반)"]
+
+    R4 -.->|spec| AMB
+    AMB -->|"FSM 가드"| T1
+    T1 -->|"boundary expansion<br/>@ N=3"| T16
+    T16 -->|SUT 실행| EXEC
+    EXEC -->|"hypothesizeDefect<br/>signature 매칭"| BUG
+
+    classDef req fill:#fef3c7,stroke:#a16207
+    classDef fsm fill:#dbeafe,stroke:#1e40af
+    classDef test fill:#dcfce7,stroke:#15803d
+    classDef defect fill:#fee2e2,stroke:#b91c1c
+    class R4,AMB req
+    class T1 fsm
+    class T16,EXEC test
+    class BUG defect
+```
+
+이 chain 의 각 화살표는 검증 가능한 산출물 (JSON, markdown) 로 보존되므로, "어떤 요구사항이 어떤 테스트로 어떤 결함을 잡았다" 라는 주장이 *재현 가능한 evidence* 로 뒷받침된다.
 
 따라서 traceability matrix 는 단순한 문서화 산출물이 아니라, 요구사항과 코드 사이의 신뢰를 설명하고 측정하는 핵심 증거 역할을 한다.
 
@@ -362,6 +452,19 @@ PRISM Agent (B2-B) 가 B2-A 대비 더 안정적인 결과를 보이는 메커�
 
 이 trajectory 가 paper 의 메타 contribution (C6) 의 evidence 다 — paradigm 의 약점이 단순히 "있다" 가 아니라 **단계적으로 드러나고 측정 가능한 형태로 풀린다**.
 
+**Figure 4.** 두 도메인의 detection rate 회복 trajectory (Phase 4 → 12). 점선은 password/reset 의 Phase 10 single-run lucky outlier (3/3 = 100%) — Phase 11 의 5-run 측정에서 평균 0.53 으로 정정.
+
+```mermaid
+xychart-beta
+    title "Detection rate by phase (5-run mean)"
+    x-axis ["P4", "P7", "P9", "P10*", "P11", "P12a", "P12b"]
+    y-axis "Detection rate" 0 --> 1.0
+    line [0.67, 0.0, 0.5, 1.0, 1.0, 1.0, 1.0]
+    line [0.67, 0.67, 0.67, 1.0, 0.53, 0.87, 1.0]
+```
+
+> 위쪽 곡선 = `document/approval` (DA). 아래쪽 곡선 = `password/reset` (PR). P10* 의 PR=1.0 은 single-run 측정. P11 의 5-run 측정이 그 100% 가 운빨이었음을 0.53 으로 정정 — 이 발견 자체가 §6.5 의 메타 contribution evidence.
+
 Phase 10 → Phase 11 의 pass rate 가 떨어진 이유: boundary expansion 이 생성한 추가 path 들이 *FSM 의 정책 추정과 SUT 실제 정책 불일치 영역* 을 적극적으로 cover 하면서 mismatch 가 늘었기 때문. mismatch 수 증가가 곧 detection signal 의 풍부함과 직결 — pass rate 하락은 paradigm 의 약점이 아니라 진단 깊이의 증가 표지다.
 
 ### 5.6 결함 타입별 paradigm 적합성
@@ -377,6 +480,28 @@ Phase 12 측정 기준 (mean ± std over 5 runs):
 | BUG-3 | PR | Boolean policy invariant | INVALID password | 5/5 | hints multi-line convention (Phase 12a) |
 
 → **PRISM 의 작동 범위 (Phase 12 이후)**: 다섯 결함 타입 모두 5/5 안정. 누적 임계, 시간 boundary, 단발 negative, Boolean policy invariant, 그리고 그 조합. 두 도메인 × 5 run × 5 결함 = **25/25 매 run 모두 탐지**.
+
+**Figure 5.** 결함 타입별 paradigm 적합성 quadrant. x축은 trigger 의 구조적 복잡도 (단발 → 누적 → 시간), y축은 Phase 11 baseline 의 안정성. 우측 상단 = paradigm 의 초기 강점, 좌측 하단 = Phase 12 fix 가 필요했던 영역. Phase 12 이후 모든 BUG 가 우측 상단으로 이동 (= 5/5 안정).
+
+```mermaid
+quadrantChart
+    title 결함 타입별 paradigm 적합성 (Phase 11 baseline → Phase 12)
+    x-axis "단발 trigger" --> "누적/시간 trigger"
+    y-axis "낮은 안정성" --> "높은 안정성"
+    quadrant-1 paradigm 초기 강점
+    quadrant-2 H/I 필요
+    quadrant-3 알고리즘 보강 필요
+    quadrant-4 hints 보강 필요
+    BUG-2 (PR, 누적): [0.85, 1.0]
+    BUG-A1 (DA, 누적): [0.85, 1.0]
+    BUG-A2 (DA, 시간): [0.95, 1.0]
+    BUG-1 (PR, 단발): [0.15, 0.6]
+    BUG-3 (PR, invariant): [0.5, 0.0]
+    Phase 12 BUG-1: [0.15, 1.0]
+    Phase 12 BUG-3: [0.5, 1.0]
+```
+
+> Phase 11 의 5 결함 위치 (BUG-1, BUG-3 가 하단) 와 Phase 12 의 회복 위치 (BUG-1, BUG-3 가 상단으로 이동) 가 한 chart 에 표시 — paradigm 의 작동 범위가 *측정 가능한 형태로 확장* 되었음을 보여준다.
 
 ### 5.7 Vibe Coding 의 한계
 
