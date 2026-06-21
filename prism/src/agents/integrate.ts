@@ -12,6 +12,7 @@
 import { createMachine } from "xstate";
 import { getShortestPaths, getSimplePaths } from "@xstate/graph";
 import type { FSMCandidate, TestPath, TestPlan, Transition } from "./types.ts";
+import type { DomainProfile } from "../domain/types.ts";
 
 interface AnyOn {
   [event: string]: string | { target: string } | Array<string | { target: string }>;
@@ -44,7 +45,15 @@ function fsmToXStateConfig(fsm: FSMCandidate) {
   } as const;
 }
 
-export function runMBTGenerator(fsm: FSMCandidate): TestPlan {
+export interface MBTOptions {
+  /**
+   * (선택) DomainProfile. 주어지면 boundary expansion 이 profile.policyValues 로
+   * guard 의 변수명을 정수로 풀고, profile.counterEvents 로 cycle event 를 결정.
+   */
+  profile?: Pick<DomainProfile, "policyValues" | "counterEvents">;
+}
+
+export function runMBTGenerator(fsm: FSMCandidate, options: MBTOptions = {}): TestPlan {
   const config = fsmToXStateConfig(fsm);
   const machine = createMachine(config as unknown as Parameters<typeof createMachine>[0]);
   const events = fsm.events.map((e) => ({ type: e }));
@@ -149,35 +158,86 @@ export function runMBTGenerator(fsm: FSMCandidate): TestPlan {
     }
     return null;
   }
-  function extractThreshold(guard: string | null | undefined): number | null {
+  const policyValues = options.profile?.policyValues ?? {};
+  const counterEvents = options.profile?.counterEvents ?? {};
+
+  /** guard 에서 임계 N 추출. 정수 우선, 실패 시 변수명 → policyValues lookup. */
+  function extractThreshold(guard: string | null | undefined): { n: number; varName: string | null } | null {
     if (!guard) return null;
-    const m = guard.match(/(?:>=|>|<=|<|==|=)\s*(\d+)|(\d+)\s*(?:or more|이상|회)/i);
-    if (!m) return null;
-    const n = Number(m[1] ?? m[2]);
-    return Number.isFinite(n) && n >= 1 && n <= 20 ? n : null;
+    // 1) 정수 직접: "rejectCount >= 3", "3 회" 등
+    const mInt = guard.match(/(?:>=|>|<=|<|==|=)\s*(\d+)|(\d+)\s*(?:or more|이상|회)/i);
+    if (mInt) {
+      const n = Number(mInt[1] ?? mInt[2]);
+      if (Number.isFinite(n) && n >= 1 && n <= 200) return { n, varName: null };
+    }
+    // 2) 변수명 추출: "ticksSincePending > publishDeadline" → "publishDeadline"
+    const mVar = guard.match(/(?:>=|>|<=|<|==|=)\s*([a-zA-Z_][a-zA-Z0-9_]*)/);
+    if (mVar) {
+      const varName = mVar[1];
+      const v = policyValues[varName];
+      if (typeof v === "number" && v >= 1 && v <= 200) return { n: v, varName };
+    }
+    return null;
+  }
+
+  /** guard 의 양쪽 변수명을 모두 추출. counterEvents lookup 후보로 사용. */
+  function extractVarNames(guard: string | null | undefined): string[] {
+    if (!guard) return [];
+    const names: string[] = [];
+    const re = /([a-zA-Z_][a-zA-Z0-9_]*)/g;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(guard)) !== null) names.push(m[1]);
+    return names;
   }
   const boundaryPathsAdded: string[] = [];
   for (const t of fsm.transitions) {
-    const N = extractThreshold(t.guard);
-    if (N === null || N < 2) continue;
+    const ext = extractThreshold(t.guard);
+    if (ext === null || ext.n < 2) continue;
+    const N = ext.n;
     const prefix = shortestTo.get(t.from);
     if (!prefix) continue;
-    // 자매: 같은 (from, event), 다른 target 또는 다른 (작은) 임계
+    // 자매: 같은 (from, event), 다른 target 또는 다른 가드
     const siblings = fsm.transitions.filter(
       (x) => x !== t && x.from === t.from && x.event === t.event,
     );
-    // 자매: 다른 target 으로 가는 같은 (from, event). 임계가 같아도 (< N vs >= N) 자매.
     const sibling = siblings.find((s) => s.to !== t.from || siblings.length === 1) ?? siblings[0];
     if (!sibling) continue;
-    // 사이클 = [t.event, ...sibling.to → t.from 의 back-path]
-    const back = shortestPathBetween(sibling.to, t.from);
-    if (back === null) continue;
-    const cycleBody = [t.event, ...back];
 
-    // (a) "exact" boundary — t.event 가 정확히 N 번 발화. FSM 가드 통과 → t.to.
+    // cycle event 결정:
+    //   1) guard 의 변수명 (e.g. "ticksSincePending > publishDeadline") → counterEvents lookup
+    //      → "TICK" 같은 별도 누적 event. 그 event 의 self-loop in t.from 검사.
+    //   2) 실패 시 sibling 기반 cycle: [t.event, ...sibling.to → t.from back-path]
+    const varNames = extractVarNames(t.guard);
+    let cycleBody: string[] | null = null;
+    let cycleRationale = "sibling cycle";
+    for (const vn of varNames) {
+      const ce = counterEvents[vn];
+      if (!ce) continue;
+      const hasSelfLoop = (adj.get(t.from) ?? []).some((x) => x.event === ce && x.to === t.from);
+      if (hasSelfLoop) {
+        cycleBody = [ce];
+        cycleRationale = `counter cycle via ${ce} (for ${vn}=${N})`;
+        break;
+      }
+    }
+    if (cycleBody === null) {
+      const back = shortestPathBetween(sibling.to, t.from);
+      if (back === null) continue;
+      cycleBody = [t.event, ...back];
+    }
+
+    // (a) "exact" boundary — 누적 event 가 정확히 N 번 발화 → 마지막에 t.event.
+    //     counter cycle 이면 cycleBody=[ce] 가 N 번 발화 후 t.event 한 번.
+    //     sibling cycle 이면 cycleBody=[t.event,...back] 이 N-1 번 발화 후 t.event 한 번 (총 N).
+    const isCounterCycle = cycleBody.length === 1 && cycleBody[0] !== t.event;
     const exactEvents = [...prefix];
-    for (let k = 0; k < N - 1; k++) exactEvents.push(...cycleBody);
-    exactEvents.push(t.event); // N 번째
+    if (isCounterCycle) {
+      for (let k = 0; k < N; k++) exactEvents.push(...cycleBody);
+      exactEvents.push(t.event);
+    } else {
+      for (let k = 0; k < N - 1; k++) exactEvents.push(...cycleBody);
+      exactEvents.push(t.event);
+    }
     const exactKey = exactEvents.join("|") + "::" + t.to;
     if (!seen.has(exactKey)) {
       seen.add(exactKey);
@@ -185,26 +245,29 @@ export function runMBTGenerator(fsm: FSMCandidate): TestPlan {
         id: `T${++i}`,
         events: exactEvents,
         expected_final_state: t.to,
-        rationale: `boundary @ N=${N} via sibling cycle (covers guard "${t.guard}")`,
+        rationale: `boundary @ N=${N} via ${cycleRationale} (covers "${t.guard}")`,
       });
       boundaryPathsAdded.push(`${t.from} -- ${t.event} --> ${t.to} @ ${N}`);
     }
 
-    // (b) "below" boundary — t.event 가 N-1 번 발화. FSM 가드 미달 → sibling.to.
-    if (N >= 2) {
-      const belowEvents = [...prefix];
+    // (b) "below" boundary — 누적 event N-1 번 발화 후 t.event. 가드 미달 → sibling.to.
+    const belowEvents = [...prefix];
+    if (isCounterCycle) {
+      for (let k = 0; k < N - 1; k++) belowEvents.push(...cycleBody);
+      belowEvents.push(t.event);
+    } else {
       for (let k = 0; k < N - 2; k++) belowEvents.push(...cycleBody);
-      belowEvents.push(t.event); // N-1 번째
-      const belowKey = belowEvents.join("|") + "::" + sibling.to;
-      if (!seen.has(belowKey)) {
-        seen.add(belowKey);
-        paths.push({
-          id: `T${++i}`,
-          events: belowEvents,
-          expected_final_state: sibling.to,
-          rationale: `boundary @ N=${N - 1} via sibling cycle (below threshold)`,
-        });
-      }
+      belowEvents.push(t.event);
+    }
+    const belowKey = belowEvents.join("|") + "::" + sibling.to;
+    if (!seen.has(belowKey)) {
+      seen.add(belowKey);
+      paths.push({
+        id: `T${++i}`,
+        events: belowEvents,
+        expected_final_state: sibling.to,
+        rationale: `boundary @ N=${N - 1} via ${cycleRationale} (below threshold)`,
+      });
     }
   }
 

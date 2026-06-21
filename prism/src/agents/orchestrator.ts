@@ -85,7 +85,7 @@ async function main() {
   const fsm = attempt.fsm;
 
   console.log("├─ Agent 3: MBTGenerator (algorithmic, no LLM)");
-  const plan = runMBTGenerator(fsm);
+  const plan = runMBTGenerator(fsm, { profile: profileForSpec });
   writeFileSync(join(outDir, "3_test_plan.json"), JSON.stringify(plan, null, 2));
   console.log(`│  ${plan.paths.length} paths, transition coverage ${(plan.coverage_summary.coverage_ratio * 100).toFixed(0)}%`);
 

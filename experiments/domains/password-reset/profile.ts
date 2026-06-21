@@ -84,6 +84,15 @@ export const passwordResetProfile: DomainProfile = {
   runPathOnSUT,
   defectCatalog: DEFECT_CATALOG,
   hypothesizeDefect,
+  policyValues: {
+    MAX_FAIL: 5,
+    failCount: 5,
+    TOKEN_TTL_MS: 900_000,  // 15 min, but rarely guard variable
+  },
+  counterEvents: {
+    MAX_FAIL: "SUBMIT_TOKEN_INVALID",
+    failCount: "SUBMIT_TOKEN_INVALID",
+  },
   sutEventHints:
     "SUT events: REQUEST_RESET, SUBMIT_TOKEN(valid/invalid/expired), SUBMIT_PASSWORD(strong/weak), TICK. " +
     "Lockout fires after MAX_FAIL failed tokens; token TTL applies to SUBMIT_TOKEN_EXPIRED.",

@@ -70,4 +70,23 @@ export interface DomainProfile {
    * LLM 이 SUT 와 정합한 어휘로 FSM 을 그리도록 유도한다.
    */
   sutEventHints?: string;
+
+  /**
+   * (선택) SUT 의 정책 임계값. LLM-FSM 의 guard 텍스트가 `> publishDeadline` 처럼
+   * 변수명으로 임계를 표현했을 때, integrate.ts 의 boundary expansion 이 변수명을
+   * 정수로 풀어 path 를 생성한다. e.g. `{ publishDeadline: 7, MAX_REJECTS: 3 }`.
+   *
+   * 외부 사용자가 자기 SUT 의 정책을 명시 — 결함 SUT 의 잘못된 값이 아니라
+   * **올바른** 정책 값을 적는다 (FSM 의 예상 동작이 그것에 정합).
+   */
+  policyValues?: Record<string, number>;
+
+  /**
+   * (선택) 정책 변수명 → 그 변수를 누적시키는 event 이름.
+   * boundary expansion 의 cycle 을 정확히 구성하기 위해 사용된다.
+   * e.g. `{ publishDeadline: "TICK", rejectCount: "REJECT" }`.
+   *
+   * 미지정 시 boundary expansion 은 self-loop 의 동일 event 만 cycle 후보로 본다.
+   */
+  counterEvents?: Record<string, string>;
 }

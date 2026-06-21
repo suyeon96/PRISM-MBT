@@ -13,6 +13,7 @@ import { renderTraceability } from "./matrix.ts";
 import { SpecAnalysisZ, FSMCandidateZ } from "./types.ts";
 import "../../../experiments/domains/password-reset/profile.ts";
 import "../../../experiments/domains/document-approval/profile.ts";
+import { getDomainProfile } from "../domain/registry.ts";
 
 const FEATURE = process.env.AGENT_FEATURE ?? "password/reset";
 
@@ -32,7 +33,8 @@ function main() {
   const analysis = SpecAnalysisZ.parse(JSON.parse(readFileSync(join(dir, "1_analysis.json"), "utf-8")));
   const fsmFile = existsSync(join(dir, "2b_fsm_attempt2.json")) ? "2b_fsm_attempt2.json" : "2a_fsm_attempt1.json";
   const fsm = FSMCandidateZ.parse(JSON.parse(readFileSync(join(dir, fsmFile), "utf-8")).fsm);
-  const plan = runMBTGenerator(fsm);
+  const profile = getDomainProfile(FEATURE);
+  const plan = runMBTGenerator(fsm, { profile });
   console.log(`MBT: ${plan.paths.length} paths, transition coverage ${(plan.coverage_summary.coverage_ratio * 100).toFixed(0)}%`);
   const exec = runTestExecutor(plan, { feature: FEATURE });
   console.log(`Executor: pass=${exec.results.filter((r) => r.match).length}/${exec.results.length}, defects=${exec.defects_detected.join(",") || "(none)"}`);
