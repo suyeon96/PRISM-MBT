@@ -1,0 +1,121 @@
+{
+  "fsm": {
+    "states": [
+      "idle",
+      "tokenPending",
+      "passwordEntry",
+      "locked",
+      "completed"
+    ],
+    "events": [
+      "REQUEST_RESET",
+      "SUBMIT_TOKEN_VALID",
+      "SUBMIT_TOKEN_INVALID",
+      "SUBMIT_TOKEN_EXPIRED",
+      "SUBMIT_PASSWORD_VALID",
+      "SUBMIT_PASSWORD_INVALID",
+      "LOCK_TIMEOUT"
+    ],
+    "initial": "idle",
+    "finals": [
+      "completed"
+    ],
+    "transitions": [
+      {
+        "from": "idle",
+        "event": "REQUEST_RESET",
+        "to": "tokenPending",
+        "guard": null,
+        "satisfies_requirements": [
+          "R1"
+        ]
+      },
+      {
+        "from": "tokenPending",
+        "event": "REQUEST_RESET",
+        "to": "tokenPending",
+        "guard": "invalidatePreviousToken",
+        "satisfies_requirements": [
+          "R8",
+          "R1"
+        ]
+      },
+      {
+        "from": "tokenPending",
+        "event": "SUBMIT_TOKEN_VALID",
+        "to": "passwordEntry",
+        "guard": null,
+        "satisfies_requirements": [
+          "R3"
+        ]
+      },
+      {
+        "from": "tokenPending",
+        "event": "SUBMIT_TOKEN_INVALID",
+        "to": "tokenPending",
+        "guard": "failCount < MAX_FAIL",
+        "satisfies_requirements": [
+          "R3",
+          "R4"
+        ]
+      },
+      {
+        "from": "tokenPending",
+        "event": "SUBMIT_TOKEN_INVALID",
+        "to": "locked",
+        "guard": "failCount >= MAX_FAIL",
+        "satisfies_requirements": [
+          "R4"
+        ]
+      },
+      {
+        "from": "tokenPending",
+        "event": "SUBMIT_TOKEN_EXPIRED",
+        "to": "idle",
+        "guard": null,
+        "satisfies_requirements": [
+          "R2"
+        ]
+      },
+      {
+        "from": "locked",
+        "event": "LOCK_TIMEOUT",
+        "to": "idle",
+        "guard": null,
+        "satisfies_requirements": [
+          "R5"
+        ]
+      },
+      {
+        "from": "passwordEntry",
+        "event": "SUBMIT_PASSWORD_VALID",
+        "to": "completed",
+        "guard": null,
+        "satisfies_requirements": [
+          "R6",
+          "R7"
+        ]
+      },
+      {
+        "from": "passwordEntry",
+        "event": "SUBMIT_PASSWORD_INVALID",
+        "to": "passwordEntry",
+        "guard": null,
+        "satisfies_requirements": [
+          "R6"
+        ]
+      },
+      {
+        "from": "passwordEntry",
+        "event": "REQUEST_RESET",
+        "to": "tokenPending",
+        "guard": "invalidatePreviousToken",
+        "satisfies_requirements": [
+          "R8",
+          "R1"
+        ]
+      }
+    ]
+  },
+  "reasons": []
+}

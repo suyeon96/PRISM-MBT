@@ -1,0 +1,174 @@
+{
+  "paths": [
+    {
+      "id": "T1",
+      "events": [
+        "REQUEST_RESET"
+      ],
+      "expected_final_state": "tokenPending",
+      "rationale": "xstate-graph (shortest/simple)"
+    },
+    {
+      "id": "T2",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_VALID"
+      ],
+      "expected_final_state": "passwordEntry",
+      "rationale": "xstate-graph (shortest/simple)"
+    },
+    {
+      "id": "T3",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_VALID",
+        "SUBMIT_PASSWORD_VALID"
+      ],
+      "expected_final_state": "completed",
+      "rationale": "xstate-graph (shortest/simple)"
+    },
+    {
+      "id": "T4",
+      "events": [
+        "REQUEST_RESET",
+        "REQUEST_RESET"
+      ],
+      "expected_final_state": "tokenPending",
+      "rationale": "supplementary (covers missing tokenPending -- REQUEST_RESET --> tokenPending)"
+    },
+    {
+      "id": "T5",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID"
+      ],
+      "expected_final_state": "tokenPending",
+      "rationale": "supplementary (covers missing tokenPending -- SUBMIT_TOKEN_INVALID --> tokenPending)"
+    },
+    {
+      "id": "T6",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID"
+      ],
+      "expected_final_state": "locked",
+      "rationale": "supplementary (covers missing tokenPending -- SUBMIT_TOKEN_INVALID --> locked)"
+    },
+    {
+      "id": "T7",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_EXPIRED"
+      ],
+      "expected_final_state": "idle",
+      "rationale": "supplementary (covers missing tokenPending -- SUBMIT_TOKEN_EXPIRED --> idle)"
+    },
+    {
+      "id": "T8",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID",
+        "LOCK_TIMEOUT"
+      ],
+      "expected_final_state": "idle",
+      "rationale": "supplementary (covers missing locked -- LOCK_TIMEOUT --> idle)"
+    },
+    {
+      "id": "T9",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_VALID",
+        "SUBMIT_PASSWORD_INVALID"
+      ],
+      "expected_final_state": "passwordEntry",
+      "rationale": "supplementary (covers missing passwordEntry -- SUBMIT_PASSWORD_INVALID --> passwordEntry)"
+    },
+    {
+      "id": "T10",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_VALID",
+        "REQUEST_RESET"
+      ],
+      "expected_final_state": "tokenPending",
+      "rationale": "supplementary (covers missing passwordEntry -- REQUEST_RESET --> tokenPending)"
+    },
+    {
+      "id": "T11",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID"
+      ],
+      "expected_final_state": "tokenPending",
+      "rationale": "boundary @ N=5 via counter cycle via SUBMIT_TOKEN_INVALID (for failCount=5) (covers \"failCount + 1 < MAX_FAIL\")"
+    },
+    {
+      "id": "T12",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID"
+      ],
+      "expected_final_state": "locked",
+      "rationale": "boundary @ N=4 via counter cycle via SUBMIT_TOKEN_INVALID (for failCount=5) (below threshold)"
+    },
+    {
+      "id": "T13",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID"
+      ],
+      "expected_final_state": "locked",
+      "rationale": "boundary @ N=5 via counter cycle via SUBMIT_TOKEN_INVALID (for failCount=5) (covers \"failCount + 1 >= MAX_FAIL\")"
+    },
+    {
+      "id": "T14",
+      "events": [
+        "REQUEST_RESET",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID",
+        "SUBMIT_TOKEN_INVALID"
+      ],
+      "expected_final_state": "tokenPending",
+      "rationale": "boundary @ N=4 via counter cycle via SUBMIT_TOKEN_INVALID (for failCount=5) (below threshold)"
+    }
+  ],
+  "coverage_summary": {
+    "states_covered": [
+      "idle",
+      "tokenPending",
+      "passwordEntry",
+      "completed",
+      "locked"
+    ],
+    "transitions_covered": [
+      "idle -- REQUEST_RESET --> tokenPending",
+      "tokenPending -- SUBMIT_TOKEN_VALID --> passwordEntry",
+      "passwordEntry -- SUBMIT_PASSWORD_VALID --> completed",
+      "tokenPending -- REQUEST_RESET --> tokenPending",
+      "tokenPending -- SUBMIT_TOKEN_INVALID --> tokenPending",
+      "tokenPending -- SUBMIT_TOKEN_INVALID --> locked",
+      "tokenPending -- SUBMIT_TOKEN_EXPIRED --> idle",
+      "locked -- LOCK_TIMEOUT --> idle",
+      "passwordEntry -- SUBMIT_PASSWORD_INVALID --> passwordEntry",
+      "passwordEntry -- REQUEST_RESET --> tokenPending"
+    ],
+    "transitions_total": 10,
+    "coverage_ratio": 1,
+    "boundary_paths_added": [
+      "tokenPending -- SUBMIT_TOKEN_INVALID --> tokenPending @ 5",
+      "tokenPending -- SUBMIT_TOKEN_INVALID --> locked @ 5"
+    ]
+  }
+}
